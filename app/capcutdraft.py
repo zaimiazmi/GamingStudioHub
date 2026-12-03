@@ -41,6 +41,11 @@ def call(path, **body):
     return r["output"]
 
 
+# YouTube Shorts safe zone for 9:16 (1080x1920) drafts: ~480px above bottom, 80% max width
+SAFE_TEXT_Y = -0.25
+SAFE_TEXT_WIDTH = 0.80
+
+
 class Draft:
     def __init__(self, name, width=1920, height=1080):
         self.name, self.w, self.h = name, width, height
@@ -53,6 +58,11 @@ class Draft:
     def audio(self, path, start, end, at, track):
         call("/add_audio", draft_id=self.id, audio_url=str(path), start=start, end=end, target_start=at,
              track_name=track, width=self.w, height=self.h)
+
+    def text(self, text, start, end, y=SAFE_TEXT_Y, width=SAFE_TEXT_WIDTH, track="Subtitles"):
+        """Subtitle/text clip placed in the Shorts safe zone (use on 9:16 drafts)."""
+        call("/add_text", draft_id=self.id, text=text, start=start, end=end, transform_y=y, fixed_width=width,
+             track_name=track, width=self.w, height=self.h, font_color="#FFFFFF", font_size=10.0, bold=True)
 
     def save(self):
         existing = capcut_path() / self.name

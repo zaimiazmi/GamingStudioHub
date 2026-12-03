@@ -100,9 +100,15 @@ Setup & Gear (PRISM+ / Affiliate - Coming Soon):
 - Bright, saturated colors. Horror maps can go dark, but the subject stays lit.
 
 ## 6. Subtitles (Shorts & highlights)
-- Bold white (or yellow for emphasis), thick black stroke, center-lower third.
+- Bold white (or yellow for emphasis), thick black stroke, safe lower-center (see Safe Zone below).
 - 1–3 words per pop, slang spelled the way it's said ("korang", "weh", "takkan lah").
 - Emphasis words in CAPS (`LARI`, `SERAM`, `APA?!`).
+
+### Shorts Safe Zone (1080x1920)
+- Keep text/captions out of: **top 220px** (status bar), **bottom 420px** (title/channel bar), **right 150px** (Like/Comment/Share rail).
+- Burned-in ASS subtitles: `Alignment=2`, `MarginL=60`, `MarginR=150`, `MarginV=480`, auto line-wrap (`WrapStyle: 0`).
+- CapCut 9:16 text: `y = -0.25` (normalized, ~480px above bottom), max width `0.80`.
+- "No Subtitles" export burns nothing; use CapCut Auto Captions and keep them inside this zone. The clean `.srt` is saved next to each clip.
 
 ## 7. CTR & Retention Audit Rules
 _Source: `master_plan_kandungan_zaimi_prism_malaysia.md` §1B. Check every card against these before QC Gate._

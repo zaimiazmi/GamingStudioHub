@@ -110,13 +110,30 @@ def rough_cut(src, out, cfg, log):
 _models = {}
 
 
-def transcribe(audio, model_name):
+def transcribe(audio, model_name, prompt=None):
     """audio: float32 16k mono array (decoded by ffmpeg — faster-whisper's own PyAV open() breaks on newer av)."""
     from faster_whisper import WhisperModel
     if model_name not in _models:
         _models[model_name] = WhisperModel(model_name, compute_type="int8")
-    segments, _ = _models[model_name].transcribe(audio, word_timestamps=True)
-    return [w for seg in segments for w in (seg.words or [])]
+    segments, _ = _models[model_name].transcribe(audio, word_timestamps=True, language="ms", initial_prompt=prompt or None)
+    words, segs = [], []
+    for seg in segments:
+        segs.append((seg.start, seg.end))
+        words.extend(seg.words or [])
+    return words, segs
+
+
+def srt_time(t):
+    ms = int(round(max(t, 0) * 1000))
+    return "{:02d}:{:02d}:{:02d},{:03d}".format(ms // 3600000, ms // 60000 % 60, ms // 1000 % 60, ms % 1000)
+
+
+def write_srt(words, path, per_line=3):
+    out = []
+    for n, i in enumerate(range(0, len(words), per_line), 1):
+        c = words[i:i + per_line]
+        out.append("{}\n{} --> {}\n{}\n".format(n, srt_time(c[0].start), srt_time(c[-1].end), " ".join(w.word.strip() for w in c)))
+    Path(path).write_text("\n".join(out), "utf-8")
 
 
 def ass_time(t):
@@ -126,11 +143,13 @@ def ass_time(t):
 
 
 def write_ass(words, path, per_line=3):
-    head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\n\n[V4+ Styles]\n"
+    """YouTube Shorts safe zone (1080x1920): L60/R150 clears the like/comment/share rail, MarginV 480 keeps text above
+    the 420px title bar; WrapStyle 0 auto-wraps inside the margins."""
+    head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\nWrapStyle: 0\n\n[V4+ Styles]\n"
             "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "
             "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
             "MarginR, MarginV, Encoding\n"
-            "Style: Pop,Arial Black,92,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,7,3,5,60,60,0,1\n\n"
+            "Style: Pop,Arial Black,80,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,7,3,2,60,150,480,1\n\n"
             "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
     lines = []
     for i in range(0, len(words), per_line):
@@ -157,20 +176,26 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
     info = probe(src)
     clip_len = max(25.0, min(float(opts.get("clip_seconds") or 58), float(cfg.get("shorts_max_seconds", 59)), 58.0))
     count = int(opts.get("count") or 0) or 5
-    subs = bool(opts.get("subtitles")) and t["whisper"] and t["libass"] and info["audio"]
+    subs = bool(opts.get("subtitles")) and t["whisper"] and t["libass"] and info["audio"]  # burn-in only when "With Centered Subtitles"
+    prompt = ", ".join(x for x in (opts.get("context"), Path(src).stem.replace("_", " ")) if x)
     framing = opts.get("framing") or "crop"
     sfx = opts.get("sfx") or "auto"
     pool = [] if sfx == "none" else [SFX / sfx] if sfx != "auto" else [SFX / n for n in t["sfx"]]
-    words = []
+    words, segs = [], []
     smart = bool(opts.get("smart", True)) and info["audio"]
-    if info["audio"] and (smart or subs):
+    if info["audio"]:
         log("Decoding audio…")
         audio = highlights.load_audio(src, which("ffmpeg"))
-        if t["whisper"]:
-            log("Transcribing full video ({})…".format(cfg.get("whisper_model", "small")))
-            words = transcribe(audio, cfg.get("whisper_model", "small"))
+    if info["audio"] and t["whisper"]:  # transcript also feeds .srt + title/description
+        log("Transcribing full video ({}, ms)…".format(cfg.get("whisper_model", "small")))
+        words, segs = transcribe(audio, cfg.get("whisper_model", "small"), prompt)
     if smart:
-        moments = highlights.pick_moments(highlights.energy_db(audio), words, info["duration"], count, clip_len)
+        vibe = opts.get("vibe") or "mix"
+        scenes = None
+        if vibe in ("mix", "epic"):
+            log("Scanning screen action (scene changes)…")
+            scenes = highlights.scene_times(src, which("ffmpeg"))
+        moments = highlights.pick_moments(highlights.energy_db(audio), words, info["duration"], count, clip_len, vibe, scenes, segs)
     else:
         log("Sequential slicing (smart detector off or no audio).")
         moments = [(i * clip_len, min(clip_len, info["duration"] - i * clip_len), 0, "sequential")
@@ -184,11 +209,13 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
         log("[{}/{}] {} @ {:.0f}s ({:.0f}s) — {}".format(i + 1, len(moments), name, ss, dur, reason))
         with tempfile.TemporaryDirectory() as tmp:
             fc, vout, transcript = vertical(framing, opts.get("zoom")), "[v0]", ""
-            if subs:
-                cw = [w for w in words if ss <= w.start < ss + dur]
-                if cw:
-                    shifted = [SimpleNamespace(word=w.word, start=w.start - ss, end=min(w.end, ss + dur) - ss) for w in cw]
-                    transcript = write_ass(shifted, Path(tmp) / "subs.ass")
+            cw = [w for w in words if ss <= w.start < ss + dur]
+            if cw:
+                shifted = [SimpleNamespace(word=w.word, start=w.start - ss, end=min(w.end, ss + dur) - ss) for w in cw]
+                transcript = " ".join(w.word.strip() for w in shifted)
+                write_srt(shifted, outdir / (name + ".srt"))  # always saved, for CapCut import
+                if subs:  # "With Centered Subtitles"
+                    write_ass(shifted, Path(tmp) / "subs.ass")
                     fc += ";[v0]subtitles=subs.ass[v1]"
                     vout = "[v1]"
             cmd = [which("ffmpeg"), "-y", "-hide_banner", "-ss", str(ss), "-t", str(dur), "-i", str(src)]
@@ -209,6 +236,6 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
             run(cmd, cwd=tmp)
         md = outdir / (name + "_meta.md")
         md.write_text(meta_fn(i + 1, ss, dur, transcript, reason), "utf-8")
-        outputs += [out.name, md.name]
+        outputs += [out.name, md.name] + ([name + ".srt"] if cw else [])
         progress((i + 1) / len(moments))
     return outputs

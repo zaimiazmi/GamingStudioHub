@@ -1,5 +1,21 @@
 # Changelog
 
+## v1.9 — 2026-12-04
+- **Speech-safe clip boundaries:** clip start snaps to the start of a complete Whisper segment (−0.3s breath); end snaps to the last complete segment within 58.5s (+0.4s, ≤59.0s). Clips never begin or end mid-sentence; snapped clips are re-checked for overlap.
+
+## v1.7 — 2026-12-04
+- **Highlight Vibe** dropdown (offline): All-Rounder Mix (default), Panic & Jump-Scares, Funny & Instant Regret, Epic & Clutch (scene-change action), Story & Chaos Hooks (dialogue density). Windows stay 25–58s, non-overlapping.
+- `_meta.md` titles/descriptions are tailored per vibe tag (`[PANIC]`, `[FUNNY FAIL]`, `[EPIC CLUTCH]`, `[STORY HOOK]`).
+
+## v1.6 — 2026-12-04
+- **YouTube Shorts Safe Zone (1080x1920):** burned-in subtitles now `Alignment=2`, `MarginL=60`, `MarginR=150`, `MarginV=480` with auto-wrap (replaces dead-center). CapCut text helper defaults to `y=-0.25`, width `0.80`. Rules documented in the YouTube bible.
+- Dropdown renamed `With Safe-Zone Subtitles` / `No Subtitles` (v1.5 features: `.srt` export, Context/Character vocabulary, auto `_meta.md`).
+
+## v1.5 — 2026-12-04
+- **Shorts subtitles:** `With Centered Subtitles` vs `No Subtitles` (no burn-in, for CapCut Auto Captions); `.srt` is always saved next to each clip.
+- **Context / Character Names** field → Whisper `initial_prompt` (+ filename), `language="ms"`.
+- **Auto `_meta.md`:** ALL-CAPS Zaimi title `(Roblox Malaysia) #shorts`, 2-sentence Malay description + TikTok/Instagram footer, pinned `Nama Map` comment.
+
 ## v1.4 — 2026-12-04
 - **What's New** modal with version badge and "new" dot; changelog rule added to CLAUDE.md.
 - **System Health** badges in the top bar (FFmpeg, Faster-Whisper, CapCut path, GitHub sync).

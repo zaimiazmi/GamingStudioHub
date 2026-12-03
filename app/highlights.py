@@ -1,4 +1,5 @@
 """Smart Highlight Detector: audio-energy peaks + Malay gaming keywords -> top viral windows."""
+import re
 import subprocess
 
 import numpy as np
@@ -7,12 +8,16 @@ SR = 16000
 HOP = 0.5          # seconds per energy bin
 LEAD_IN = 3.0      # clip starts this long before the hook
 MIN_LEN, MAX_LEN = 25.0, 58.0
-KEYWORDS = {
-    "lari": 3, "alamak": 4, "tolong": 3, "seram": 3, "gila": 3, "menyesal": 3, "apa ni": 3,
-    "habis": 3, "mati": 3, "hantu": 3, "jangan": 2, "tak nak": 2, "weh": 2, "celaka": 3,
-    "sial": 3, "mak": 2, "ya allah": 3, "tipu": 2, "betul ke": 2, "kenapa": 1, "dia datang": 3,
-    "lari lari": 4, "bunuh": 2, "tengok tu": 2, "cepat": 1, "aduh": 2, "scary": 2, "oh my god": 2,
+VIBES = {  # tag, keyword weights
+    "panic": ("PANIC", {"lari": 3, "alamak": 4, "tolong": 3, "seram": 3, "mati": 3, "hantu": 3, "dia datang": 3, "lari lari": 4,
+                        "jangan": 2, "tak nak": 2, "celaka": 3, "sial": 3, "ya allah": 3, "bunuh": 2, "aduh": 2, "scary": 2}),
+    "funny": ("FUNNY FAIL", {"menyesal": 4, "kelakar": 3, "jatuh": 3, "habis": 3, "apa benda": 4, "apa ni": 3, "gila": 3,
+                             "tipu": 2, "betul ke": 2, "weh": 2, "mak": 2, "oh my god": 2}),
+    "epic": ("EPIC CLUTCH", {"menang": 4, "dapat": 3, "rare": 4, "akhirnya": 4, "berjaya": 4, "selamat": 3, "gila": 2,
+                             "legend": 3, "lucky": 3}),
+    "story": ("STORY HOOK", {"kenapa": 3, "macam mana": 3, "rupanya": 4, "rahsia": 4, "betul ke": 2, "tengok tu": 2, "cepat": 1}),
 }
+KEYWORDS = {k: w for _, kw in VIBES.values() for k, w in kw.items()}  # union (used by shortmeta)
 
 
 def load_audio(src, ffmpeg):
@@ -33,48 +38,134 @@ def energy_db(audio):
     return 20 * np.log10(np.sqrt((x ** 2).mean(axis=1)) + 1e-6)
 
 
-def event_scores(db, words):
-    """Per-bin score: loudness spike above the video's own baseline + keyword hits. Returns (scores, notes)."""
+def scene_times(src, ffmpeg, thresh=0.25):
+    """Scene-change timestamps (visual action). Keyframes only + 160px downscale keeps it fast."""
+    r = subprocess.run([ffmpeg, "-hide_banner", "-nostats", "-skip_frame", "nokey", "-i", str(src), "-an", "-vf",
+                        "scale=160:-2,select='gt(scene\\,{})',showinfo".format(thresh), "-f", "null", "-"],
+                       capture_output=True, text=True)
+    return [float(x) for x in re.findall(r"pts_time:([\d.]+)", r.stderr)]
+
+
+def _spikes(db):
     base, spread = np.median(db), max(np.std(db), 1.0)
     z = np.clip((db - base) / spread, 0, 4)
-    sc = np.where(z > 1.0, z, 0.0)  # only real spikes count
-    notes = {}
-    for i in np.nonzero(sc)[0]:
-        notes[int(i)] = "peak reaction ({:+.0f} dB over baseline)".format(db[i] - base)
+    return np.where(z > 1.0, z, 0.0), base, spread
+
+
+def _keywords(words, n, weights, sc, notes):
     text = [(w.word.strip().lower().strip(".,!?"), w.start) for w in words]
     for i in range(len(text)):
         for span in (1, 2):
             phrase = " ".join(t for t, _ in text[i:i + span])
-            if phrase in KEYWORDS and len(text[i:i + span]) == span:
-                b = min(int(text[i][1] / HOP), len(sc) - 1)
-                loud = b in notes
-                sc[b] += KEYWORDS[phrase] * 1.5
-                notes[b] = ("peak reaction + keyword: '{}'" if loud else "keyword: '{}'").format(phrase)
+            if phrase in weights and len(text[i:i + span]) == span:
+                b = min(int(text[i][1] / HOP), n - 1)
+                sc[b] += weights[phrase] * 1.5
+                notes[b] = "{} + keyword: '{}'".format(notes[b].split(" +")[0], phrase) if b in notes else "keyword: '{}'".format(phrase)
+
+
+def vibe_scores(vibe, db, words, scenes):
+    """Per-bin score for one vibe. Returns (scores, notes)."""
+    n = len(db)
+    _, kw = VIBES[vibe]
+    spikes, base, spread = _spikes(db)
+    sc, notes = np.zeros(n), {}
+    if vibe == "panic":
+        sc += spikes
+        for i in np.nonzero(spikes)[0]:
+            notes[int(i)] = "sudden volume spike ({:+.0f} dB)".format(db[i] - base)
+    elif vibe == "funny":  # loud burst followed by sudden silence/cutoff
+        for i in np.nonzero(spikes)[0]:
+            after = db[i + 2:i + 5]
+            drop = db[i] - (after.mean() if after.size else db[i])
+            if drop > spread:
+                sc[i] += spikes[i] * 1.5 + drop / spread
+                notes[int(i)] = "laugh burst then sudden silence"
+    elif vibe == "epic":  # screen action density
+        for t in scenes or []:
+            lo, hi = max(int((t - 2) / HOP), 0), min(int((t + 2) / HOP) + 1, n)
+            sc[lo:hi] += 0.5
+        for i in np.nonzero(sc)[0]:
+            notes[int(i)] = "high screen action (scene changes)"
+        sc += spikes * 0.5
+    elif vibe == "story":  # dialogue density: words per second over a ~8s window
+        wb = np.zeros(n)
+        for w in words:
+            wb[min(int(w.start / HOP), n - 1)] += 1
+        dens = np.convolve(wb, np.ones(16) / 8.0, mode="same")  # words/sec
+        sc += np.clip(dens - 1.5, 0, None)
+        for i in np.nonzero(sc)[0]:
+            notes[int(i)] = "dense fast dialogue ({:.1f} words/s)".format(dens[i])
+    _keywords(words, n, kw, sc, notes)
     return sc, notes
 
 
-def pick_moments(db, words, duration, count, length):
-    """Rank non-overlapping windows; each starts LEAD_IN s before its hook. Returns [(start, dur, score, reason)]."""
-    length = max(MIN_LEN, min(float(length or MAX_LEN), MAX_LEN))
-    length = min(length, duration)
-    sc, notes = event_scores(db, words)
-    cands = []
+def _candidates(vibe, sc, notes, duration, length):
+    out = []
     for b in np.nonzero(sc)[0]:
-        hook = b * HOP
-        start = max(0.0, min(hook - LEAD_IN, duration - length))
+        start = max(0.0, min(b * HOP - LEAD_IN, duration - length))
         lo, hi = int(start / HOP), int((start + length) / HOP)
         seg = sc[lo:hi]
         if seg.size == 0:
             continue
         top = lo + int(seg.argmax())
-        score = float(seg.sum() + 2 * seg.max())
-        reason = "{} at {}".format(notes.get(top, "peak"), "{:02d}:{:02d}".format(*divmod(int(top * HOP), 60)))
-        cands.append((score, start, reason))
-    cands.sort(reverse=True)
-    chosen = []
-    for score, start, reason in cands:
-        if all(start >= s + length or start + length <= s for _, s, _, _ in chosen):
-            chosen.append((score, start, length, reason))
-        if count and len(chosen) >= count:
-            break
+        reason = "[{}] {} at {:02d}:{:02d}".format(VIBES[vibe][0], notes.get(top, "peak"), *divmod(int(top * HOP), 60))
+        out.append((float(seg.sum() + 2 * seg.max()), start, reason))
+    out.sort(reverse=True)
+    return out
+
+
+BREATH, TAIL, MAX_CLIP, HARD_MAX, MIN_SNAP = 0.3, 0.4, 58.5, 59.0, 15.0
+
+
+def snap(start, length, segs, words, duration):
+    """Align a window to complete speech: start at a segment start (-0.3s), end at the last complete segment that
+    fits in 58.5s (+0.4s, <=59.0s total). No speech nearby / result too short -> keep the original timing."""
+    if not segs:
+        return start, length
+    cont = next((s for s in segs if s[0] <= start < s[1]), None)
+    nxt = next((s for s in segs if s[0] >= start), None)
+    if cont:
+        first = cont[0]
+    elif nxt and nxt[0] - start <= 8.0:
+        first = nxt[0]
+    else:
+        return start, length
+    st = max(0.0, first - BREATH)
+    limit = st + MAX_CLIP
+    fit = [s for s in segs if s[0] >= first and s[1] <= limit]
+    if fit:
+        end = fit[-1][1]
+    else:  # one segment longer than the limit: end on the last word boundary inside it
+        w = [x.end for x in words if x.start >= first and x.end <= limit]
+        end = max(w) if w else None
+    if end is None:
+        return start, length
+    end = min(end + TAIL, st + HARD_MAX, duration)
+    return (st, end - st) if end - st >= MIN_SNAP else (start, length)
+
+
+def pick_moments(db, words, duration, count, length, vibe="mix", scenes=None, segs=None):
+    """Top non-overlapping windows; each starts LEAD_IN s before its hook. 'mix' rotates across all vibes.
+    Returns [(start, dur, score, reason)] where reason starts with the [VIBE TAG]."""
+    length = min(max(MIN_LEN, min(float(length or MAX_LEN), MAX_LEN)), duration)
+    vibes = list(VIBES) if vibe not in VIBES else [vibe]
+    pools = []
+    for v in vibes:
+        sc, notes = vibe_scores(v, db, words, scenes)
+        top = sc.max() if sc.size and sc.max() > 0 else 1.0
+        pools.append([(s / top if len(vibes) > 1 else s, st, r) for s, st, r in _candidates(v, sc, notes, duration, length)])
+    chosen, idx, limit = [], [0] * len(pools), count or 5
+    while len(chosen) < limit and any(i < len(p) for i, p in zip(idx, pools)):
+        for k, pool in enumerate(pools):  # round-robin = diverse mix
+            while idx[k] < len(pool):
+                score, start, reason = pool[idx[k]]
+                idx[k] += 1
+                st, ln = snap(start, length, segs, words, duration)
+                if all(st >= s + l or st + ln <= s for _, s, l, _ in chosen):
+                    chosen.append((score, st, ln, reason))
+                    break
+            if len(chosen) >= limit:
+                break
+    if not chosen and vibe in VIBES:  # nothing matched this vibe -> fall back to the all-rounder mix
+        return pick_moments(db, words, duration, count, length, "mix", scenes, segs)
     return [(s, d, sc_, r) for sc_, s, d, r in sorted(chosen, reverse=True)]

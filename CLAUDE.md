@@ -43,9 +43,10 @@ Keep root clean: only `CLAUDE.md`, `.gitignore`, `Launch_Dashboard.command`.
 | File | Role |
 |---|---|
 | `longform.py` | Raw folder → CapCut 16:9 draft. Mode A merges folder into 1 episode; Mode B = 1 draft/file. Audio split per stream (`Mic`,`Game`,`Discord`) to `.wav`; voice cut uses **Track 0 (mic) only**: silences >1.5s removed, 0.25s padding; optional intro trim (default 20s, 15–30). Video + all audio tracks share identical timestamps. |
-| `capcutdraft.py` | Client for local VectCutAPI (`tools/capcut-mcp-server`, :9001, auto-started). Builds 1920x1080 drafts with `Video` + one audio track per stream. Backs up an existing draft to `/backups/capcut` before overwrite. Never exports. |
-| `highlights.py` | Smart Highlight Detector: RMS loudness spikes + Malay gaming keywords → top-N non-overlapping windows (25–58s), starting 3s before the hook. |
-| `media.py` | ffmpeg/ffprobe/whisper helpers, rough-cut, Shorts slicer. Full Zoom 9:16 = CapCut scale math (`scale=-2:round(608*zoom/100)` → crop → pad to 1080x1920, default 315%) or blurred fit. Subtitles: ASS, `Alignment=5` (dead center). Whisper gets ffmpeg-decoded audio (avoids PyAV `metadata_errors` bug). |
+| `capcutdraft.py` | Client for local VectCutAPI (`tools/capcut-mcp-server`, :9001, auto-started). `text()` helper defaults to safe-zone `y=-0.25`, width 0.80. Builds 1920x1080 drafts with `Video` + one audio track per stream. Backs up an existing draft to `/backups/capcut` before overwrite. Never exports. |
+| `highlights.py` | Smart Highlight Detector with 5 vibes (Mix, Panic, Funny, Epic via scene-change, Story via dialogue density): RMS spikes + Malay keywords → top-N non-overlapping windows (25–58s), starting 3s before the hook. Reason strings start with the `[VIBE TAG]`. |
+| `shortmeta.py` | Offline `_meta.md` generator: vibe-aware ALL-CAPS title, 2-sentence Malay description, socials footer, pinned `Nama Map`. |
+| `media.py` | ffmpeg/ffprobe/whisper helpers, rough-cut, Shorts slicer. Full Zoom 9:16 = CapCut scale math (`scale=-2:round(608*zoom/100)` → crop → pad to 1080x1920, default 315%) or blurred fit. Subtitles: ASS in the YouTube Shorts safe zone (`Alignment=2`, `MarginL=60`, `MarginR=150`, `MarginV=480`, auto-wrap); `.srt` always saved. Whisper gets ffmpeg-decoded audio (avoids PyAV `metadata_errors` bug). |
 | `archive.py` | Archive Batch Queue: status only (`pending` / `rough_cut` / `shorts`) in `/data/archive_tracker.json`. |
 | `routes/lab.py`, `routes/system.py` | Lab jobs + archive endpoints; health (`/api/health`) and changelog (`/api/changelog`). |
 

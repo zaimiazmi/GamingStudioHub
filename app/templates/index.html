@@ -15,7 +15,7 @@
   <button class="btn" id="searchBtn">⌘K Search</button>
   <div class="spacer"></div>
   <div class="health" id="healthBadges" title="System Health &amp; Tools Status"></div>
-  <button class="btn" id="newsBtn">What's New <span class="ver" id="verBadge">v1.4</span><i class="dot" id="newDot" hidden></i></button>
+  <button class="btn" id="newsBtn">What's New <span class="ver" id="verBadge">v1.9</span><i class="dot" id="newDot" hidden></i></button>
   <div class="storage" title="Mac free disk space"><span id="storageText">— free</span><div class="bar"><div id="storageBar"></div></div></div>
   <button class="btn primary" id="newBtn">+ New Production</button>
   <button class="btn icon" id="settingsBtn" title="Studio Settings">⚙</button>
@@ -61,9 +61,11 @@
           <label>Audio<select id="shAudio"><option value="orig" selected>Keep Original Audio</option><option value="sfx">Inject SFX</option></select></label>
           <label>SFX<select id="shSfx"></select></label>
         </div>
+        <label>Context / Character Names<input id="shContext" value="Zaimi, gbz, Ikan Paus, Roblox Malaysia, Brainrot, Lucky Block, SCP, aku, korang" title="Fed to Whisper as initial_prompt (language: ms) with the filename"></label>
         <div class="row">
+          <label>Highlight Vibe<select id="shVibe"><option value="mix" selected>All-Rounder Viral Mix</option><option value="panic">Panic &amp; Jump-Scares</option><option value="funny">Funny &amp; Instant Regret</option><option value="epic">Epic &amp; Clutch Moments</option><option value="story">Story &amp; Chaos Hooks</option></select></label>
           <label class="check"><input id="shSmart" type="checkbox" checked> Smart Highlight Detector</label>
-          <label class="check"><input id="shSubs" type="checkbox" checked> Centered subtitles</label>
+          <label>Subtitles<select id="shSubs"><option value="on" selected>With Safe-Zone Subtitles</option><option value="off">No Subtitles (use CapCut Auto Captions)</option></select></label>
         </div>
         <button class="btn primary" id="shRun">Slice Shorts</button>
         <button class="btn" data-open="exports">Open Exports</button>

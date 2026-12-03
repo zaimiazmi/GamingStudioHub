@@ -19,7 +19,7 @@ async function runJob(url, body, box, btn) {
   catch (x) { toast(x.message, "err"); }
   setTimeout(() => (btn.disabled = false), 2000);
 }
-$("#shRun").onclick = e => runJob("/api/lab/shorts", { source: $("#shSource").value, game: $("#shGame").value, clip_seconds: +$("#shLen").value, count: +$("#shCount").value, sfx: $("#shAudio").value === "orig" ? "none" : $("#shSfx").value, smart: $("#shSmart").checked, subtitles: $("#shSubs").checked, framing: $("#shFraming").value, zoom: +$("#shZoom").value }, $("#shJob"), e.target);
+$("#shRun").onclick = e => runJob("/api/lab/shorts", { source: $("#shSource").value, game: $("#shGame").value, clip_seconds: +$("#shLen").value, count: +$("#shCount").value, sfx: $("#shAudio").value === "orig" ? "none" : $("#shSfx").value, smart: $("#shSmart").checked, vibe: $("#shVibe").value, subtitles: $("#shSubs").value === "on", context: $("#shContext").value, framing: $("#shFraming").value, zoom: +$("#shZoom").value }, $("#shJob"), e.target);
 
 // Long-Form Raw-to-CapCut Draft Builder
 $("#lfBrowse").onclick = () => api("/api/pick-file", "POST", { kind: "video" }).then(r => r.path && ($("#lfFolder").value = r.path.replace(/\/[^/]*$/, "")));

@@ -66,7 +66,10 @@ def delete_prompt(pid):
 def pick_file():
     kind = (request.get_json(force=True) or {}).get("kind", "video")
     t = '{"public.movie"}' if kind == "video" else '{"public.audio"}'
-    r = subprocess.run(["osascript", "-e", 'POSIX path of (choose file with prompt "Select a file" of type ' + t + ")"],
+    raw = ROOT / "raw"
+    raw.mkdir(exist_ok=True)
+    loc = ' default location (POSIX file "{}")'.format(str(raw).replace('"', '\\"'))
+    r = subprocess.run(["osascript", "-e", 'POSIX path of (choose file with prompt "Select a file" of type ' + t + loc + ")"],
                        capture_output=True, text=True, timeout=600)
     return jsonify({"path": r.stdout.strip() if r.returncode == 0 else None})
 

@@ -1,7 +1,7 @@
 {
   "studio_name": "Solo Production Hub",
   "capcut_path": "~/Movies/CapCut/User Data/Projects/com.lveditor.draft",
-  "github_remote": "",
+  "github_remote": "https://github.com/zaimiazmi/GamingStudioHub.git",
   "silence_threshold_db": -35,
   "silence_min_seconds": 0.6,
   "silence_padding_seconds": 0.15,

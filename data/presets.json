@@ -1,38 +1,121 @@
 {
-  "stages": ["Idea", "Scripting", "Auto-Cut / Edit", "QC Gate", "Published"],
+  "stages": [
+    "Idea",
+    "Scripting",
+    "Auto-Cut / Edit",
+    "QC Gate",
+    "Published"
+  ],
   "workspaces": [
-    {"id": "yt-long", "label": "YouTube: Long", "group": "YouTube", "status": "active", "color": "#ef4444",
-     "subject_label": "Game", "script_folder": "youtube",
-     "pipeline_notes": "Raw recording → Auto Rough-Cut (silence removal) in Lab → CapCut polish → SEO title/description/chapters.",
-     "title_template": "{subject}: {hook}",
-     "description_template": "{hook}\n\nIn this video I break down {subject} — everything you need to know.\n\n⏱️ CHAPTERS\n00:00 Intro\n{chapters}\n\n🔔 Subscribe for more {subject} content.\n\n{hashtags}",
-     "default_tags": ["gaming", "gameplay", "walkthrough", "video essay"],
-     "script_template": "# {title}\n\n**Game:** {subject}\n**Format:** Long-form (8–20 min)\n\n## Hook (0:00–0:30)\n- \n\n## Context\n- \n\n## Main Beats\n1. \n2. \n3. \n\n## Payoff / Twist\n- \n\n## CTA\n- Subscribe + next video tease\n\n## Chapters (SEO)\n00:00 Intro\n",
-     "qc": ["Rough-cut done: silence & dead air removed", "Audio balanced (voice over game, no clipping)", "SEO title + description + chapters written", "Thumbnail exported (1280×720) & A/B variant", "Full watch-through — no errors, end screen set"]},
-    {"id": "yt-shorts", "label": "YouTube: Shorts", "group": "YouTube", "status": "active", "color": "#f59e0b",
-     "subject_label": "Game", "script_folder": "youtube",
-     "pipeline_notes": "Source/long video → Batch Shorts Slicer (9:16, ≤59s, subtitles, SFX) → per-clip title_desc.md.",
-     "title_template": "{hook} 😳 #{subject_tag}",
-     "description_template": "{hook}\n\nFull video on the channel 👆\n\n{hashtags} #shorts",
-     "default_tags": ["shorts", "gaming", "gamingshorts", "fyp"],
-     "script_template": "# {title}\n\n**Game:** {subject}\n**Format:** Short (≤59s, 9:16)\n\n## Hook (0–2s)\n- \n\n## Beat (2–45s)\n- \n\n## Loop / Payoff (45–59s)\n- \n\n## On-screen text\n- \n",
-     "qc": ["Every clip ≤ 59 seconds, 9:16 vertical", "Burned-in dynamic subtitles readable & synced", "SFX overlays placed and not overpowering voice", "Title + description + hashtags set per clip", "Hook lands in first 2s & loops cleanly"]},
-    {"id": "yt-affiliate", "label": "YouTube: Affiliate", "group": "YouTube", "status": "coming_soon", "color": "#a855f7",
-     "subject_label": "Product", "script_folder": "youtube",
-     "pipeline_notes": "COMING SOON — product review / affiliate-link pipeline. Template ready.",
-     "title_template": "{subject} Review — Worth It in {year}?",
-     "description_template": "Honest review of the {subject}.\n\n🛒 Get it here (affiliate): {affiliate_link}\n\n⏱️ CHAPTERS\n00:00 Intro\n{chapters}\n\nDisclosure: As an affiliate I may earn from qualifying purchases.\n\n{hashtags}",
-     "default_tags": ["review", "gaming gear", "setup", "affiliate"],
-     "script_template": "# {title}\n\n**Product:** {subject}\n**Affiliate link:** \n**Disclosure:** on-screen + description\n\n## Hook\n- \n\n## Unboxing / First look\n- \n\n## Pros\n- \n\n## Cons\n- \n\n## Verdict + who should buy\n- \n",
-     "qc": ["Affiliate disclosure on-screen and in description", "Affiliate links tested and tracking correctly", "Pros/cons balanced, claims verified", "SEO title + description + chapters written", "Full watch-through — no errors"]},
-    {"id": "prism", "label": "PRISM+", "group": "PRISM+", "status": "active", "color": "#22d3ee",
-     "subject_label": "Product", "script_folder": "prism",
-     "categories": ["Gaming Monitor", "Smart TV", "Air Conditioner", "Ceiling Fan", "Air Purifier"],
-     "pipeline_notes": "Product demo / unboxing / promo reel → CapCut edit → brand QC against PRISM+ bible.",
-     "title_template": "PRISM+ {subject} — {hook}",
-     "description_template": "Meet the PRISM+ {subject}. {hook}\n\n✨ Key features\n- \n- \n- \n\n🛒 Shop: {product_link}\n\n{hashtags}",
-     "default_tags": ["PRISMplus", "smarthome", "tech", "unboxing"],
-     "script_template": "# {title}\n\n**Product:** PRISM+ {subject}\n**Format:** Demo / Unboxing / Promo reel\n\n## Hook (0–3s)\n- \n\n## Key features (show, don't tell)\n1. \n2. \n3. \n\n## Lifestyle shot\n- \n\n## CTA\n- \n",
-     "qc": ["Product name, model & specs verified against spec sheet", "Brand logo, colors & fonts match PRISM+ bible", "Key features demonstrated on-screen", "Music licensed / royalty-free, levels balanced", "CTA + product link correct; aspect ratio per platform"]}
+    {
+      "id": "yt-long",
+      "label": "YouTube: Long",
+      "group": "YouTube",
+      "status": "active",
+      "color": "#ef4444",
+      "subject_label": "Roblox Game / Map",
+      "script_folder": "youtube",
+      "pipeline_notes": "Raw recording (/raw/youtube) → Auto Rough-Cut in Lab (silence removal) → cut leftover walking/loading → CapCut polish (punch-ins, SFX on reactions) → ALL-CAPS title + (Roblox Malaysia) + standard description. Target 12–22 min.",
+      "title_template": "{title} (Roblox Malaysia)",
+      "description_template": "[2-sentence exciting Malay summary of the Roblox story/challenge in this video]\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (PRISM+ / Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi",
+      "default_tags": [
+        "roblox",
+        "robloxmalaysia",
+        "zaimi"
+      ],
+      "script_template": "# {title}\n\n**Map / Game:** {subject}\n**Format:** Long (12–22 min, story-driven)\n**Title:** {title} (Roblox Malaysia)\n\n## Cold Open (0:00–0:05)\n- Moment paling kecoh: \n\n## Setup: Apa situasi dia? (0:05–1:00)\n- \"Korang, hari ni aku…\"\n\n## Conflict / Cabaran\n1. \n2. \n3. \n\n## Chaos & Reaksi (keep ALL banter)\n- \n\n## Twist / Payoff\n- \n\n## Outro\n- Jangan lupa LIKE, SHARE & SUBSCRIBE! + tease next video\n\n## Description summary (2 ayat BM)\n- \n",
+      "qc": [
+        "Rough-cut done: silence, walking & loading cut; banter + plot beats kept tight",
+        "Audio balanced: voice over game, screams not clipping, SFX not overpowering",
+        "ALL-CAPS curiosity title + (Roblox Malaysia); 2-sentence BM summary + standard footer",
+        "Thumbnail exported (1280×720): avatar reaction + threat, max 3 BM words",
+        "Full watch-through (12–22 min), no dead air, end screen set"
+      ]
+    },
+    {
+      "id": "yt-shorts",
+      "label": "YouTube: Shorts",
+      "group": "YouTube",
+      "status": "active",
+      "color": "#f59e0b",
+      "subject_label": "Roblox Game / Map",
+      "script_folder": "youtube",
+      "pipeline_notes": "Long video or raw (/raw/youtube) → Batch Shorts Slicer (9:16, ≤59s) → pick high-tension / funny / jumpscare moments → bold BM pop-up captions + comedic SFX cues → per-clip title_desc.md.",
+      "title_template": "{title} (Roblox Malaysia) #shorts",
+      "description_template": "[2-sentence exciting Malay summary of the Roblox story/challenge in this video]\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (PRISM+ / Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi #shorts",
+      "default_tags": [
+        "roblox",
+        "robloxmalaysia",
+        "zaimi",
+        "shorts"
+      ],
+      "script_template": "# {title}\n\n**Map / Game:** {subject}\n**Format:** Short (≤59s, 9:16)\n\n## Hook (0–2s): tension / jumpscare / absurd\n- \n\n## Beat (2–45s)\n- \n\n## Punchline / Loop (45–59s)\n- \n\n## Pop-up captions (BM, 1–3 words)\n- \n\n## SFX cues\n- \n",
+      "qc": [
+        "Every clip ≤ 59 seconds, 9:16 vertical",
+        "Bold BM pop-up captions burned in, readable & synced",
+        "Comedic SFX cues placed on reactions, voice still clear",
+        "ALL-CAPS title + (Roblox Malaysia) #shorts; BM summary + standard footer",
+        "Hook lands in first 2s (tension/funny/jumpscare) & loops cleanly"
+      ]
+    },
+    {
+      "id": "yt-affiliate",
+      "label": "YouTube: Affiliate",
+      "group": "YouTube",
+      "status": "coming_soon",
+      "color": "#a855f7",
+      "subject_label": "Product",
+      "script_folder": "youtube",
+      "pipeline_notes": "COMING SOON — product review / affiliate-link pipeline. Template ready.",
+      "title_template": "{title} (Roblox Malaysia)",
+      "description_template": "[2-sentence exciting Malay summary of the gear/setup in this video]\n\nDisclosure: Link affiliate, aku mungkin dapat komisen dari pembelian.\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (PRISM+ / Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi",
+      "default_tags": [
+        "roblox",
+        "robloxmalaysia",
+        "zaimi",
+        "setup"
+      ],
+      "script_template": "# {title}\n\n**Product:** {subject}\n**Affiliate link:** \n**Disclosure:** on-screen + description\n\n## Hook\n- \n\n## Unboxing / First look\n- \n\n## Pros\n- \n\n## Cons\n- \n\n## Verdict + who should buy\n- \n",
+      "qc": [
+        "Affiliate disclosure on-screen and in description",
+        "Affiliate links tested and tracking correctly",
+        "Pros/cons balanced, claims verified",
+        "SEO title + description + chapters written",
+        "Full watch-through — no errors"
+      ]
+    },
+    {
+      "id": "prism",
+      "label": "PRISM+",
+      "group": "PRISM+",
+      "status": "active",
+      "color": "#22d3ee",
+      "subject_label": "Product",
+      "script_folder": "prism",
+      "categories": [
+        "Gaming Monitor",
+        "Smart TV",
+        "Air Conditioner",
+        "Ceiling Fan",
+        "Air Purifier"
+      ],
+      "pipeline_notes": "Product demo / unboxing / promo reel → CapCut edit → brand QC against PRISM+ bible.",
+      "title_template": "PRISM+ {subject} — {hook}",
+      "description_template": "Meet the PRISM+ {subject}. {hook}\n\n✨ Key features\n- \n- \n- \n\n🛒 Shop: {product_link}\n\n{hashtags}",
+      "default_tags": [
+        "PRISMplus",
+        "smarthome",
+        "tech",
+        "unboxing"
+      ],
+      "script_template": "# {title}\n\n**Product:** PRISM+ {subject}\n**Format:** Demo / Unboxing / Promo reel\n\n## Hook (0–3s)\n- \n\n## Key features (show, don't tell)\n1. \n2. \n3. \n\n## Lifestyle shot\n- \n\n## CTA\n- \n",
+      "qc": [
+        "Product name, model & specs verified against spec sheet",
+        "Brand logo, colors & fonts match PRISM+ bible",
+        "Key features demonstrated on-screen",
+        "Music licensed / royalty-free, levels balanced",
+        "CTA + product link correct; aspect ratio per platform"
+      ]
+    }
   ]
 }

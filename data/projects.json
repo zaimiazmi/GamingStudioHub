@@ -1,10 +1,611 @@
 [
- {"id":"p1long01","workspace":"yt-long","title":"The Hidden Lore You Missed","subject":"Elden Ring","stage":"Scripting","date":"2026-12-20","script":"youtube/example_script.md","draft":"","description":"","tags":["eldenring","lore"],"notes":"Research pass from Gemini done.","qc":[false,false,false,false,false],"created":"2026-12-04T00:00:00","updated":"2026-12-04T00:00:00"},
- {"id":"p1long02","workspace":"yt-long","title":"100 Days Survival Challenge","subject":"Minecraft","stage":"Auto-Cut / Edit","date":"2026-12-14","script":"","draft":"","description":"","tags":["minecraft","100days"],"notes":"Raw is 3h — run Rough-Cut first.","qc":[true,false,false,false,false],"created":"2026-12-04T00:00:00","updated":"2026-12-04T00:00:00"},
- {"id":"p1shrt01","workspace":"yt-shorts","title":"Clutch 1v4 in 30 seconds","subject":"Valorant","stage":"Idea","date":"2026-12-08","script":"","draft":"","description":"","tags":["valorant","clutch"],"notes":"","qc":[false,false,false,false,false],"created":"2026-12-04T00:00:00","updated":"2026-12-04T00:00:00"},
- {"id":"p1shrt02","workspace":"yt-shorts","title":"Boss Fails Compilation (batch)","subject":"Elden Ring","stage":"QC Gate","date":"2026-12-06","script":"","draft":"","description":"","tags":["eldenring","fails"],"notes":"Sliced from long video.","qc":[true,true,true,false,false],"created":"2026-12-04T00:00:00","updated":"2026-12-04T00:00:00"},
- {"id":"p1affi01","workspace":"yt-affiliate","title":"Budget Gaming Headset Review","subject":"Gaming Headset","stage":"Idea","date":"","script":"","draft":"","description":"","tags":["review"],"notes":"Coming Soon — placeholder.","qc":[false,false,false,false,false],"created":"2026-12-04T00:00:00","updated":"2026-12-04T00:00:00"},
- {"id":"p1prsm01","workspace":"prism","title":"Unboxing the 27\" 240Hz Gaming Monitor","subject":"Gaming Monitor","stage":"Scripting","date":"2026-12-12","script":"","draft":"","description":"","tags":["PRISMplus","monitor"],"notes":"","qc":[false,false,false,false,false],"created":"2026-12-04T00:00:00","updated":"2026-12-04T00:00:00"},
- {"id":"p1prsm02","workspace":"prism","title":"Smart AC — Quiet Night Mode Demo","subject":"Air Conditioner","stage":"Idea","date":"2026-12-18","script":"","draft":"","description":"","tags":["PRISMplus","aircon"],"notes":"","qc":[false,false,false,false,false],"created":"2026-12-04T00:00:00","updated":"2026-12-04T00:00:00"},
- {"id":"p1prsm03","workspace":"prism","title":"Air Purifier Promo Reel (15s)","subject":"Air Purifier","stage":"Published","date":"2026-12-01","script":"","draft":"","description":"","tags":["PRISMplus"],"notes":"","qc":[true,true,true,true,true],"created":"2026-12-04T00:00:00","updated":"2026-12-04T00:00:00"}
+  {
+    "id": "p1long01",
+    "workspace": "yt-long",
+    "title": "AKU JADI PENJAGA HOSPITAL SERAM... TAPI PESAKIT DIA BUKAN MANUSIA!",
+    "subject": "Roblox Horror / Anomaly",
+    "stage": "Scripting",
+    "date": "2026-12-20",
+    "script": "youtube/example_script.md",
+    "draft": "",
+    "description": "Aku dapat kerja malam jadi penjaga hospital, tapi pesakit dekat sini semuanya pelik gila! Boleh ke aku survive sampai pagi sebelum diorang tangkap aku?!\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (PRISM+ / Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi",
+    "tags": [
+      "roblox",
+      "robloxmalaysia",
+      "zaimi",
+      "seram"
+    ],
+    "notes": "Story beats drafted. Cold open on first jumpscare.",
+    "qc": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T00:00:00",
+    "updated": "2026-12-04T00:00:00"
+  },
+  {
+    "id": "p1long02",
+    "workspace": "yt-long",
+    "title": "AKU HIDUP 100 HARI DALAM DUNIA ANOMALI!",
+    "subject": "Roblox Anomaly Survival",
+    "stage": "Auto-Cut / Edit",
+    "date": "2026-12-14",
+    "script": "",
+    "draft": "",
+    "description": "Aku cuba survive 100 hari dalam dunia penuh anomali yang makin lama makin pelik! Setiap hari ada benda baru yang nak bunuh aku, korang rasa aku sampai hari ke-100 tak?!\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (PRISM+ / Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi",
+    "tags": [
+      "roblox",
+      "robloxmalaysia",
+      "zaimi",
+      "100hari"
+    ],
+    "notes": "Raw is 3h, run Rough-Cut first, target 18–20 min.",
+    "qc": [
+      true,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T00:00:00",
+    "updated": "2026-12-04T00:00:00"
+  },
+  {
+    "id": "p1shrt01",
+    "workspace": "yt-shorts",
+    "title": "ZAIMI KENA KEJAR NENEK SERAM TENGAH MALAM!",
+    "subject": "Roblox Horror",
+    "stage": "Idea",
+    "date": "2026-12-08",
+    "script": "",
+    "draft": "",
+    "description": "Aku ingat rumah nenek ni kosong… rupanya nenek tu tengah tunggu aku! Tengok sampai habis, reaksi aku memang tak boleh blah!\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (PRISM+ / Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi #shorts",
+    "tags": [
+      "roblox",
+      "robloxmalaysia",
+      "zaimi",
+      "shorts"
+    ],
+    "notes": "Jumpscare at 0:01, vine boom + scream SFX.",
+    "qc": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T00:00:00",
+    "updated": "2026-12-04T00:00:00"
+  },
+  {
+    "id": "p1shrt02",
+    "workspace": "yt-shorts",
+    "title": "JUMPSCARE PALING TERKEJUT MINGGU NI!",
+    "subject": "Roblox Horror / Anomaly",
+    "stage": "QC Gate",
+    "date": "2026-12-06",
+    "script": "",
+    "draft": "",
+    "description": "Ni antara jumpscare paling teruk aku kena minggu ni! Korang rasa korang boleh tahan tak kalau jadi aku?!\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (PRISM+ / Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi #shorts",
+    "tags": [
+      "roblox",
+      "robloxmalaysia",
+      "zaimi",
+      "shorts"
+    ],
+    "notes": "Batch-sliced from long video. Captions done.",
+    "qc": [
+      true,
+      true,
+      true,
+      false,
+      false
+    ],
+    "created": "2026-12-04T00:00:00",
+    "updated": "2026-12-04T00:00:00"
+  },
+  {
+    "id": "p1affi01",
+    "workspace": "yt-affiliate",
+    "title": "SETUP GAMING ZAIMI... BERBALOI KE?!",
+    "subject": "Gaming Monitor / Gear",
+    "stage": "Idea",
+    "date": "",
+    "script": "",
+    "draft": "",
+    "description": "",
+    "tags": [
+      "roblox",
+      "robloxmalaysia",
+      "zaimi",
+      "setup"
+    ],
+    "notes": "Coming soon. PRISM+ gear links pending.",
+    "qc": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T00:00:00",
+    "updated": "2026-12-04T00:00:00"
+  },
+  {
+    "id": "p1prsm01",
+    "workspace": "prism",
+    "title": "Unboxing the 27\" 240Hz Gaming Monitor",
+    "subject": "Gaming Monitor",
+    "stage": "Scripting",
+    "date": "2026-12-12",
+    "script": "",
+    "draft": "",
+    "description": "",
+    "tags": [
+      "PRISMplus",
+      "monitor"
+    ],
+    "notes": "",
+    "qc": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T00:00:00",
+    "updated": "2026-12-04T00:00:00"
+  },
+  {
+    "id": "p1prsm02",
+    "workspace": "prism",
+    "title": "Smart AC — Quiet Night Mode Demo",
+    "subject": "Air Conditioner",
+    "stage": "Idea",
+    "date": "2026-12-18",
+    "script": "",
+    "draft": "",
+    "description": "",
+    "tags": [
+      "PRISMplus",
+      "aircon"
+    ],
+    "notes": "",
+    "qc": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T00:00:00",
+    "updated": "2026-12-04T00:00:00"
+  },
+  {
+    "id": "p1prsm03",
+    "workspace": "prism",
+    "title": "Air Purifier Promo Reel (15s)",
+    "subject": "Air Purifier",
+    "stage": "Published",
+    "date": "2026-12-01",
+    "script": "",
+    "draft": "",
+    "description": "",
+    "tags": [
+      "PRISMplus"
+    ],
+    "notes": "",
+    "qc": [
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "created": "2026-12-04T00:00:00",
+    "updated": "2026-12-04T00:00:00"
+  },
+  {
+    "id": "f4bd659c",
+    "workspace": "yt-long",
+    "title": "JANGAN BUKA PINTU BILIK DARJAH PUKUL 3 PAGI!",
+    "subject": "Seram & Komedi Survival",
+    "stage": "Idea",
+    "date": "",
+    "script": "",
+    "draft": "",
+    "description": "[2-sentence exciting Malay summary of the Roblox story/challenge in this video]\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (PRISM+ / Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi",
+    "tags": [
+      "roblox",
+      "robloxmalaysia",
+      "zaimi"
+    ],
+    "notes": "Konsep Cerita: Zaimi terkunci di dalam sekolah berasrama di Malaysia pada waktu malam. Untuk keluar, Zaimi perlu mencari 5 kunci tersembunyi sambil mengelak \"Cikgu Disiplin\" yang meronda menggunakan bunyi tapak kaki.\n\nHook 15 Saat Pertama: *(0:00)* Skrin gelap, bunyi loceng sekolah berbunyi kuat. Avatar Zaimi menyorok di bawah meja sambil kamera bergegar. *(0:05)* Cikgu seram lalu betul-betul di depan muka Zaimi. Zaimi berbisik cemas: *\"Kalau aku terbersin sekarang, habis...\"* — terus potong ke tajuk misi.",
+    "qc": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T02:00:47",
+    "updated": "2026-12-04T02:00:47"
+  },
+  {
+    "id": "f78ec13b",
+    "workspace": "yt-long",
+    "title": "SAYA BINA KEDAI MAMAK PALING KACAU DI ROBLOX!",
+    "subject": "Cabaran Absurd & Fizik Kelakar",
+    "stage": "Idea",
+    "date": "",
+    "script": "",
+    "draft": "",
+    "description": "[2-sentence exciting Malay summary of the Roblox story/challenge in this video]\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (PRISM+ / Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi",
+    "tags": [
+      "roblox",
+      "robloxmalaysia",
+      "zaimi"
+    ],
+    "notes": "Konsep Cerita: Menggunakan permainan simulasi restoran/tycoon, Zaimi cuba menguruskan \"Kedai Mamak\" seorang diri dengan mengambil pesanan pelanggan VIP yang tidak penyabar, menyebabkan dapur terbakar dan makanan tercampak.\n\nHook 15 Saat Pertama: *(0:00)* Dapur sedang marak terbakar, pelanggan menjerit marah, dan Zaimi membaling roti canai ke arah pelanggan. *(0:07)* Suara latar Zaimi: *\"Niat aku cuma nak jual teh tarik RM2, macam mana boleh jadi macam medan perang ni?!\"*",
+    "qc": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T02:00:47",
+    "updated": "2026-12-04T02:00:47"
+  },
+  {
+    "id": "0c584e61",
+    "workspace": "yt-long",
+    "title": "APA JADI KALAU KITA GALI LUBANG SAMPAI TEMBUS BUMI?",
+    "subject": "Misteri & Pengembaraan",
+    "stage": "Idea",
+    "date": "",
+    "script": "",
+    "draft": "",
+    "description": "[2-sentence exciting Malay summary of the Roblox story/challenge in this video]\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (PRISM+ / Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi",
+    "tags": [
+      "roblox",
+      "robloxmalaysia",
+      "zaimi"
+    ],
+    "notes": "Konsep Cerita: Zaimi memulakan misi menggali tanah dari halaman rumah hingga ke lapisan terdalam bumi di Roblox. Setiap lapisan mempunyai raksasa bawah tanah, harta karun, dan perangkap lava yang memerlukan naik taraf peralatan (*upgrade*).\n\nHook 15 Saat Pertama: *(0:00)* Zaimi jatuh menjunam ke dalam gua kristal bercahaya sambil menjerit. *(0:06)* Zaimi mendarat di atas batu, memandang ke atas lubang yang sangat tinggi: *\"Aku dah gali 10,000 meter ke bawah... dan benda kat belakang aku ni bukan batu!\"*",
+    "qc": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T02:00:47",
+    "updated": "2026-12-04T02:00:47"
+  },
+  {
+    "id": "cb12077b",
+    "workspace": "yt-long",
+    "title": "MENYAMAR JADI NOOB UNTUK TROLL PRO PLAYER ROBLOX!",
+    "subject": "Komedi Sosial & \"Troll\"",
+    "stage": "Idea",
+    "date": "",
+    "script": "",
+    "draft": "",
+    "description": "[2-sentence exciting Malay summary of the Roblox story/challenge in this video]\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (PRISM+ / Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi",
+    "tags": [
+      "roblox",
+      "robloxmalaysia",
+      "zaimi"
+    ],
+    "notes": "Konsep Cerita: Zaimi menukar avatar kepada gaya asas (*Bacon Hair / Noob*), berpura-pura tidak pandai melompat dalam peta halangan (*Obby*), sebelum memecut meninggalkan pemain sombong di garisan penamat.\n\nHook 15 Saat Pertama: *(0:00)* Seorang pemain beravatar mewah mengejek Zaimi di permulaan peta. *(0:06)* Zaimi tersenyum sinis: *\"Dia tak tahu aku dah tamatkan map ni 50 kali. Jom kita tengok siapa yang menangis kat garisan penamat.\"*",
+    "qc": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T02:00:47",
+    "updated": "2026-12-04T02:00:47"
+  },
+  {
+    "id": "a504f0c6",
+    "workspace": "yt-long",
+    "title": "TSUNAMI GERGASI SERANG KAMPUNG Zaimi DALAM 60 SAAT!",
+    "subject": "Bencana Alam & Kelangsungan Hidup",
+    "stage": "Idea",
+    "date": "",
+    "script": "",
+    "draft": "",
+    "description": "[2-sentence exciting Malay summary of the Roblox story/challenge in this video]\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (PRISM+ / Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi",
+    "tags": [
+      "roblox",
+      "robloxmalaysia",
+      "zaimi"
+    ],
+    "notes": "Konsep Cerita: Zaimi mempunyai masa 60 saat sebelum setiap bencana alam (tsunami, hujan meteor, puting beliung) melanda kawasan perumahan untuk membina kubu perlindungan menggunakan barang terpakai.\n\nHook 15 Saat Pertama: *(0:00)* Siren kecemasan berbunyi bingit. Dinding air setinggi bangunan 20 tingkat kelihatan di hujung jalan. *(0:06)* Zaimi panik menyusun kotak kayu di depan pintu: *\"Tolonglah jangan roboh, aku baru bayar sewa rumah ni semalam!\"*",
+    "qc": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T02:00:47",
+    "updated": "2026-12-04T02:00:47"
+  },
+  {
+    "id": "01156045",
+    "workspace": "yt-shorts",
+    "title": "JANGAN TOLEH BELAKANG BILA DENGAR BUNYI NI!",
+    "subject": "Jump-Scare Pantas",
+    "stage": "Idea",
+    "date": "",
+    "script": "",
+    "draft": "",
+    "description": "[2-sentence exciting Malay summary of the Roblox story/challenge in this video]\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (PRISM+ / Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi #shorts",
+    "tags": [
+      "roblox",
+      "robloxmalaysia",
+      "zaimi",
+      "shorts"
+    ],
+    "notes": "Durasi: 28 Saat\n\nKonsep: Zaimi berjalan di lorong sempit yang sunyi. Setiap kali muzik berhenti, sesuatu muncul semakin dekat di belakangnya. Detik ke-24: *Jump-scare* tepat di skrin dengan jeritan Zaimi yang dipotong secara mengejut (*perfectly cut scream*).",
+    "qc": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T02:00:47",
+    "updated": "2026-12-04T02:00:47"
+  },
+  {
+    "id": "7f0383c2",
+    "workspace": "yt-shorts",
+    "title": "BILA KAU GELAKKAN KAWAN JATUH TAPI...",
+    "subject": "Komedi Karma (Instant Regret)",
+    "stage": "Idea",
+    "date": "",
+    "script": "",
+    "draft": "",
+    "description": "[2-sentence exciting Malay summary of the Roblox story/challenge in this video]\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (PRISM+ / Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi #shorts",
+    "tags": [
+      "roblox",
+      "robloxmalaysia",
+      "zaimi",
+      "shorts"
+    ],
+    "notes": "Durasi: 32 Saat\n\nKonsep: Zaimi ketawa terbahak-bahak melihat pemain lain jatuh ke dalam gaung di peta *Obby*. Ketika sedang menari meraikan kegagalan orang lain, lantai di bawah kaki Zaimi tiba-tiba hilang.",
+    "qc": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T02:00:47",
+    "updated": "2026-12-04T02:00:47"
+  },
+  {
+    "id": "64bd1f99",
+    "workspace": "yt-shorts",
+    "title": "TINGGAL 1 HP JE LAGI UNTUK SELAMAT!",
+    "subject": "Suspens 1 Nyawa",
+    "stage": "Idea",
+    "date": "",
+    "script": "",
+    "draft": "",
+    "description": "[2-sentence exciting Malay summary of the Roblox story/challenge in this video]\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (PRISM+ / Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi #shorts",
+    "tags": [
+      "roblox",
+      "robloxmalaysia",
+      "zaimi",
+      "shorts"
+    ],
+    "notes": "Durasi: 45 Saat\n\nKonsep: Bar nyawa Zaimi tinggal 1% sahaja sambil dikepung raksasa dalam bilik kecil. Muzik degupan jantung semakin laju sebelum Zaimi melompat keluar melalui tingkap pada saat akhir.",
+    "qc": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T02:00:47",
+    "updated": "2026-12-04T02:00:47"
+  },
+  {
+    "id": "ec1e0ce3",
+    "workspace": "yt-shorts",
+    "title": "KENAPA FIZIK ROBLOX MACAM NI?!",
+    "subject": "Logik Roblox Tak Masuk Akal",
+    "stage": "Idea",
+    "date": "",
+    "script": "",
+    "draft": "",
+    "description": "[2-sentence exciting Malay summary of the Roblox story/challenge in this video]\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (PRISM+ / Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi #shorts",
+    "tags": [
+      "roblox",
+      "robloxmalaysia",
+      "zaimi",
+      "shorts"
+    ],
+    "notes": "Durasi: 25 Saat\n\nKonsep: Zaimi cuba melanggar kereta mainan kecil di jalan raya, tetapi kereta Zaimi melambung tinggi hingga ke angkasa lepas akibat *glitch* fizik Roblox.",
+    "qc": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T02:00:47",
+    "updated": "2026-12-04T02:00:47"
+  },
+  {
+    "id": "35f4fe61",
+    "workspace": "yt-shorts",
+    "title": "PINTU KIRI ATAU PINTU KANAN? SALAH PILIH HABIS!",
+    "subject": "Pilihan Mustahil (2 Pintu)",
+    "stage": "Idea",
+    "date": "",
+    "script": "",
+    "draft": "",
+    "description": "[2-sentence exciting Malay summary of the Roblox story/challenge in this video]\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (PRISM+ / Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi #shorts",
+    "tags": [
+      "roblox",
+      "robloxmalaysia",
+      "zaimi",
+      "shorts"
+    ],
+    "notes": "Durasi: 38 Saat\n\nKonsep: Zaimi berhadapan dua pintu misteri. Pintu kiri ada bunyi mengaum, pintu kanan senyap sunyi. Zaimi memilih pintu kanan dengan yakin—rupanya pintu kanan terus jatuh ke dalam kolam lava.",
+    "qc": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T02:00:47",
+    "updated": "2026-12-04T02:00:47"
+  },
+  {
+    "id": "b039a9a9",
+    "workspace": "prism",
+    "title": "Main Roblox & Game AAA Guna Skrin Melengkung Ultrawide — Memang Lain Macam!",
+    "subject": "Monitor Gaming Ultrawide",
+    "stage": "Idea",
+    "date": "",
+    "script": "",
+    "draft": "",
+    "description": "",
+    "tags": [
+      "PRISMplus",
+      "smarthome",
+      "tech",
+      "unboxing"
+    ],
+    "notes": "Produk: Monitor Gaming Ultrawide (Contoh: PRISM+ X340 PRO / X450 PRO)\n\nHook Visual 3 Saat: Kamera bergerak pantas (*whip pan*) dari skrin laptop kecil yang sempit terus ke skrin ultrawide melengkung PRISM+ yang memaparkan pemandangan penuh peta permainan.\n\nPoin Jualan Utama:\n- Bidang penglihatan (*Field of View*) lebih luas—nampak musuh dari sudut tepi tanpa perlu pusing kamera banyak kali.\n- Kadar segar semula (*Refresh Rate*) tinggi 180Hz/200Hz menjadikan pergerakan watak sangat licin tanpa *ghosting*.\n- Harga mampu milik berbanding jenama ultrawide lain di pasaran Malaysia.",
+    "qc": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T02:00:47",
+    "updated": "2026-12-04T02:00:47"
+  },
+  {
+    "id": "3160dff7",
+    "workspace": "prism",
+    "title": "Tukar Ruang Tamu Biasa Jadi Panggung Wayang Bajet Rahmah!",
+    "subject": "Google TV Pintar 4K QLED / Mini-LED",
+    "stage": "Idea",
+    "date": "",
+    "script": "",
+    "draft": "",
+    "description": "",
+    "tags": [
+      "PRISMplus",
+      "smarthome",
+      "tech",
+      "unboxing"
+    ],
+    "notes": "Produk: Google TV Pintar 4K QLED / Mini-LED (Contoh: PRISM+ Q55 Ultra / U55 2026)\n\nHook Visual 3 Saat: Ruang tamu gelap gelita, lampu ditutup, dan paparan 4K HDR dengan warna hitam pekat menyala pada skrin besar PRISM+ sambil bunyi *surround* bergegar.\n\nPoin Jualan Utama:\n- Teknologi Quantum Dot / Mini-LED menghasilkan warna sangat terang dan kontras tajam walaupun ruang tamu bercahaya.\n- Sistem **Google TV** terbina dalam—mudah tonton YouTube, Netflix, dan strim video permainan terus dengan kawalan suara (*Google Assistant*).\n- Sokongan Dolby Vision & Dolby Atmos untuk pengalaman audio-visual maksimum.",
+    "qc": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T02:00:47",
+    "updated": "2026-12-04T02:00:47"
+  },
+  {
+    "id": "8e070a43",
+    "workspace": "prism",
+    "title": "Bilik Gaming Panas Berbahang? Ini Cara Sejukkan Bilik Sebelum Sampai Rumah!",
+    "subject": "Penghawa Dingin Pintar",
+    "stage": "Idea",
+    "date": "",
+    "script": "",
+    "draft": "",
+    "description": "",
+    "tags": [
+      "PRISMplus",
+      "smarthome",
+      "tech",
+      "unboxing"
+    ],
+    "notes": "Produk: Penghawa Dingin Pintar (PRISM+ Zero Smart Aircon)\n\nHook Visual 3 Saat: Zaimi berpeluh-peluh selepas balik kerja/rakaman, tekan satu butang pada aplikasi telefon pintar PRISM+ Connect, dan terus menunjukkan suhu bilik turun mendadak.\n\nPoin Jualan Utama:\n- Kawalan penuh melalui aplikasi telefon pintar (boleh hidupkan aircond dalam perjalanan pulang dari kerja).\n- Penjimatan elektrik pintar (*Inverter* 5-bintang) dengan pemantauan penggunaan tenaga secara masa nyata (*real-time*).\n- Reka bentuk minimalis hitam/putih matte yang sangat sesuai untuk bilik *setup* gaming moden.",
+    "qc": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T02:00:47",
+    "updated": "2026-12-04T02:00:47"
+  },
+  {
+    "id": "b2a12ae8",
+    "workspace": "prism",
+    "title": "Kipas Siling Paling Senyap & Pintar Untuk Bilik Tidur / Studio Rakaman!",
+    "subject": "Kipas Siling Pintar",
+    "stage": "Idea",
+    "date": "",
+    "script": "",
+    "draft": "",
+    "description": "",
+    "tags": [
+      "PRISMplus",
+      "smarthome",
+      "tech",
+      "unboxing"
+    ],
+    "notes": "Produk: Kipas Siling Pintar (PRISM+ Oasis / Laguna Smart Ceiling Fan)\n\nHook Visual 3 Saat: Ujian mikrofon kondenser rakaman di bawah kipas yang sedang berpusing laju—tiada langsung bunyi bising angin masuk ke dalam rakaman suara!\n\nPoin Jualan Utama:\n- Motor DC senyap (*ultra-quiet*)—sangat kritikal untuk pencipta kandungan (*content creator*) yang merakam suara di rumah.\n- Lampu LED 3-tona boleh laras (Warm, Cool, Daylight) untuk menukar suasana bilik dari kerja ke mood gaming.\n- Boleh dikawal melalui aplikasi, alat kawalan jauh, atau arahan suara.",
+    "qc": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T02:00:47",
+    "updated": "2026-12-04T02:00:47"
+  },
+  {
+    "id": "a5b62287",
+    "workspace": "prism",
+    "title": "Bina Setup Idaman Bawah RM2,000 Guna Ekosistem PRISM+!",
+    "subject": "Ekosistem \"Full PRISM+ Setup\"",
+    "stage": "Idea",
+    "date": "",
+    "script": "",
+    "draft": "",
+    "description": "",
+    "tags": [
+      "PRISMplus",
+      "smarthome",
+      "tech",
+      "unboxing"
+    ],
+    "notes": "Produk: Ekosistem \"Full PRISM+ Setup\" (Monitor + Monitor Arm Arc + Smart Home)\n\nHook Visual 3 Saat: *Time-lapse* pantas 3 saat meja kerja yang bersepah bertukar menjadi meja minimalis kemas menggunakan *Monitor Arm* PRISM+ Arc.\n\nPoin Jualan Utama:\n- Ruang meja jauh lebih luas dan ergonomik (elak sakit leher ketika menyunting video berjam-jam).\n- Ekosistem satu jenama memudahkan urusan jaminan (*warranty*) tempatan dan khidmat pelanggan di Malaysia.",
+    "qc": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "created": "2026-12-04T02:00:47",
+    "updated": "2026-12-04T02:00:47"
+  }
 ]

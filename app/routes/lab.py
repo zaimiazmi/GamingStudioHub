@@ -5,7 +5,7 @@ from pathlib import Path
 
 from flask import Blueprint, jsonify, request
 
-from .. import media
+from .. import archive, longform, media
 from ..config import EXPORTS_LONG, EXPORTS_SHORTS, VIDEO_EXT, settings
 from ..store import err, new_id, stamp
 
@@ -33,6 +33,11 @@ def start_job(kind, fn):
     return jid
 
 
+def done(src, status, outputs):
+    archive.mark(src, status)
+    return outputs
+
+
 @bp.get("/tools")
 def get_tools():
     return jsonify(media.tools())
@@ -54,18 +59,18 @@ def rough_cut():
         return err("FFmpeg is not installed yet.")
     out = EXPORTS_LONG / "{}_roughcut_{}.mp4".format(re.sub(r"[^\w\-]", "_", src.stem)[:50], stamp())
     cfg = settings()
-    return jsonify({"job": start_job("rough-cut", lambda log, prog: media.rough_cut(src, out, cfg, log))})
+    return jsonify({"job": start_job("rough-cut", lambda log, prog: done(src, "rough_cut", media.rough_cut(src, out, cfg, log)))})
 
 
 def meta_for(workspace_tags, title, game):
     tags = " ".join("#" + re.sub(r"\W", "", t) for t in workspace_tags)
 
-    def build(n, start, dur, transcript):
+    def build(n, start, dur, transcript, reason=""):
         hook = (transcript.strip().split(".")[0][:50] if transcript else "{} moment".format(game or "Gaming")).strip()
-        return ("# Clip {n:02d} — {title}\n\n- **Source start:** {s:.0f}s · **Length:** {d:.0f}s (≤59s)\n\n"
+        return ("# Clip {n:02d} — {title}\n\n- **Source start:** {s:.0f}s · **Length:** {d:.0f}s (≤59s)\n- **Why picked:** {why}\n\n"
                 "## Title\n{hook} 😳 #shorts\n\n## Description\n{hook}\n\nFull video on the channel 👆\n\n"
                 "## Hashtags\n{tags} #shorts\n\n## Transcript\n{tr}\n").format(
-            n=n, title=title, s=start, d=dur, hook=hook or "Watch this", tags=tags, tr=transcript or "_(subtitles off)_")
+            n=n, title=title, s=start, d=dur, hook=hook or "Watch this", tags=tags, why=reason or "n/a", tr=transcript or "_(subtitles off)_")
     return build
 
 
@@ -82,5 +87,44 @@ def shorts():
     outdir.mkdir(parents=True, exist_ok=True)
     cfg = settings()
     meta = meta_for(d.get("tags") or ["shorts", "gaming", "fyp"], src.stem, d.get("game", ""))
-    return jsonify({"job": start_job("shorts", lambda log, prog: media.slice_shorts(src, outdir, d, cfg, meta, log, prog)),
+    return jsonify({"job": start_job("shorts", lambda log, prog: done(src, "shorts", media.slice_shorts(src, outdir, d, cfg, meta, log, prog))),
                     "folder": outdir.name})
+
+
+@bp.post("/longform")
+def longform_draft():
+    d = request.get_json(force=True) or {}
+    folder = Path((d.get("folder") or "").strip()).expanduser()
+    t = media.tools()
+    if not folder.is_dir():
+        return err("Pick a valid raw folder")
+    if not (t["ffmpeg"] and t["ffprobe"]):
+        return err("FFmpeg is not installed yet.")
+    cfg = settings()
+    return jsonify({"job": start_job("longform", lambda log, prog: longform.run(folder, d, cfg, log, prog))})
+
+
+@bp.get("/archive")
+def archive_list():
+    return jsonify(archive.items())
+
+
+@bp.post("/archive/scan")
+def archive_scan():
+    folder = Path(((request.get_json(force=True) or {}).get("folder") or "").strip()).expanduser()
+    if not folder.is_dir():
+        return err("Pick a valid archive folder")
+    archive.scan(folder)
+    return jsonify(archive.items())
+
+
+@bp.post("/archive/status")
+def archive_status():
+    d = request.get_json(force=True) or {}
+    if d.get("remove"):
+        archive.remove(d.get("path"))
+    elif d.get("status") in archive.STATUSES:
+        archive.mark(d.get("path"), d["status"])
+    else:
+        return err("Unknown status")
+    return jsonify(archive.items())

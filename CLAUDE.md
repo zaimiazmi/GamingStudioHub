@@ -9,6 +9,7 @@ STOP and ask (1–2 short bullets) before:
 - Installing system tools/libraries (e.g. `ffmpeg`, `faster-whisper`, Homebrew packages).
 - Modifying more than 2 files at once.
 - Expanding scope beyond the request.
+- Committing/pushing is only done when the user asks.
 
 ## Zero-mess architecture
 | Path | Purpose |
@@ -28,4 +29,26 @@ Keep root clean: only `CLAUDE.md`, `.gitignore`, `Launch_Dashboard.command`.
 
 ## CapCut safety
 - Drafts: `~/Movies/CapCut/User Data/Projects/com.lveditor.draft/`
-- ALWAYS copy the entire draft folder to `/backups/capcut/<draft>__<YYYYMMDD-HHMMSS>` before any modification or restore.
+- ALWAYS copy the entire draft folder to `/backups/capcut/<draft>__<YYYYMMDD-HHMMSS>` before any modification, overwrite or restore.
+- Reference drafts are READ-ONLY: never edit them; new work goes into a new draft.
+
+## Changelog rule
+- Every feature upgrade MUST prepend a short dated entry (`## vX.Y — YYYY-MM-DD`, newest first) to `/data/CHANGELOG.md` and bump the version. The top-bar "What's New" badge reads it.
+
+## Workspaces
+- `YouTube: Long`, `YouTube: Shorts`, `YouTube: Affiliate` (Coming Soon) — pure Zaimi gaming content.
+- `PRISM+` — strictly isolated: its own scripts (`/scripts/prism`), bible and presets; never mix with YouTube content.
+
+## Active modules (`/app`)
+| File | Role |
+|---|---|
+| `longform.py` | Raw folder → CapCut 16:9 draft. Mode A merges folder into 1 episode; Mode B = 1 draft/file. Audio split per stream (`Mic`,`Game`,`Discord`) to `.wav`; voice cut uses **Track 0 (mic) only**: silences >1.5s removed, 0.25s padding; optional intro trim (default 20s, 15–30). Video + all audio tracks share identical timestamps. |
+| `capcutdraft.py` | Client for local VectCutAPI (`tools/capcut-mcp-server`, :9001, auto-started). Builds 1920x1080 drafts with `Video` + one audio track per stream. Backs up an existing draft to `/backups/capcut` before overwrite. Never exports. |
+| `highlights.py` | Smart Highlight Detector: RMS loudness spikes + Malay gaming keywords → top-N non-overlapping windows (25–58s), starting 3s before the hook. |
+| `media.py` | ffmpeg/ffprobe/whisper helpers, rough-cut, Shorts slicer. Full Zoom 9:16 = CapCut scale math (`scale=-2:round(608*zoom/100)` → crop → pad to 1080x1920, default 315%) or blurred fit. Subtitles: ASS, `Alignment=5` (dead center). Whisper gets ffmpeg-decoded audio (avoids PyAV `metadata_errors` bug). |
+| `archive.py` | Archive Batch Queue: status only (`pending` / `rough_cut` / `shorts`) in `/data/archive_tracker.json`. |
+| `routes/lab.py`, `routes/system.py` | Lab jobs + archive endpoints; health (`/api/health`) and changelog (`/api/changelog`). |
+
+## Dashboard
+- Automation Lab = 3 cards: Long-Form Draft Builder, Smart Shorts Slicer, Archive Batch Queue (`static/js/lab.js`, `archive.js`).
+- Top bar: health badges (`health.js`) and What's New + version badge (`changelog.js`).

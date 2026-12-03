@@ -8,3 +8,6 @@ label.check{flex-direction:row;align-items:center;gap:8px;color:var(--text);flex
 .job{font:12px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);border-radius:8px;padding:0;max-height:220px;overflow-y:auto;white-space:pre-wrap}
 .job:not(:empty){padding:10px}.progress{height:4px;background:var(--line);border-radius:2px;margin-bottom:8px}.progress div{height:100%;background:var(--accent);border-radius:2px;transition:width .3s}
 .job .done{color:var(--ok)}.job .bad{color:var(--bad)}
+.wide-card{grid-column:1/-1}.ar-list{max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.ar-row{display:flex;gap:8px;align-items:center;padding:4px 6px;border-radius:8px;background:var(--bg)}.ar-name{flex:1;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ar-row select{width:150px}

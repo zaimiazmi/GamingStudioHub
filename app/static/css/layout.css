@@ -10,3 +10,7 @@ main{flex:1;min-height:0;padding:20px;overflow:auto}.tab{display:none;height:100
 .section-head{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
 .card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}.card-grid.wide{grid-template-columns:repeat(auto-fill,minmax(340px,1fr))}
 .sub{margin:26px 0 10px}
+.health{display:flex;gap:6px;flex-wrap:wrap}.hb{font-size:11px;padding:2px 8px;border-radius:20px;border:1px solid var(--line);white-space:nowrap}
+.hb.ok{color:var(--ok);border-color:rgba(34,197,94,.4)}.hb.no{color:var(--bad);border-color:rgba(239,68,68,.4)}
+.ver{font-size:11px;padding:1px 7px;border-radius:10px;background:var(--panel2);color:var(--accent2)}
+#newsBtn{position:relative}.dot{position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--panel)}

@@ -14,6 +14,8 @@
   <select id="wsFilter" title="Workspace filter"></select>
   <button class="btn" id="searchBtn">⌘K Search</button>
   <div class="spacer"></div>
+  <div class="health" id="healthBadges" title="System Health &amp; Tools Status"></div>
+  <button class="btn" id="newsBtn">What's New <span class="ver" id="verBadge">v1.4</span><i class="dot" id="newDot" hidden></i></button>
   <div class="storage" title="Mac free disk space"><span id="storageText">— free</span><div class="bar"><div id="storageBar"></div></div></div>
   <button class="btn primary" id="newBtn">+ New Production</button>
   <button class="btn icon" id="settingsBtn" title="Studio Settings">⚙</button>
@@ -34,29 +36,46 @@
     <div id="toolStatus" class="tool-status"></div>
     <div class="lab-grid">
       <div class="panel">
-        <h3>✂ Long Rough-Cut <span class="muted">silence &amp; dead-air removal → /exports/long</span></h3>
-        <div class="file-pick"><input id="rcSource" placeholder="/path/to/raw.mp4"><button class="btn" data-pick="rcSource">Browse…</button></div>
-        <p class="muted small">Uses threshold/min-length/padding from Studio Settings. Output is ready for CapCut polish.</p>
-        <button class="btn primary" id="rcRun">Run Rough-Cut</button>
-        <div class="job" id="rcJob"></div>
+        <h3>🎞 1 · Long-Form Raw → CapCut Draft <span class="muted">16:9 · 1920×1080</span></h3>
+        <div class="file-pick"><input id="lfFolder" placeholder="/path/to/raw-folder"><button class="btn" id="lfBrowse" title="Pick any file inside the folder">Browse…</button></div>
+        <div class="row">
+          <label>Mode<select id="lfMode"><option value="merge" selected>A — Merge folder into 1 episode</option><option value="per_file">B — 1 draft per raw file</option></select></label>
+          <label class="check"><input id="lfTrim" type="checkbox"> Trim slow intro</label>
+          <label>Intro (s)<input id="lfIntro" type="number" min="15" max="30" value="20"></label>
+        </div>
+        <p class="muted small">Audio split into <b>Mic · Game · Discord</b> tracks. Track 0 (mic) drives the voice cut: silences &gt;1.5s removed, 0.25s padding. Nothing is exported.</p>
+        <button class="btn primary" id="lfRun">Leave as CapCut Draft</button>
+        <div class="job" id="lfJob"></div>
       </div>
       <div class="panel">
-        <h3>📱 Batch Shorts Slicer <span class="muted">9:16 · ≤59s · subs + SFX → /exports/shorts</span></h3>
-        <div class="file-pick"><input id="shSource" placeholder="/path/to/source.mp4"><button class="btn" data-pick="shSource">Browse…</button></div>
+        <h3>📱 2 · Smart Shorts Slicer <span class="muted">9:16 · ≤59s → /exports/shorts</span></h3>
+        <div class="file-pick"><input id="shSource" placeholder="/path/to/source.mp4 (or pick from the archive queue)"><button class="btn" data-pick="shSource">Browse…</button></div>
         <div class="row">
           <label>Game<input id="shGame"></label>
-          <label>Clip length (s)<input id="shLen" type="number" min="5" max="59" value="59"></label>
-          <label>Start at (s)<input id="shStart" type="number" min="0" value="0"></label>
-          <label>Max clips<input id="shCount" type="number" min="0" value="0" title="0 = as many as fit"></label>
+          <label>Clip length (s)<input id="shLen" type="number" min="25" max="58" value="45"></label>
+          <label>Top clips<input id="shCount" type="number" min="1" value="5"></label>
         </div>
         <div class="row">
+          <label>Framing<select id="shFraming"><option value="crop" selected>Full Zoom 9:16</option><option value="blur">Blurred Background Fit</option></select></label>
+          <label>CapCut Scale %<input id="shZoom" type="number" min="100" max="600" value="315"></label>
+          <label>Audio<select id="shAudio"><option value="orig" selected>Keep Original Audio</option><option value="sfx">Inject SFX</option></select></label>
           <label>SFX<select id="shSfx"></select></label>
-          <label class="check"><input id="shSubs" type="checkbox" checked> Burned-in subtitles</label>
+        </div>
+        <div class="row">
+          <label class="check"><input id="shSmart" type="checkbox" checked> Smart Highlight Detector</label>
+          <label class="check"><input id="shSubs" type="checkbox" checked> Centered subtitles</label>
         </div>
         <button class="btn primary" id="shRun">Slice Shorts</button>
         <button class="btn" data-open="exports">Open Exports</button>
         <button class="btn" data-open="sfx">Open SFX Folder</button>
         <div class="job" id="shJob"></div>
+      </div>
+      <div class="panel wide-card">
+        <h3>🗂 3 · Archive Batch Queue <span class="muted">status tracker · <span id="arCounts"></span></span></h3>
+        <div class="file-pick"><input id="arFolder" placeholder="/path/to/archive-folder"><button class="btn" id="arBrowse" title="Pick any file inside the folder">Browse…</button><button class="btn primary" id="arScan">Scan</button></div>
+        <div class="seg" id="arFilter"></div>
+        <div id="arList" class="ar-list"></div>
+        <div class="job" id="arJob"></div>
       </div>
     </div>
   </section>
@@ -134,10 +153,13 @@
   <div class="actions"><button type="button" class="btn danger" id="delNote">Delete</button><div class="spacer"></div><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save</button></div>
 </form></dialog>
 
+<dialog id="newsModal"><h3>What's New <span class="ver" id="newsVer"></span></h3><div id="newsBody" class="md"></div><h4 class="sub">Latest commits</h4><div id="newsCommits" class="commits"></div>
+  <div class="actions"><div class="spacer"></div><button type="button" class="btn" data-close>Close</button></div></dialog>
+
 <dialog id="searchModal"><input id="searchInput" placeholder="Search projects, scripts, notes, prompts…" autocomplete="off"><div id="searchResults"></div></dialog>
 <div id="toast"></div>
 
-{% for f in ['core','toast','header','kanban','drawer','lab','markdown','studio','notebook','vault','prompts','search','main'] %}
+{% for f in ['core','toast','header','health','kanban','drawer','lab','archive','markdown','studio','notebook','vault','prompts','search','changelog','main'] %}
 <script src="{{ url_for('static', filename='js/' + f + '.js') }}"></script>
 {% endfor %}
 </body>

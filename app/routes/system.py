@@ -1,11 +1,13 @@
 """Header bar, settings, prompt vault, GitHub sync, native file picker."""
+import re
 import shutil
 import subprocess
 from datetime import datetime
 
 from flask import Blueprint, jsonify, request
 
-from ..config import ROOT, settings
+from ..config import DATA, ROOT, capcut_path, settings
+from .. import media
 from ..store import err, load, new_id, save
 
 bp = Blueprint("system", __name__, url_prefix="/api")
@@ -100,3 +102,23 @@ def sync():
         return jsonify({"message": "Committed locally. Add your GitHub repo URL in Studio Settings to push."})
     code, out = git("push", "-u", "origin", "HEAD")
     return err("Push failed: " + out[-300:]) if code else jsonify({"message": "Synced to GitHub ✓"})
+
+
+@bp.get("/health")
+def health():
+    t = media.tools()
+    remote = git("remote", "get-url", "origin")
+    return jsonify({"FFmpeg": t["ffmpeg"], "Faster-Whisper": t["whisper"],
+                    "CapCut Drafts Path": capcut_path().is_dir(), "GitHub Sync": remote[0] == 0})
+
+
+@bp.get("/changelog")
+def changelog():
+    try:
+        text = (DATA / "CHANGELOG.md").read_text("utf-8")
+    except OSError:
+        text = "# Changelog\n\n_No entries yet._"
+    m = re.search(r"^## (v[\d.]+)", text, re.M)
+    code, log = git("log", "-5", "--pretty=format:%h\x1f%ad\x1f%s", "--date=short")
+    commits = [dict(zip(("hash", "date", "subject"), l.split("\x1f"))) for l in log.splitlines()] if code == 0 else []
+    return jsonify({"version": m.group(1) if m else "v1.0", "markdown": text, "commits": commits})

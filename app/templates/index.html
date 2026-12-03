@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Production Hub</title>
+  {% for f in ['base','layout','kanban','drawer','lab','editor','notebook','vault','modal'] %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/' + f + '.css') }}">
+  {% endfor %}
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="logo">▶</span> Production Hub</div>
+  <select id="wsFilter" title="Workspace filter"></select>
+  <button class="btn" id="searchBtn">⌘K Search</button>
+  <div class="spacer"></div>
+  <div class="storage" title="Mac free disk space"><span id="storageText">— free</span><div class="bar"><div id="storageBar"></div></div></div>
+  <button class="btn primary" id="newBtn">+ New Production</button>
+  <button class="btn icon" id="settingsBtn" title="Studio Settings">⚙</button>
+  <button class="btn" id="syncBtn">⇪ Sync to GitHub</button>
+</header>
+<nav class="tabs" id="tabs">
+  <button data-tab="pipeline" class="active">Pipeline</button>
+  <button data-tab="lab">Automation Lab</button>
+  <button data-tab="studio">Script &amp; Bible Studio</button>
+  <button data-tab="notebook">Moodboard</button>
+  <button data-tab="vault">CapCut Vault</button>
+  <button data-tab="prompts">Prompt Vault</button>
+</nav>
+<main>
+  <section id="tab-pipeline" class="tab active"><div class="board" id="board"></div></section>
+
+  <section id="tab-lab" class="tab">
+    <div id="toolStatus" class="tool-status"></div>
+    <div class="lab-grid">
+      <div class="panel">
+        <h3>✂ Long Rough-Cut <span class="muted">silence &amp; dead-air removal → /exports/long</span></h3>
+        <div class="file-pick"><input id="rcSource" placeholder="/path/to/raw.mp4"><button class="btn" data-pick="rcSource">Browse…</button></div>
+        <p class="muted small">Uses threshold/min-length/padding from Studio Settings. Output is ready for CapCut polish.</p>
+        <button class="btn primary" id="rcRun">Run Rough-Cut</button>
+        <div class="job" id="rcJob"></div>
+      </div>
+      <div class="panel">
+        <h3>📱 Batch Shorts Slicer <span class="muted">9:16 · ≤59s · subs + SFX → /exports/shorts</span></h3>
+        <div class="file-pick"><input id="shSource" placeholder="/path/to/source.mp4"><button class="btn" data-pick="shSource">Browse…</button></div>
+        <div class="row">
+          <label>Game<input id="shGame"></label>
+          <label>Clip length (s)<input id="shLen" type="number" min="5" max="59" value="59"></label>
+          <label>Start at (s)<input id="shStart" type="number" min="0" value="0"></label>
+          <label>Max clips<input id="shCount" type="number" min="0" value="0" title="0 = as many as fit"></label>
+        </div>
+        <div class="row">
+          <label>SFX<select id="shSfx"></select></label>
+          <label class="check"><input id="shSubs" type="checkbox" checked> Burned-in subtitles</label>
+        </div>
+        <button class="btn primary" id="shRun">Slice Shorts</button>
+        <button class="btn" data-open="exports">Open Exports</button>
+        <button class="btn" data-open="sfx">Open SFX Folder</button>
+        <div class="job" id="shJob"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-studio" class="tab">
+    <div class="editor-wrap">
+      <aside class="filelist" id="fileList"></aside>
+      <div class="editor">
+        <div class="editor-bar">
+          <strong id="curFile">Select a file</strong><span id="dirty" class="muted"></span>
+          <div class="spacer"></div>
+          <select id="versions" title="Version History / Recall"><option value="">⟲ Version history</option></select>
+          <div class="seg" id="viewMode"><button data-mode="edit">Edit</button><button data-mode="split" class="active">Split</button><button data-mode="preview">Preview</button></div>
+          <button class="btn" id="delFileBtn">Delete</button>
+          <button class="btn primary" id="saveFileBtn">Save ⌘S</button>
+        </div>
+        <div class="panes split" id="panes"><textarea id="mdInput" spellcheck="false" disabled placeholder="Select or create a file…"></textarea><div id="mdPreview" class="md"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-notebook" class="tab">
+    <div class="section-head">
+      <h2>Moodboard</h2><div class="seg" id="nbFilter"></div><div class="spacer"></div>
+      <span class="muted small">Drop images here · paste with ⌘V</span>
+      <button class="btn" id="addNote">+ Sticky</button><button class="btn" id="addLink">+ Link</button>
+    </div>
+    <div id="nbGrid" class="nb-grid"></div>
+  </section>
+
+  <section id="tab-vault" class="tab">
+    <div class="section-head"><div><h2>CapCut Drafts</h2><code id="capPath" class="muted"></code></div><div class="spacer"></div>
+      <button class="btn" data-open="capcut">Open in Finder</button><button class="btn" data-open="backups">Open Backups</button><button class="btn primary" id="rescan">↻ Rescan</button></div>
+    <div id="draftList" class="card-grid"></div>
+    <h3 class="sub">Time-Machine · Restore Backup</h3>
+    <div id="backupList" class="backup-list"></div>
+  </section>
+
+  <section id="tab-prompts" class="tab">
+    <div class="section-head"><h2>Prompt Vault</h2><div class="seg" id="pFilter"></div><div class="spacer"></div><button class="btn primary" id="newPrompt">+ New Prompt</button></div>
+    <div id="promptGrid" class="card-grid wide"></div>
+  </section>
+</main>
+
+<aside id="drawer" class="drawer"></aside>
+
+<dialog id="newModal"><form method="dialog" id="newForm">
+  <h3>New Production</h3>
+  <label>Workspace<select name="workspace"></select></label>
+  <label>Title<input name="title" required></label>
+  <div class="row"><label><span id="subjLabel">Game</span><input name="subject"></label><label>Target date<input name="date" type="date"></label></div>
+  <label class="check"><input type="checkbox" name="makeScript" checked> Create script from template</label>
+  <div class="actions"><div class="spacer"></div><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Create</button></div>
+</form></dialog>
+
+<dialog id="settingsModal"><form method="dialog" id="settingsForm">
+  <h3>Studio Settings</h3><div id="settingsFields"></div>
+  <div class="actions"><div class="spacer"></div><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save</button></div>
+</form></dialog>
+
+<dialog id="promptModal"><form method="dialog" id="promptForm">
+  <h3>Prompt</h3>
+  <div class="row"><label>Title<input name="title" required></label><label>Category<select name="category"><option>Gemini Pro</option><option>Claude</option></select></label></div>
+  <label>Prompt<textarea name="text" rows="9" required></textarea></label>
+  <div class="actions"><div class="spacer"></div><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save</button></div>
+</form></dialog>
+
+<dialog id="noteModal"><form method="dialog" id="noteForm">
+  <h3 id="noteTitle">Card</h3>
+  <label>Title<input name="title"></label>
+  <label id="urlRow">URL<input name="url" placeholder="https://"></label>
+  <label>Text<textarea name="text" rows="5"></textarea></label>
+  <div class="row"><label>Workspace<select name="tag"><option>YouTube</option><option>PRISM+</option></select></label>
+    <label>Color<select name="color"><option>yellow</option><option>blue</option><option>cyan</option><option>green</option><option>pink</option></select></label></div>
+  <div class="actions"><button type="button" class="btn danger" id="delNote">Delete</button><div class="spacer"></div><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save</button></div>
+</form></dialog>
+
+<dialog id="searchModal"><input id="searchInput" placeholder="Search projects, scripts, notes, prompts…" autocomplete="off"><div id="searchResults"></div></dialog>
+<div id="toast"></div>
+
+{% for f in ['core','toast','header','kanban','drawer','lab','markdown','studio','notebook','vault','prompts','search','main'] %}
+<script src="{{ url_for('static', filename='js/' + f + '.js') }}"></script>
+{% endfor %}
+</body>
+</html>

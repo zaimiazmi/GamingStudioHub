@@ -1,0 +1,18 @@
+:root{--bg:#0d0f14;--panel:#151821;--panel2:#1c2030;--line:#262b3b;--text:#e6e8ef;--muted:#8a90a6;--accent:#7c5cff;--accent2:#22d3ee;--ok:#22c55e;--warn:#f59e0b;--bad:#ef4444;--r:10px}
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Inter",sans-serif;display:flex;flex-direction:column}
+button,input,select,textarea{font:inherit;color:inherit}
+.muted{color:var(--muted)}.small{font-size:12px}.spacer{flex:1}
+h2{margin:0;font-size:18px}h3{margin:0 0 10px;font-size:15px}h3 .muted{font-weight:400;font-size:12px;margin-left:6px}
+code{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.btn{background:var(--panel2);border:1px solid var(--line);padding:7px 12px;border-radius:8px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:#3a4160}.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{filter:brightness(1.1)}.btn.danger{color:var(--bad)}.btn.icon{padding:7px 10px}.btn:disabled{opacity:.5;cursor:default}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+.seg{display:inline-flex;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px;flex-wrap:wrap}
+.seg button{background:none;border:0;padding:4px 10px;border-radius:6px;cursor:pointer;color:var(--muted)}
+.seg button.active{background:var(--panel2);color:var(--text)}
+.empty{color:var(--muted);padding:36px;text-align:center;border:1px dashed var(--line);border-radius:var(--r)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--panel2);border:1px solid var(--line);padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;pointer-events:none;z-index:200;max-width:90vw}
+#toast.show{opacity:1;transform:translateX(-50%)}#toast.err{border-color:var(--bad);color:#fca5a5}#toast.ok{border-color:var(--ok)}

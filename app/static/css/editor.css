@@ -1,0 +1,15 @@
+.editor-wrap{display:grid;grid-template-columns:230px 1fr;gap:14px;height:100%}
+.filelist{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:10px;overflow-y:auto}
+.label{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 4px 6px;display:flex;align-items:center;justify-content:space-between}
+.label button{background:none;border:0;color:var(--accent2);cursor:pointer;font-size:12px}
+.file{padding:6px 8px;border-radius:6px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.file:hover{background:var(--panel2)}
+.file.active{background:var(--panel2);box-shadow:inset 2px 0 0 var(--accent)}
+.editor{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:0}
+.editor-bar{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.panes{flex:1;display:grid;min-height:0}.panes.split{grid-template-columns:1fr 1fr}.panes.edit #mdPreview,.panes.preview #mdInput{display:none}
+#mdInput{border:0;border-radius:0;border-right:1px solid var(--line);padding:16px;resize:none;font:13px/1.6 ui-monospace,Menlo,monospace;height:100%}
+#mdPreview{padding:16px 24px;overflow-y:auto}
+.md h1,.md h2,.md h3{margin:1em 0 .4em;line-height:1.25}.md h1{font-size:24px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.md code{background:var(--bg);padding:1px 5px;border-radius:4px}.md pre{background:var(--bg);padding:12px;border-radius:8px;overflow-x:auto}
+.md blockquote{border-left:3px solid var(--accent);margin:0;padding-left:12px;color:var(--muted)}.md a{color:var(--accent2)}.md table{border-collapse:collapse}.md td,.md th{border:1px solid var(--line);padding:4px 10px}
+@media(max-width:900px){.editor-wrap{grid-template-columns:1fr}.panes.split{grid-template-columns:1fr}}

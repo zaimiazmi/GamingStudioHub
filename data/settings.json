@@ -1,0 +1,13 @@
+{
+  "studio_name": "Solo Production Hub",
+  "capcut_path": "~/Movies/CapCut/User Data/Projects/com.lveditor.draft",
+  "github_remote": "",
+  "silence_threshold_db": -35,
+  "silence_min_seconds": 0.6,
+  "silence_padding_seconds": 0.15,
+  "shorts_max_seconds": 59,
+  "shorts_crop_mode": "blur",
+  "shorts_sfx_volume": 0.35,
+  "whisper_model": "base",
+  "video_crf": 20
+}

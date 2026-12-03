@@ -1,0 +1,190 @@
+"""FFmpeg / Whisper helpers. Optional deps are detected, never installed here."""
+import importlib.util
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from .config import AUDIO_EXT, SFX
+
+EXTRA = ["/opt/homebrew/bin", "/usr/local/bin"] + [str(p) for p in Path(sys.prefix).glob("lib/python*/site-packages/static_ffmpeg/bin/*")]
+
+
+def which(name):
+    return shutil.which(name, path=os.pathsep.join([os.environ.get("PATH", "")] + EXTRA))
+
+
+def tools():
+    ff = which("ffmpeg")
+    libass = False
+    if ff:
+        out = subprocess.run([ff, "-hide_banner", "-filters"], capture_output=True, text=True).stdout
+        libass = " subtitles " in out
+    sfx = [p.name for p in sorted(SFX.iterdir()) if p.suffix.lower() in AUDIO_EXT] if SFX.exists() else []
+    return {"ffmpeg": bool(ff), "ffprobe": bool(which("ffprobe")), "libass": libass,
+            "whisper": importlib.util.find_spec("faster_whisper") is not None, "sfx": sfx}
+
+
+def run(cmd, cwd=None):
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=cwd)
+    if r.returncode != 0:
+        raise RuntimeError(r.stderr.strip()[-600:])
+    return r
+
+
+def probe(src):
+    r = run([which("ffprobe"), "-v", "error", "-show_entries", "format=duration:stream=codec_type",
+             "-of", "json", str(src)])
+    info = json.loads(r.stdout)
+    return {"duration": float(info["format"]["duration"]),
+            "audio": any(s.get("codec_type") == "audio" for s in info.get("streams", []))}
+
+
+# ---------- Long: silence rough-cut ----------
+def detect_silence(src, db, min_s):
+    r = subprocess.run([which("ffmpeg"), "-hide_banner", "-nostats", "-i", str(src), "-vn",
+                        "-af", "silencedetect=noise={}dB:d={}".format(db, min_s), "-f", "null", "-"],
+                       capture_output=True, text=True)
+    starts = [float(x) for x in re.findall(r"silence_start: ([\d.]+)", r.stderr)]
+    ends = [float(x) for x in re.findall(r"silence_end: ([\d.]+)", r.stderr)]
+    return list(zip(starts, ends + [None] * (len(starts) - len(ends))))
+
+
+def keep_segments(duration, silences, pad):
+    keep, cur = [], 0.0
+    for s, e in silences:
+        end = min(duration, s + pad)
+        if end - cur > 0.05:
+            keep.append((round(cur, 3), round(end, 3)))
+        cur = duration if e is None else max(cur, e - pad)
+    if duration - cur > 0.05:
+        keep.append((round(cur, 3), round(duration, 3)))
+    return keep
+
+
+def rough_cut(src, out, cfg, log):
+    info = probe(src)
+    if not info["audio"]:
+        raise RuntimeError("Source has no audio track — nothing to detect silence on.")
+    log("Detecting silence ({} dB, ≥{}s)…".format(cfg["silence_threshold_db"], cfg["silence_min_seconds"]))
+    sil = detect_silence(src, cfg["silence_threshold_db"], cfg["silence_min_seconds"])
+    segs = keep_segments(info["duration"], sil, cfg["silence_padding_seconds"])
+    kept = sum(e - s for s, e in segs)
+    log("{} gaps found → keeping {:.0f}s of {:.0f}s in {} segments".format(len(sil), kept, info["duration"], len(segs)))
+    if not segs:
+        raise RuntimeError("Everything was detected as silence — lower the threshold in Studio Settings.")
+    expr = "+".join("between(t,{},{})".format(s, e) for s, e in segs)
+    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
+        f.write("[0:v]select='{0}',setpts=N/FRAME_RATE/TB[v];[0:a]aselect='{0}',asetpts=N/SR/TB[a]".format(expr))
+        script = f.name
+    log("Rendering rough-cut (this can take a while)…")
+    try:
+        run([which("ffmpeg"), "-y", "-hide_banner", "-i", str(src), "-filter_complex_script", script,
+             "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast",
+             "-crf", str(cfg.get("video_crf", 20)), "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)])
+    finally:
+        os.unlink(script)
+    edl = out.with_suffix(".cuts.md")
+    edl.write_text("# Rough-cut: {}\n\nKept {:.1f}s of {:.1f}s ({} segments)\n\n| # | Start | End |\n|---|---|---|\n".format(
+        Path(src).name, kept, info["duration"], len(segs)) +
+        "\n".join("| {} | {:.2f} | {:.2f} |".format(i + 1, s, e) for i, (s, e) in enumerate(segs)), "utf-8")
+    return [out.name, edl.name]
+
+
+# ---------- Shorts: batch slicer ----------
+_models = {}
+
+
+def transcribe(wav, model_name):
+    from faster_whisper import WhisperModel
+    if model_name not in _models:
+        _models[model_name] = WhisperModel(model_name, compute_type="int8")
+    segments, _ = _models[model_name].transcribe(str(wav), word_timestamps=True)
+    return [w for seg in segments for w in (seg.words or [])]
+
+
+def ass_time(t):
+    h, rem = divmod(max(t, 0), 3600)
+    m, s = divmod(rem, 60)
+    return "{}:{:02d}:{:05.2f}".format(int(h), int(m), s)
+
+
+def write_ass(words, path, per_line=3):
+    head = ("[Script Info]\nScriptType: v4.00+\nPlayResX: 1080\nPlayResY: 1920\n\n[V4+ Styles]\n"
+            "Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, "
+            "Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
+            "MarginR, MarginV, Encoding\n"
+            "Style: Pop,Arial Black,92,&H00FFFFFF,&H0000FFFF,&H00000000,&H80000000,-1,0,0,0,100,100,0,0,1,7,3,2,60,60,560,1\n\n"
+            "[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n")
+    lines = []
+    for i in range(0, len(words), per_line):
+        c = words[i:i + per_line]
+        text = " ".join(w.word.strip() for w in c).upper().replace("{", "").replace("}", "")
+        lines.append("Dialogue: 0,{},{},Pop,,0,0,0,,{{\\fscx115\\fscy115\\t(0,120,\\fscx100\\fscy100)}}{}".format(
+            ass_time(c[0].start), ass_time(c[-1].end), text))
+    Path(path).write_text(head + "\n".join(lines), "utf-8")
+    return " ".join(w.word.strip() for w in words)
+
+
+def vertical(mode):
+    if mode == "crop":
+        return "[0:v]scale=-2:1920,crop=1080:1920,setsar=1[v0]"
+    return ("[0:v]split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
+            "boxblur=20:5[bg];[b]scale=1080:-2[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2,setsar=1[v0]")
+
+
+def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
+    t = tools()
+    info = probe(src)
+    clip_len = max(5.0, min(float(opts.get("clip_seconds") or 59), float(cfg.get("shorts_max_seconds", 59)), 59.0))
+    start = max(0.0, float(opts.get("start") or 0))
+    count = int(opts.get("count") or 0) or int((info["duration"] - start) // clip_len) or 1
+    subs = bool(opts.get("subtitles")) and t["whisper"] and t["libass"] and info["audio"]
+    if opts.get("subtitles") and not subs:
+        log("Subtitles skipped (need faster-whisper + ffmpeg with libass + audio).")
+    sfx = opts.get("sfx") or "auto"
+    pool = [] if sfx == "none" else [SFX / sfx] if sfx != "auto" else [SFX / n for n in t["sfx"]]
+    outputs = []
+    for i in range(count):
+        ss = start + i * clip_len
+        dur = min(clip_len, info["duration"] - ss)
+        if dur < 3:
+            break
+        name = "clip_{:02d}".format(i + 1)
+        log("[{}/{}] {} @ {:.0f}s ({:.0f}s)".format(i + 1, count, name, ss, dur))
+        with tempfile.TemporaryDirectory() as tmp:
+            fc, vout, transcript = vertical(cfg.get("shorts_crop_mode", "blur")), "[v0]", ""
+            if subs:
+                wav = Path(tmp) / "a.wav"
+                run([which("ffmpeg"), "-y", "-ss", str(ss), "-t", str(dur), "-i", str(src),
+                     "-vn", "-ac", "1", "-ar", "16000", str(wav)])
+                words = transcribe(wav, cfg.get("whisper_model", "small"))
+                if words:
+                    transcript = write_ass(words, Path(tmp) / "subs.ass")
+                    fc += ";[v0]subtitles=subs.ass[v1]"
+                    vout = "[v1]"
+            cmd = [which("ffmpeg"), "-y", "-hide_banner", "-ss", str(ss), "-t", str(dur), "-i", str(src)]
+            fx = pool[i % len(pool)] if pool else None
+            amap = "0:a?" if info["audio"] else None
+            if fx and fx.exists():
+                cmd += ["-i", str(fx)]
+                vol = cfg.get("shorts_sfx_volume", 0.35)
+                fc += (";[1:a]volume={}[s];[0:a][s]amix=inputs=2:duration=first:normalize=0[aout]".format(vol)
+                       if info["audio"] else ";[1:a]volume={},apad[aout]".format(vol))
+                amap = "[aout]"
+            cmd += ["-filter_complex", fc, "-map", vout]
+            if amap:
+                cmd += ["-map", amap, "-c:a", "aac", "-b:a", "192k"]
+            out = outdir / (name + ".mp4")
+            cmd += ["-t", str(dur), "-c:v", "libx264", "-preset", "veryfast",
+                    "-crf", str(cfg.get("video_crf", 20)), "-movflags", "+faststart", str(out)]
+            run(cmd, cwd=tmp)
+        md = outdir / (name + "_title_desc.md")
+        md.write_text(meta_fn(i + 1, ss, dur, transcript), "utf-8")
+        outputs += [out.name, md.name]
+        progress((i + 1) / count)
+    return outputs

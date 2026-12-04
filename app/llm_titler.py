@@ -540,12 +540,14 @@ def run(clips, log=lambda *a, **k: None, timeout=3600, prog=None):
     Only one titler runs at a time (a 2nd batch waits in the queue); prog(0..1) gets per-clip progress."""
     if not clips or not available():
         return None
-    if not _LOCK.acquire(blocking=False):
+    queued = not _LOCK.acquire(blocking=False)
+    if queued:
         t0 = time.time()
-        while not _LOCK.acquire(timeout=2):  # log() raises if the job is stopped while waiting
+        while not _LOCK.acquire(timeout=2):  # log() raises if the job is stopped while waiting (lock not held → nothing to release)
             log("  ⏳ Queued: another batch is using the AI titler, waiting ({}s)…".format(int(time.time() - t0)), "queue")
-        log("  ▶ AI titler is free, starting this batch", "queue")
-    try:
+    try:  # lock held from here: any exit (🛑 Stop included) releases it
+        if queued:
+            log("  ▶ AI titler is free, starting this batch", "queue")
         return _run(clips, log, timeout, prog or (lambda v: None))
     finally:
         _LOCK.release()

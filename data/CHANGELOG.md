@@ -5,6 +5,7 @@
 - **Low RAM guard:** before Gemma 4 / Qwen3.5 load, the Hub checks free RAM (same number as Activity Monitor). Not enough → it uses the smaller model, then transcript titles, and logs why. MLX no longer keeps old GPU buffers between clips.
 - **⚙️ Job tray in the top bar:** shows every running job with progress %, time left, last step, RAM free and 🛑 Stop. Toast when a job finishes, even on another tab. Turns orange when RAM is low.
 - **Gallery progress bar:** ✨ Fix / Whole batch now shows a real per-clip progress bar with time left.
+- **Tested:** 2 batches at once → 1 model in RAM, free RAM never under 33%, back to ~80% after. Fixed: after 🛑 Stop a queued batch could keep the titler locked, so the next batch waited forever.
 
 ## v4.4 — 2026-12-04 · 🧠 Learn From My Edits + Gemma/Qwen Collab
 - **The titler learns from you:** in the Live Export Gallery, edit a Short's Title or Description and press **Copy**. Your version is saved to its `_meta.md` and to `data/title_learnings.json` (copying unchanged = approved). Every next batch shows Gemma 4 / Qwen3.5 your newest titles, your AI→you corrections and your descriptions as style examples. The toast says "🧠 AI learned your edit".

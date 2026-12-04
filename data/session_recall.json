@@ -1,5 +1,24 @@
 [
   {
+    "id": "s1796396476",
+    "title": "v4.9 Game name in every Shorts title",
+    "tag": "Claude Code",
+    "date": "2026-12-04",
+    "summary": "llm_titler.with_game() + game_name() add 'DALAM <GAME>' (or ' — <GAME>' after !/?) to every title before (Roblox Malaysia); game name cropped to fit 100 chars. Applied in malay_titler.refine (Slicer + Gallery regen). Old Locust clips left as-is (user choice).",
+    "decisions": [
+      "Apply to all titles, not only short ones",
+      "Crop the game name, never the hook",
+      "Existing exports are not renamed"
+    ],
+    "next_steps": [
+      "Check titles of the next Slicer batch",
+      "Fill the Slicer Game box when the video name is an OBS date"
+    ],
+    "prompt": "Continue from v4.9: review the next Slicer batch titles (game name + villain).",
+    "created": "2026-12-04T23:01:16",
+    "updated": "2026-12-04T23:01:16"
+  },
+  {
     "id": "s1796395975",
     "title": "v4.8 Titler picker + fewer rescues + HUD-safe situations",
     "tag": "Claude Code",

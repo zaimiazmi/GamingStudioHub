@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.9 — 2026-12-04 · 🎮 Game name in every title
+- Every Shorts title now names the game: `PENAT GILA SPIN DALAM LOCUST PRISON RUN (Roblox Malaysia) #shorts #robloxmalaysia`. After a `!`/`?` hook it's ` — LOCUST PRISON RUN`.
+- Game = the Slicer card's Game box, else the video name without THE / (Obby) / ! / dates. Too long for 100 chars → the game name is cropped (never the hook); no room → title unchanged; already named → untouched.
+
 ## v4.8 — 2026-12-04 · 🎯 Faster, truer Shorts titler
 - **AI Titler picker** on the Smart Shorts Slicer: Auto (Gemma → Qwen backup) / Gemma 4 12B (best BM) / Qwen3.5 9B (faster, lighter). A picked model is used alone.
 - **Far fewer rescues:** the "made-up word" check now knows real Malay (`data/malay_words.txt` + affix stripping: mengejar → kejar) and English words, so normal words (syok, tempat, serang…) no longer fail a title. Real typos (kelakanya, paipe) are still caught. Lite / picked model: rescue only clips with no title at all.

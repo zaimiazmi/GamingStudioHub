@@ -144,6 +144,7 @@ def refine(tis, clips, log=lambda *a, **k: None, prog=None, model="auto"):
                 ti.update(desc="{} Dengar sendiri reaksi Zaimi: “{}”.".format(ti["desc"], " ".join(best.rstrip(".!?, ").split()[:14])), full_desc=True)
             noun = llm_titler.noun_for(c)  # character names → brainrot / musuh / NPC (they get misspelled)
             ti.update(title=llm_titler.generalize(ti["title"], noun)[0], desc=llm_titler.generalize(ti["desc"], noun)[0])
+        ti["title"] = llm_titler.with_game(ti["title"], llm_titler.game_name(c))  # every title names the game (cropped if long)
         used.add(ti["slug"])
     if any(res):
         log("Local LLM titles ready: {}/{} clips · model unloaded, RAM freed".format(sum(1 for r in res if r), len(clips)))

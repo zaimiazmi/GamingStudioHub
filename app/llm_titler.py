@@ -246,6 +246,34 @@ upgrade level max maximum boost speed damage luck tukar worth it so fail win luc
 _proc = None  # running child process (killed by Stop & Free RAM)
 
 
+def game_name(c):
+    """Game for the title: Slicer card's Game box, else the video name without THE / (Obby) / ! / dates. '' if nothing usable."""
+    g = (c.get("game") or "").strip() or (c.get("source") or "")
+    g = re.sub(r"[\(\[].*?[\)\]]|[!?#|]|\b\d[\d\-_.:]*\b", " ", g.replace("_", " "))
+    g = re.sub(r"^\s*the\s+", "", g, flags=re.I)
+    g = " ".join(g.split()).upper().strip(" -—,.")
+    return g if len(re.sub(r"[^A-Z]", "", g)) >= 3 else ""
+
+
+def with_game(title, game, limit=100):
+    """Every title names the game: 'PENAT GILA SPIN DALAM LOCUST PRISON RUN (Roblox Malaysia)…'.
+    After a ! or ? hook it's ' — GAME'. Too long → the game name is cropped at a word; no room → title unchanged."""
+    if not game or not title:
+        return title
+    i = title.upper().find(" (ROBLOX MALAYSIA)")
+    hook, tail = (title[:i], title[i:]) if i >= 0 else (title, SUFFIX)
+    hook = hook.rstrip()
+    if game.upper() in hook.upper():
+        return title
+    join = " — " if hook.endswith(("!", "?", "”", '"')) else " DALAM "
+    words, room = game.split(), limit - len(hook) - len(join) - len(tail)
+    while words and len(" ".join(words)) > room:
+        words.pop()  # crop the game name, never the hook
+    if not words:
+        return title
+    return hook + join + " ".join(words) + tail
+
+
 def fit(hook, limit=100):
     """Trim the hook at a word boundary so hook + SUFFIX stays within YouTube's 100-character title limit."""
     room = limit - len(SUFFIX)

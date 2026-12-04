@@ -66,22 +66,21 @@
       "color": "#a855f7",
       "subject_label": "Product",
       "script_folder": "youtube",
-      "pipeline_notes": "COMING SOON — hands-on POV gadget demo (#shopeemalaysia): 'Hari ni aku nak tunjuk kat korang…', fast unboxing + real test cuts, honest verdict.",
+      "pipeline_notes": "COMING SOON — hands-on POV gadget demo: 'Hari ni aku nak tunjuk kat korang…', fast unboxing + real test cuts, honest verdict.",
       "title_template": "{title}",
-      "description_template": "Hari ni aku nak tunjuk kat korang [product] — [2-sentence Manglish summary: apa dia, kenapa berbaloi].\n\nDisclosure: Link affiliate, aku mungkin dapat komisen dari pembelian.\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#SetupGaming #shopeemalaysia #zaimi",
+      "description_template": "Hari ni aku nak tunjuk kat korang [product] — [2-sentence Manglish summary: apa dia, kenapa berbaloi].\n\nDisclosure: Link affiliate, aku mungkin dapat komisen dari pembelian.\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#SetupGaming #zaimi",
       "default_tags": [
         "SetupGaming",
-        "shopeemalaysia",
         "zaimi",
         "gear",
         "review"
       ],
-      "script_template": "# {title}\n\n**Product:** {subject}\n**Affiliate link (Shopee):** \n**Disclosure:** on-screen + description\n\n## Hook (0–5s, POV)\n- \"Hari ni aku nak tunjuk kat korang...\" — product in hand, one-line promise\n\n## Fast unboxing (quick cuts)\n- \n\n## Hands-on test (POV, real use)\n- \n\n## Pros\n- \n\n## Cons\n- \n\n## Verdict + who should buy\n- Link kat description, #shopeemalaysia\n",
+      "script_template": "# {title}\n\n**Product:** {subject}\n**Affiliate link (Shopee):** \n**Disclosure:** on-screen + description\n\n## Hook (0–5s, POV)\n- \"Hari ni aku nak tunjuk kat korang...\" — product in hand, one-line promise\n\n## Fast unboxing (quick cuts)\n- \n\n## Hands-on test (POV, real use)\n- \n\n## Pros\n- \n\n## Cons\n- \n\n## Verdict + who should buy\n- Link kat description, #SetupGaming\n",
       "qc": [
         "Opens with 'Hari ni aku nak tunjuk kat korang...' in the first 5s (POV, no logo intro)",
         "Fast unboxing + real hands-on test cuts, no dead air",
         "Affiliate disclosure on-screen and in description",
-        "Shopee link tested; #shopeemalaysia + #SetupGaming used (no (Roblox Malaysia))",
+        "Affiliate link tested; #SetupGaming used (no (Roblox Malaysia))",
         "Pros/cons balanced, claims verified"
       ]
     }

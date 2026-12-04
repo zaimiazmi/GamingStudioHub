@@ -1,5 +1,13 @@
 # Changelog
 
+## v3.3 — 2026-12-04
+- **🧠 Local titler upgraded to Qwen2.5-7B-Instruct-4bit** (`mlx-lm`, 100% offline). 3B stays only as emergency fallback if 7B can't load. Still loads once per batch in a child process, then unloads (`del` + `gc.collect()` + `mx.clear_cache()`) and exits → near-zero idle RAM.
+- **Strict Malaysian Malay (BM) rules:** system prompt demands BM Malaysia / Manglish (`aku`, `korang`, `geng`, `padu`, `mantap`) and bans Indonesian; post-filter swaps `bisa→boleh`, `banget→gila`, `nggak/gak→tak`, `kalo→kalau`, `gue→aku`, `udah→dah`, `mau→nak`… and fixes known broken words (`upgrafan`, `dropik`, `sikan`). Up to 3 retries until the description has 2 full sentences.
+- **Roblox Shorts title pillars** in the prompt: stealing & rare unboxings (`AKU CURI…`, `DAPAT LUCKY BLOCK SECRET/DIVINE/GODLY…`), 1v1 rivalries (`AKU VS…`, `SIAPA AKAN…`), panic & chase (`LARI JANGAN KENA…`, `SERAM… KEJAR AKU…`). Bare `(Roblox Malaysia)` placeholder titles are rejected.
+- **Gaming Shorts titles now end `(Roblox Malaysia) #shorts #robloxmalaysia`**; description hashtags `#roblox #robloxmalaysia #zaimi #shorts`.
+- **Zero Shopee tags:** `#shopeemalaysia` / `#shopeemy` removed from the vocab bank, presets (Affiliate keeps `#SetupGaming`), Prompt Vault and `youtube_bible.md`. Bible §8 + `roblox-reels` skill updated with the pillars, suffix and BM rules.
+- Crunch Butter (10 Shorts) metadata regenerated with 7B (old `_meta.md` backed up in `backups/shorts_meta/`).
+
 ## v3.2 — 2026-12-04
 - **🧠 Qwen2.5-3B Local Titler (MLX, 100% offline)** — fixes mismatched clip names/titles/descriptions. New `app/llm_titler.py` runs `mlx-community/Qwen2.5-3B-Instruct-4bit` on Apple Silicon with each clip's full Whisper transcript, on-screen OCR text, video/game name and the Zaimi persona rules (aku/korang/geng, Manglish). Per clip it writes a 3-word `ZAIMI_` file slug (e.g. `01_ZAIMI_KENA_SCAM_KEDAI_00m18s.mp4`), an ALL-CAPS hook + `(Roblox Malaysia) #shorts`, and a 2-sentence Malay description + socials footer + `#roblox #robloxmalaysia #zaimi #shorts`.
 - Loads **once per slice** (after the screen scan, before rendering so file names match), in a child process that exits afterwards → zero RAM held when idle. Without MLX it falls back to the best spoken sentence. `_meta.md` now also stores the on-screen OCR text.

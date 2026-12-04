@@ -92,7 +92,7 @@ Setup & Gear (Affiliate - Coming Soon):
 - **Bold, punchy BM pop-up captions** burned in, 1–3 words per pop, synced to speech.
 - Comedic SFX cues on reactions (boing, vine boom, scream, record scratch). They must never drown out voice.
 - Hook in the first 1–2s; end on a laugh or cliffhanger that loops.
-- Title: same ALL-CAPS style, shorter, + `#shorts`.
+- Title: same ALL-CAPS style, shorter, ending exactly `(Roblox Malaysia) #shorts #robloxmalaysia`. Description hashtags: `#roblox #robloxmalaysia #zaimi #shorts` only.
 
 ## 5. Thumbnails
 - Zaimi's Roblox avatar with an **exaggerated reaction** + the threat/absurd object (monster, nenek, ikan paus…).
@@ -128,12 +128,18 @@ _Drafted from the v3.1 brief; refine in this editor. Vocabulary lives in `data/m
 ### Shorts (≤59 s, clips 25–59 s)
 - **Zero-fluff 00:00 hook.** Never start on the yellow-bull animated intro card: skip it and open mid-action (chase, trap, purchase, reveal) with the line that creates the question.
 - Start at the sentence beginning (-0.3 s), end after the payoff at a natural pause; never cut mid-dialogue.
-- Title: ALL CAPS Zaimi hook (`AKU…`, `JANGAN…`, `SIAPAKAH…`, `24 JAM…`, `ALAMAK…`, `PERSOALANNYA…`) + `(Roblox Malaysia) #shorts` on gaming clips.
+- Title: ALL CAPS Zaimi hook (`AKU…`, `JANGAN…`, `SIAPAKAH…`, `24 JAM…`, `ALAMAK…`, `PERSOALANNYA…`) + `(Roblox Malaysia) #shorts #robloxmalaysia` on gaming clips. Never a bare `(Roblox Malaysia)` placeholder.
+- Highest-retaining title pillars (pick the one the clip actually shows):
+  - **High-stakes stealing & rare unboxings:** `AKU CURI…`, `AKU DAPAT LUCKY BLOCK SECRET/DIVINE/GODLY…`
+  - **1v1 rivalries & challenges:** `AKU VS IKAN PAUS…`, `AKU VS AKAK BEACON…`, `SIAPA AKAN…`
+  - **Panic survival & chase chaos:** `LARI JANGAN KENA…`, `SERAM… KEJAR AKU…`
+- Description: 2 complete Malaysian Malay sentences (what happened + Zaimi's reaction/question to korang) + socials footer + `#roblox #robloxmalaysia #zaimi #shorts`. Zero Shopee tags on gaming content.
+- Language: Bahasa Melayu Malaysia / Manglish only (`aku`, `korang`, `geng`, `padu`, `mantap`). No Indonesian (`bisa`, `banget`, `nggak`, `kalo`, `gue`).
 
 ### Long videos (10–20 min)
 - Clean timeline pacing: climax teaser → premise (≤30 s) → escalating beats every 2–3 min → payoff → short CTA. No dead walking, no long silences; trim the intro card.
 - Chapters in the description (MM:SS Title), one punchline per chapter.
 
-### Affiliate: hands-on POV gadget demo (`#shopeemalaysia`)
+### Affiliate: hands-on POV gadget demo
 - Open with: **"Hari ni aku nak tunjuk kat korang…"**, then the product in hand (POV), fast unboxing cuts, quick real-use test, honest pros/cons, verdict + who it is for.
-- Disclosure on-screen and in the description. Tags: `#SetupGaming #shopeemalaysia` (never `(Roblox Malaysia)` on product titles).
+- Disclosure on-screen and in the description. Tags: `#SetupGaming` (never `(Roblox Malaysia)` on product titles).

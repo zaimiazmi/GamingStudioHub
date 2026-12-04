@@ -1,5 +1,17 @@
 [
   {
+    "id": "1023b0dfa166",
+    "title": "v3.3 Qwen2.5-7B titler, strict BM rules, zero Shopee tags",
+    "tag": "Claude Code",
+    "date": "2026-12-04",
+    "summary": "app/llm_titler.py now loads mlx-community/Qwen2.5-7B-Instruct-4bit (3B fallback) with a strict Malaysian Malay prompt, Indonesian/broken-word post-filter, Roblox title pillars (stealing/unboxing, 1v1, panic/chase) and suffix (Roblox Malaysia) #shorts #robloxmalaysia. Shopee hashtags removed from vocab bank, presets, prompts, bible. Crunch Butter 10 Shorts regenerated.",
+    "decisions": "Model choice lives in llm_titler.py (malay_titler.refine calls it). Filter is word-level only; 7B still produces odd words occasionally (e.g. TAKAIDAKNYA) — add them to INDO map when seen. Bible backed up to backups/scripts before edit; metas to backups/shorts_meta.",
+    "next_steps": "Hand-check Crunch Butter titles 01 and 03 before upload; add any new broken words to INDO in app/llm_titler.py.",
+    "prompt": "Read the top entry of data/session_recall.json and app/llm_titler.py, then review my latest Shorts titles for BM quality.",
+    "created": "2026-12-04T14:16:23",
+    "updated": "2026-12-04T14:16:23"
+  },
+  {
     "id": "f86c54607c1b",
     "title": "v3.2 Qwen2.5-3B Local Titler (MLX) + ✨ Fix / Regenerate Metadata",
     "tag": "Claude Code",

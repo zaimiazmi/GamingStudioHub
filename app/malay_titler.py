@@ -21,7 +21,7 @@ def load():
     try:
         return json.loads(BANK.read_text("utf-8"))
     except (OSError, ValueError):
-        return {"categories": {}, "templates": [], "suffix": " (Roblox Malaysia) #shorts", "whisper_terms": []}
+        return {"categories": {}, "templates": [], "suffix": " (Roblox Malaysia) #shorts #robloxmalaysia", "whisper_terms": []}
 
 
 def save(bank):
@@ -106,9 +106,9 @@ def analyze(transcript, sit, reason, start, duration):
                 "rarity": rar or "GODLY", "n": str(max(1, int(duration // 60)) if duration >= 60 else 5)}
         title = t.format(**{k: v.upper() for k, v in fill.items()}) + bank.get("suffix", "")
     elif sit and sit.get("phrase"):
-        title = "{} {}(Roblox Malaysia) #shorts".format(sit["phrase"], "“{}” ".format(quote) if quote else "")
+        title = "{} {}(Roblox Malaysia) #shorts #robloxmalaysia".format(sit["phrase"], "“{}” ".format(quote) if quote else "")
     else:
-        title = "MOMEN PALING GILA! {}(Roblox Malaysia) #shorts".format("“{}” ".format(quote) if quote else "")
+        title = "MOMEN PALING GILA! {}(Roblox Malaysia) #shorts #robloxmalaysia".format("“{}” ".format(quote) if quote else "")
     what = " ".join(x for x in [verb.lower(), " dan ".join(n.lower() for n in nlist[:2])] if x) or ((sit or {}).get("slug", "momen ini")).lower().replace("_", " ")
     s1 = "Tengok macam mana Zaimi {}{} — memang tak sangka jadi macam ni!".format(what, " bersama {}".format(char) if char else "")
     return {"slug": slug, "title": title, "desc": s1, "verb": verb, "nouns": nlist[:2], "char": char}
@@ -125,7 +125,7 @@ def refine(tis, clips, log=lambda *a, **k: None):
     """Upgrade each analyze() result with the Qwen2.5-3B local LLM (MLX); without MLX, ground it in the best spoken sentence."""
     from . import llm_titler
     if llm_titler.available():
-        log("Loading Qwen2.5-3B Local Titler (MLX, 100% offline) for {} clips…".format(len(clips)))
+        log("Loading Qwen2.5-7B Local Titler (MLX, 100% offline) for {} clips…".format(len(clips)))
     res = llm_titler.run(clips, log) or [None] * len(clips)
     used = set()
     for ti, c, r in zip(tis, clips, res):

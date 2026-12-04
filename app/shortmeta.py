@@ -30,7 +30,7 @@ def vibe_of(reason):
 def situation_title(sit, text):
     """Title straight from the detected on-screen situation + the spoken quote, so it matches what viewers see."""
     q = " ".join(best_quote(text).upper().rstrip(".!?, ").split()[:6])
-    return "{} {}(Roblox Malaysia) #shorts".format(sit["phrase"], "“{}” ".format(q) if q else "")
+    return "{} {}(Roblox Malaysia) #shorts #robloxmalaysia".format(sit["phrase"], "“{}” ".format(q) if q else "")
 
 
 def title(text, chars, vibe=""):
@@ -41,20 +41,20 @@ def title(text, chars, vibe=""):
     if vibe == "EPIC CLUTCH":
         q = re.sub(r"^AKHIRNYA\s*", "", q)
         body = "AKHIRNYA! AKU BERJAYA — {}!".format(q) if q else "AKHIRNYA! AKU BERJAYA MENANG!"
-        return "{} (Roblox Malaysia) #shorts".format(body)
+        return "{} (Roblox Malaysia) #shorts #robloxmalaysia".format(body)
     if vibe == "FUNNY FAIL":
         body = "{} — AKU MENYESAL SANGAT!".format(q) if q else "AKU MENYESAL SANGAT, KELAKAR GILA!"
-        return "{}! {} (Roblox Malaysia) #shorts".format("HABIS" if "habis" in low else "APA BENDA", body)
+        return "{}! {} (Roblox Malaysia) #shorts #robloxmalaysia".format("HABIS" if "habis" in low else "APA BENDA", body)
     if vibe == "STORY HOOK":
         body = "RUPANYA {}...".format(who or "INI") + " RAHSIA DIA TERBONGKAR!"
-        return "{} (Roblox Malaysia) #shorts".format(body)
+        return "{} (Roblox Malaysia) #shorts #robloxmalaysia".format(body)
     if who and ("lari" in low or "tolong" in low):
         body = "{} KEJAR AKU SAMPAI AKU TAK BOLEH LARI!".format(who)
     elif who:
         body = "{} MUNCUL TIBA-TIBA, AKU TERKEJUT!".format(who)
     else:
         body = (q + "!") if q else "MOMEN PALING GILA!"
-    return "{}! {} (Roblox Malaysia) #shorts".format(exc, body)
+    return "{}! {} (Roblox Malaysia) #shorts #robloxmalaysia".format(exc, body)
 
 
 SUMMARY = {

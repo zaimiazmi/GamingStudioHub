@@ -25,6 +25,6 @@ Own rules from `data/youtube_bible.md`, `app/media.py`, `app/highlights.py` and 
 - Vine boom / boing / record scratch on reactions; voice must stay clear.
 
 ## Metadata (`_meta.md`)
-- Title: ALL CAPS + `(Roblox Malaysia) #shorts`.
+- Title: ALL CAPS + `(Roblox Malaysia) #shorts #robloxmalaysia`.
 - 2-sentence Malay summary + footer (TikTok @muhdzaimi143, Instagram @gbzaimi) + `#roblox #robloxmalaysia #zaimi #shorts`.
 - Pinned comment: `Nama Map: …`.

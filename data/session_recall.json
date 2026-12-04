@@ -1,5 +1,17 @@
 [
   {
+    "title": "v2.6 Malay/Manglish Whisper accuracy",
+    "tag": "Claude Code",
+    "date": "2026-12-04",
+    "summary": "Shorts Slicer: Language (Auto-Detect BM/EN default, Malay ms) and Whisper model (large-v3-turbo default, base) dropdowns; vad_filter + Zaimi slang prompt; data/malay_slang_map.json auto-correct (editable in Studio → Bibles); No Subtitles is the default while the transcript still drives highlights, snapping and _meta.md.",
+    "decisions": "highlights.py unchanged: the slang fix runs right after transcription, so keyword scoring already sees corrected words. Studio Settings 'whisper_model' no longer affects the slicer (the card dropdown wins).",
+    "next_steps": "First real slice downloads large-v3-turbo (~1.6 GB). Compare Auto vs Malay on a real recording; grow the slang map.",
+    "prompt": "",
+    "id": "3692e4f5",
+    "created": "2026-12-04T11:09:45",
+    "updated": "2026-12-04T11:09:45"
+  },
+  {
     "title": "v2.5 Chat & Session Recall",
     "tag": "Claude Code",
     "date": "2026-12-04",

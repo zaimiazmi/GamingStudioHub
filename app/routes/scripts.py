@@ -53,6 +53,13 @@ def write_file():
         return err("Invalid file name")
     if d.get("create") and p.exists():
         return err("File already exists")
+    if p.suffix == ".json":
+        try:
+            import json
+            if not isinstance(json.loads(d.get("content", "")), dict):
+                raise ValueError("must be a { \"key\": \"value\" } object")
+        except ValueError as e:
+            return err("Not saved — invalid JSON: {}".format(e))
     p.write_text(d.get("content", ""), "utf-8")
     snapshot(key, d.get("content", ""))
     return jsonify({"ok": True, "key": "{}/{}".format(key.split("/")[0], p.name)})

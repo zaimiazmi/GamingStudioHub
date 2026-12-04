@@ -1,0 +1,23 @@
+{
+  "_help": "Whisper auto-correct for Zaimi subtitles. Key = what Whisper writes (case-insensitive, can be several words), value = the fix. Applied before .srt/.ass and before highlight keywords.",
+  "ku rang": "korang",
+  "ko rang": "korang",
+  "kurang ajar": "kurang ajar",
+  "a ku": "aku",
+  "zaimi": "Zaimi",
+  "zai mi": "Zaimi",
+  "ikan paus": "Ikan Paus",
+  "gbz": "gbz",
+  "g b z": "gbz",
+  "roblox": "Roblox",
+  "rob lox": "Roblox",
+  "lucky block": "Lucky Block",
+  "brain rot": "Brainrot",
+  "brainrot": "Brainrot",
+  "scp": "SCP",
+  "tak de": "takde",
+  "ta de": "takde",
+  "ape": "apa",
+  "camne": "macam mana",
+  "weh": "weh"
+}

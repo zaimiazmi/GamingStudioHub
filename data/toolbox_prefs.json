@@ -1,0 +1,41 @@
+{
+  "pinned": [],
+  "recent": [
+    "studio:slice",
+    "studio:longform",
+    "tab:prompts",
+    "tab:brain"
+  ],
+  "counts": {
+    "studio:longform": 2,
+    "studio:slice": 2,
+    "tab:brain": 1,
+    "tab:prompts": 1
+  },
+  "last_params": {},
+  "by_type": {},
+  "last_used": {
+    "studio:longform": "2026-12-04T11:02:08",
+    "studio:slice": "2026-12-04T11:04:14",
+    "tab:brain": "2026-12-04T11:01:16",
+    "tab:prompts": "2026-12-04T11:01:37"
+  },
+  "hours": {
+    "studio:longform": {
+      "10": 1,
+      "11": 1
+    },
+    "studio:slice": {
+      "11": 2
+    },
+    "tab:brain": {
+      "11": 1
+    },
+    "tab:prompts": {
+      "11": 1
+    }
+  },
+  "modes": {
+    "studio": 6
+  }
+}

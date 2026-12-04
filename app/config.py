@@ -6,7 +6,8 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
 SCRIPTS = ROOT / "scripts"
 SCRIPT_AREAS = {"youtube": SCRIPTS / "youtube", "prism": SCRIPTS / "prism"}
-BIBLES = {"youtube_bible.md": DATA / "youtube_bible.md", "prism_bible.md": DATA / "prism_bible.md"}
+BIBLES = {"youtube_bible.md": DATA / "youtube_bible.md", "prism_bible.md": DATA / "prism_bible.md",
+          "malay_slang_map.json": DATA / "malay_slang_map.json"}  # Whisper slang auto-correct (media.fix_slang)
 REFERENCES = ROOT / "references"
 SFX = ROOT / "assets" / "sfx"
 EXPORTS_LONG = ROOT / "exports" / "long"

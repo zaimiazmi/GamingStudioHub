@@ -11,7 +11,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 from . import highlights
-from .config import AUDIO_EXT, SFX
+from .config import AUDIO_EXT, DATA, SFX
 
 EXTRA = ["/opt/homebrew/bin", "/usr/local/bin"] + [str(p) for p in Path(sys.prefix).glob("lib/python*/site-packages/static_ffmpeg/bin/*")]
 
@@ -158,19 +158,63 @@ def rough_cut(src, out, cfg, log):
 
 # ---------- Shorts: batch slicer ----------
 _models = {}
+WHISPER_MODELS = ("large-v3-turbo", "base")
+# Malaysian gaming vocabulary primes Whisper toward Zaimi's slang and names (BM + Roblox English).
+ZAIMI_PROMPT = ("Zaimi, gbz, korang, aku, alamak, lari, habis, menyesal, weh, takde, Ikan Paus, "
+                "Roblox Malaysia, Brainrot, Lucky Block, SCP, jumpscare, noob, pro, GG.")
+SLANG_MAP = DATA / "malay_slang_map.json"
 
 
-def transcribe(audio, model_name, prompt=None):
-    """audio: float32 16k mono array (decoded by ffmpeg — faster-whisper's own PyAV open() breaks on newer av)."""
+def slang_map():
+    """data/malay_slang_map.json -> [(token tuple, replacement)], longest phrases first. Edited in Script & Bible Studio."""
+    try:
+        d = json.loads(SLANG_MAP.read_text("utf-8"))
+    except (OSError, ValueError):
+        return []
+    pairs = [(tuple(k.lower().split()), str(v)) for k, v in d.items() if not k.startswith("_") and k.strip() and isinstance(v, str)]
+    return sorted(pairs, key=lambda x: -len(x[0]))
+
+
+def _norm(w):
+    return re.sub(r"[^\w]", "", w.lower())
+
+
+def fix_slang(words, pairs=None):
+    """Merge/replace Whisper word tokens using the slang map (multi-word keys span tokens; timing and punctuation kept)."""
+    pairs = slang_map() if pairs is None else pairs
+    if not pairs or not words:
+        return words
+    out, i = [], 0
+    while i < len(words):
+        for key, rep in pairs:
+            n = len(key)
+            if tuple(_norm(w.word) for w in words[i:i + n]) == key:
+                first, last = words[i].word, words[i + n - 1].word
+                lead = first[:len(first) - len(first.lstrip())]
+                tail = re.search(r"[^\w]*$", last.strip()).group(0)
+                out.append(SimpleNamespace(word=lead + rep + tail, start=words[i].start, end=words[i + n - 1].end,
+                                           probability=getattr(words[i], "probability", 1.0)))
+                i += n
+                break
+        else:
+            out.append(words[i])
+            i += 1
+    return out
+
+
+def transcribe(audio, model_name, prompt=None, language=None):
+    """audio: float32 16k mono array (decoded by ffmpeg — faster-whisper's own PyAV open() breaks on newer av).
+    language: "ms" locks Bahasa Melayu; None = auto-detect (BM/EN mixed). Words pass through the slang map."""
     from faster_whisper import WhisperModel
     if model_name not in _models:
         _models[model_name] = WhisperModel(model_name, compute_type="int8")
-    segments, _ = _models[model_name].transcribe(audio, word_timestamps=True, language="ms", initial_prompt=prompt or None)
+    segments, info = _models[model_name].transcribe(audio, word_timestamps=True, language=language or None, vad_filter=True,
+                                                     initial_prompt=" ".join(x for x in (ZAIMI_PROMPT, prompt) if x))
     words, segs = [], []
     for seg in segments:
         segs.append((seg.start, seg.end))
         words.extend(seg.words or [])
-    return words, segs
+    return fix_slang(words), segs, getattr(info, "language", language)
 
 
 def srt_time(t):
@@ -239,9 +283,13 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
     if info["audio"]:
         log("Decoding audio…")
         audio = highlights.load_audio(src, which("ffmpeg"))
-    if info["audio"] and t["whisper"]:  # transcript also feeds .srt + title/description
-        log("Transcribing full video ({}, ms)…".format(cfg.get("whisper_model", "small")))
-        words, segs = transcribe(audio, cfg.get("whisper_model", "small"), prompt)
+    if info["audio"] and t["whisper"]:  # transcript feeds highlight scoring, sentence snapping, .srt and _meta.md (even with No Subtitles)
+        model = opts.get("whisper_model") if opts.get("whisper_model") in WHISPER_MODELS else "large-v3-turbo"
+        lang = "ms" if opts.get("language") == "ms" else None
+        log("Transcribing full video ({}, {})…{}".format(model, "Malay (ms)" if lang else "Auto-Detect BM/EN",
+                                                        " First use downloads the model (~1.6 GB) once." if model == "large-v3-turbo" and model not in _models else ""))
+        words, segs, detected = transcribe(audio, model, prompt, lang)
+        log("Transcript: {} words, {} sentences{}".format(len(words), len(segs), "" if lang else " (detected: {})".format(detected)))
     if smart:
         vibe = opts.get("vibe") or "mix"
         scenes = None

@@ -75,11 +75,15 @@
           <label>Audio<select id="shAudio"><option value="orig" selected>Keep Original Audio</option><option value="sfx">Inject SFX</option></select></label>
           <label>SFX<select id="shSfx"></select></label>
         </div>
+        <div class="row" title="The transcript always powers highlight scoring, sentence-safe cuts, .srt and _meta.md — even with No Subtitles">
+          <label>Language<select id="shLang"><option value="auto" selected>Auto-Detect (BM/EN)</option><option value="ms">Malay (ms)</option></select></label>
+          <label>Whisper Model<select id="shModel"><option value="large-v3-turbo" selected>large-v3-turbo (accurate, ~1.6 GB once)</option><option value="base">base (quick test)</option></select></label>
+        </div>
         <label>Context / Character Names<input id="shContext" value="Zaimi, gbz, Ikan Paus, Roblox Malaysia, Brainrot, Lucky Block, SCP, aku, korang" title="Fed to Whisper as initial_prompt (language: ms) with the filename"></label>
         <div class="row">
           <label>Highlight Vibe<select id="shVibe"><option value="mix" selected>All-Rounder Viral Mix</option><option value="panic">Panic &amp; Jump-Scares</option><option value="funny">Funny &amp; Instant Regret</option><option value="epic">Epic &amp; Clutch Moments</option><option value="story">Story &amp; Chaos Hooks</option></select></label>
           <label class="check"><input id="shSmart" type="checkbox" checked> Smart Highlight Detector</label>
-          <label>Subtitles<select id="shSubs"><option value="on" selected>With Safe-Zone Subtitles</option><option value="off">No Subtitles (use CapCut Auto Captions)</option></select></label>
+          <label>Subtitles<select id="shSubs"><option value="off" selected>No Subtitles (use CapCut Auto Captions)</option><option value="on">With Safe-Zone Subtitles</option></select></label>
           <label class="check" title="loudnorm=I=-14:TP=-1.0:LRA=11 (YouTube loudness standard)"><input id="shLufs" type="checkbox" checked> -14 LUFS YouTube Loudnorm</label>
         </div>
         <button class="btn primary" id="shRun">Slice Shorts</button>

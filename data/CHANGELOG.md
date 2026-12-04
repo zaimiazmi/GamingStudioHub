@@ -1,5 +1,13 @@
 # Changelog
 
+## v2.6 — 2026-12-04
+- **Smarter Malay / Manglish transcription** in the Smart Shorts Slicer:
+  - **Language:** `Auto-Detect (BM/EN)` (default) or `Malay (ms)`.
+  - **Whisper model:** `large-v3-turbo` (default, much more accurate; downloads ~1.6 GB once on the first slice) or `base` for quick tests.
+  - Uses `vad_filter=True` and a Zaimi gaming prompt (aku, korang, alamak, lari, habis, menyesal, Ikan Paus, gbz…).
+- One transcript powers highlight scoring, sentence-safe cut points, `.srt` and the `_meta.md` title/description — even with **No Subtitles**, which is now the default (no text burned into the video).
+- **Malay slang auto-correct** (`data/malay_slang_map.json`, editable in Script & Bible Studio → Bibles): fixes Whisper spellings like `ku rang` → `korang`, `a ku` → `aku`, `zaimi` → `Zaimi` before keywords, subtitles and titles. Invalid JSON is refused on save.
+
 ## v2.5 — 2026-12-04
 - **💬 Chat & Session Recall** (Second Brain, `data/session_recall.json`): save AI chat summaries (title, tag: Claude Code / Gemini Pro / Editing / Strategy, summary, decisions, next steps, prompt) as a searchable, tag-filtered timeline.
 - Per session: **📋 Copy Resume Prompt**, **📦 Copy Full Studio Context (.md)** (CLAUDE.md + `learnings.md` + latest changelog + the session) and **⬇ Download Context .md**. Edit and delete (with confirm).

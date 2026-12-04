@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.13 — 2026-12-05 · 🧹 Storage & Cache
+- **Click the disk badge** (top bar, "X free of Y") → 🧹 Storage & Cache: CapCut draft backups, script backups, Whisper transcript cache, thumbnail frames and Toolbox temp files, each with its size.
+- Tick items → **🗑 Move selected to Trash**, or **🧹 Clear all**. Everything goes to the macOS Trash in one `Removed by Claude - <time>` folder (restore from there; empty the Trash to free the space). Videos, exports, CapCut drafts and `/data` are never touched. Logged in `/data/trash_log.json`.
+- **New Template drafts are ~5.8 GB smaller:** CapCut's own `audioAlg`/`videoAlg` cache is no longer copied from the template (CapCut rebuilds it when needed).
+
 ## v4.12 — 2026-12-04 · 📥 AIO Inbox
 - **📥 AIO Inbox** (Long-Form card): pick a folder (Desktop or external drive) + ☑ Auto-build. Every NEW video dropped there becomes a CapCut draft from your **AIO Draft** template (track ID, dialogue cut, Target min, Voice +9 dB, intro, BGM, stickers).
 - Videos already in the folder are left alone (🔨 Build now / Rebuild per video). New files wait until copying finished; one build at a time, only while the Lab is idle; drive unplugged → it just waits. Source videos never touched. State in `/data/aio_inbox.json`.

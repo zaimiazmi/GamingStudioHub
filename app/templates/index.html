@@ -21,7 +21,7 @@
   <button class="btn" id="newsBtn">What's New <span class="ver" id="verBadge">v2.0</span><i class="dot" id="newDot" hidden></i></button>
   <button class="btn" id="recallBtn" title="Chat &amp; Session Recall — resume an AI chat">💬 Recall</button>
   <button class="btn" id="arsenalBtn" title="Installed Arsenal &amp; Active Stack">🧰 Arsenal</button>
-  <div class="storage" title="Mac free disk space"><span id="storageText">— free</span><div class="bar"><div id="storageBar"></div></div></div>
+  <div class="storage" id="storageBadge" title="Mac free disk space · click for 🧹 Storage & Cache" style="cursor:pointer"><span id="storageText">— free</span><div class="bar"><div id="storageBar"></div></div></div>
   <button class="btn primary" id="newBtn">+ New Production</button>
   <button class="btn icon" id="settingsBtn" title="Studio Settings">⚙</button>
   <button class="btn" id="syncBtn">⇪ Sync to GitHub</button>
@@ -260,9 +260,10 @@
 <dialog id="arsenalModal"><h3>🧰 Arsenal &amp; Active Stack</h3><div id="arsenalBody"></div><div class="actions"><button type="button" class="btn" data-manual>📘 User Manual</button><div class="spacer"></div><button class="btn" data-close>Close</button></div></dialog>
 <dialog id="searchModal"><input id="searchInput" placeholder="Search projects, scripts, notes, prompts…" autocomplete="off"><div id="searchResults"></div></dialog>
 <dialog id="toolModal"><div id="toolBody"></div></dialog>
+<dialog id="cleanupModal"><div id="cleanupBody"></div></dialog>
 <div id="toast"></div>
 
-{% for f in ['core','toast','header','health','kanban','drawer','lab','aio','archive','markdown','studio','notebook','vault','prompts','search','changelog','brain','arsenal','gallery','qr','toolbox-tools','toolbox','recall','vocab','manual','jobs','main'] %}
+{% for f in ['core','toast','header','health','kanban','drawer','lab','aio','archive','markdown','studio','notebook','vault','prompts','search','changelog','brain','arsenal','gallery','qr','toolbox-tools','toolbox','recall','cleanup','vocab','manual','jobs','main'] %}
 <script src="{{ url_for('static', filename='js/' + f + '.js') }}"></script>
 {% endfor %}
 </body>

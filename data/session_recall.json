@@ -1,5 +1,24 @@
 [
   {
+    "id": "s1796401467",
+    "title": "v4.13 Storage & Cache panel + smaller template drafts",
+    "tag": "Claude Code",
+    "date": "2026-12-05",
+    "summary": "Disk badge opens 🧹 Storage & Cache (routes/cleanup.py, static/js/cleanup.js): lists Hub caches with sizes, moves selected or all to macOS Trash via archive._to_trash. capcut_template copy now ignores audioAlg/videoAlg (5.8 GB). Moved 12.45 GB of test-draft backups to Trash.",
+    "decisions": [
+      "Trash only, never permanent delete",
+      "Only items directly inside known cache folders are accepted",
+      "CapCut's own cache is cleared in CapCut Settings, not by the Hub"
+    ],
+    "next_steps": [
+      "Empty the macOS Trash to actually free space",
+      "Commit v4.13 when asked"
+    ],
+    "prompt": "Continue GamingStudioHub after v4.13 (Storage & Cache panel).",
+    "created": "2026-12-05T00:24:27",
+    "updated": "2026-12-05T00:24:27"
+  },
+  {
     "id": "s1796399939",
     "title": "v4.12 AIO Inbox auto drafts",
     "tag": "Claude Code",

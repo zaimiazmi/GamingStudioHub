@@ -134,10 +134,15 @@
     },
     "/Users/zai/Desktop/Record (Video panjang)/VERITY'S PIZZERIA RUN! (Obby).mp4": {
       "name": "VERITY'S PIZZERIA RUN! (Obby).mp4",
-      "status": "queued",
+      "status": "done",
       "size": 2567638090,
-      "at": 1796401087.071588,
-      "error": null
+      "at": 1796401149.207387,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "VERITYS PIZZERIA RUN! (Obby) - edit 20261205-001839"
+      ]
     }
-  }
+  },
+  "job": null
 }

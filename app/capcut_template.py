@@ -241,7 +241,7 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
     if ndir.exists():
         backup(ndir)  # CLAUDE.md: back up before overwriting
         shutil.rmtree(ndir)
-    shutil.copytree(tdir, ndir, ignore=shutil.ignore_patterns("*.bak", "*.tmp", "patch", "template*.tmp"))
+    shutil.copytree(tdir, ndir, ignore=shutil.ignore_patterns("*.bak", "*.tmp", "patch", "template*.tmp", "audioAlg", "videoAlg"))
     localize_audio(d, ndir, adir)
     text = json.dumps(d, ensure_ascii=False, separators=(",", ":"))
     for f in [ndir / "draft_info.json"] + list((ndir / "Timelines").glob("*/draft_info.json")):

@@ -398,10 +398,11 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
                    for i in range(count) if info["duration"] - i * clip_len >= 3]
     if not moments:
         raise RuntimeError("No highlight moments found — try a video with more audio dynamics.")
-    log("Picked {} moments".format(len(moments)))
+    moments = sorted(moments, key=lambda m: m[0])  # chronological: clips follow the video's real timeline
+    log("Picked {} moments (in timeline order)".format(len(moments)))
     outputs = []
     for i, (ss, dur, score, reason) in enumerate(moments):
-        name = "clip_{:02d}".format(i + 1)
+        name = highlights.moment_name(i + 1, ss, dur, reason, info["duration"])
         log("[{}/{}] {} @ {:.0f}s ({:.0f}s) — {}".format(i + 1, len(moments), name, ss, dur, reason))
         track = None
         if camera != "center":

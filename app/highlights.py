@@ -169,3 +169,19 @@ def pick_moments(db, words, duration, count, length, vibe="mix", scenes=None, se
     if not chosen and vibe in VIBES:  # nothing matched this vibe -> fall back to the all-rounder mix
         return pick_moments(db, words, duration, count, length, "mix", scenes, segs)
     return [(s, d, sc_, r) for sc_, s, d, r in sorted(chosen, reverse=True)]
+
+
+TAG_NAMES = {"PANIC": "PANIC_SCARE", "FUNNY FAIL": "FUNNY_FAIL", "EPIC CLUTCH": "EPIC_CLUTCH", "STORY HOOK": "STORY_CHAOS"}
+
+
+def moment_name(n, start, dur, reason, duration):
+    """01_INTRO_HOOK_00m18s: sequence + story tag + source timestamp. First 90s = INTRO_HOOK, last 90s = CLIMAX_ENDING,
+    otherwise the vibe the moment scored highest in."""
+    if start < 90:
+        tag = "INTRO_HOOK"
+    elif start >= duration - 90:
+        tag = "CLIMAX_ENDING"
+    else:
+        raw = reason[1:reason.index("]")] if reason.startswith("[") and "]" in reason else ""
+        tag = TAG_NAMES.get(raw, "STORY_CHAOS" if raw else "MOMENT")
+    return "{:02d}_{}_{:02d}m{:02d}s".format(n, tag, int(start) // 60, int(start) % 60)

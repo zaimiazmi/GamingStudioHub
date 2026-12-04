@@ -1,6 +1,7 @@
 # Changelog
 
 ## v2.8 — 2026-12-04
+- **Chronological smart clip names** (Smart Shorts Slicer): picked moments are sorted by source time, and files are named `01_INTRO_HOOK_00m18s.mp4`, `02_PANIC_SCARE_04m12s.mp4`, … with matching `_meta.md` / `.srt`. Clips starting in the first 90 s = `INTRO_HOOK`, in the last 90 s = `CLIMAX_ENDING`, else by vibe (`PANIC_SCARE`, `FUNNY_FAIL`, `EPIC_CLUTCH`, `STORY_CHAOS`).
 - **Live job progress** in the Smart Shorts Slicer: transcription now rewrites one live log line every 2 s (`Transcribing: 45% (08:30 / 18:45) · 34s elapsed`) instead of going silent.
 - **🛑 Stop & Free RAM** (red button in the top bar and beside every running job): cancels active jobs, kills ffmpeg/ffprobe children, unloads cached Whisper models, runs `gc.collect()` + malloc pressure relief, and reports RAM before → after. The Whisper model is also unloaded automatically when the last job finishes.
 - Every Lab job shows a status badge with a ticking `mm:ss` clock (synced to the server's elapsed time), so nothing looks frozen.

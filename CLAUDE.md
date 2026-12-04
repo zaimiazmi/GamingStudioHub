@@ -61,4 +61,4 @@ Keep root clean: only `CLAUDE.md`, `.gitignore`, `Launch_Dashboard.command`.
 ## Memory & skills
 - Start of session: read `/data/learnings.md` (channel rules from Second Brain) instead of re-reading the bible.
 - Local skills in `/.claude/skills/`: `cut-video` (Long 8–15 min tight cuts), `roblox-reels` (Shorts pacing/captions/meta). Self-written, offline.
-- Not installed: `file-organizer` skill and a codebase-memory MCP. Third-party installers are only run by the user, never by Claude.
+- Not installed: a codebase-memory MCP. Third-party installers are only run by the user, never by Claude. `file-organizer` was dropped (not needed).

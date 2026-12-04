@@ -56,8 +56,6 @@ def arsenal():
              "Run the Smart Shorts Slicer on my newest file in /raw/youtube with the All-Rounder Viral Mix vibe."),
         item("Faster-Whisper", "Engine", t["whisper"], "Malay (ms) transcription with character vocabulary as initial_prompt.",
              "Transcribe this clip in Malay with the Zaimi character vocabulary and save the .srt."),
-        item("file-organizer", "Skill", skill("file-organizer"), "Tidy /raw and /exports into dated folders.",
-             "Use the file-organizer skill to tidy /raw/youtube by date without deleting anything."),
         item("cut-video", "Skill", skill("cut-video"), "Tight cuts that keep every laugh and reaction.",
              "Use the cut-video skill to plan tight cuts for this Long video (8–15 min), keeping every laugh."),
         item("roblox-reels", "Skill", skill("roblox-reels"), "Roblox 9:16 Shorts pacing: 2s hook, pop captions, loop ending.",

@@ -50,8 +50,8 @@ def _frame(ffmpeg, src, t):
 
 
 def read_screen(ffmpeg, src, ss, dur):
-    """→ (ocr_texts, visual) from 2 frames at 30% and 65% of the clip."""
-    frames = [f for f in (_frame(ffmpeg, src, ss + dur * p) for p in (0.30, 0.65)) if f is not None]
+    """→ (ocr_texts, visual) from 3 frames across the story window (15/50/85%)."""
+    frames = [f for f in (_frame(ffmpeg, src, ss + dur * p) for p in (0.15, 0.50, 0.85)) if f is not None]
     texts, ocr_ok = [], True
     try:
         rd = reader()
@@ -64,7 +64,7 @@ def read_screen(ffmpeg, src, ss, dur):
     vis = {"motion": 0.0, "dark": 0.0, "red": 0.0}
     if frames:
         g = [f.mean(axis=2) for f in frames]
-        vis["motion"] = float(np.abs(g[0] - g[-1]).mean()) / 255 if len(g) > 1 else 0.0
+        vis["motion"] = max((float(np.abs(a - b).mean()) / 255 for a, b in zip(g, g[1:])), default=0.0)  # peak change between samples
         vis["dark"] = float(1 - g[0].mean() / 255)
         b, gr, r = frames[0][..., 0].astype(float), frames[0][..., 1].astype(float), frames[0][..., 2].astype(float)
         vis["red"] = float(((r > 150) & (r > gr * 1.6) & (r > b * 1.6)).mean())

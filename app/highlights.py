@@ -114,40 +114,51 @@ def _candidates(vibe, sc, notes, duration, length):
     return out
 
 
-BREATH, TAIL, MAX_CLIP, HARD_MAX, MIN_SNAP = 0.3, 0.4, 58.5, 59.0, 15.0
+BREATH, TAIL, MAX_CLIP, HARD_MAX, MIN_SNAP = 0.3, 0.4, 58.4, 58.8, 15.0
+PAUSE, SETUP_GAP = 0.9, 6.0   # a gap >= PAUSE between sentences = the beat has resolved; setup sentence must be within SETUP_GAP
 
 
-def snap(start, length, segs, words, duration):
-    """Align a window to complete speech: start at a segment start (-0.3s), end at the last complete segment that
-    fits in 58.5s (+0.4s, <=59.0s total). No speech nearby / result too short -> keep the original timing."""
+def arc(hook, segs, words, duration):
+    """Story-driven window: start at the sentence beginning before the hook (setup, -0.3s), then grow sentence by
+    sentence until the joke/action resolves at a natural pause. 15s min, 58.8s hard max, never ends mid-sentence.
+    Returns (start, duration) or None when there is no speech around the hook."""
     if not segs:
-        return start, length
-    cont = next((s for s in segs if s[0] <= start < s[1]), None)
-    nxt = next((s for s in segs if s[0] >= start), None)
-    if cont:
-        first = cont[0]
-    elif nxt and nxt[0] - start <= 8.0:
-        first = nxt[0]
-    else:
-        return start, length
-    st = max(0.0, first - BREATH)
+        return None
+    k = next((i for i, s in enumerate(segs) if s[0] <= hook < s[1]), None)
+    if k is None:  # hook in a gap: take the next sentence if it is close, else the previous one
+        k = next((i for i, s in enumerate(segs) if s[0] >= hook), None)
+        if k is None or segs[k][0] - hook > 8.0:
+            k = max((i for i, s in enumerate(segs) if s[1] <= hook), default=None)
+            if k is None or hook - segs[k][1] > 8.0:
+                return None
+    first = k
+    if first > 0 and segs[first][0] - segs[first - 1][1] <= SETUP_GAP:
+        first -= 1  # include the setup sentence that leads into the hook
+    st = max(0.0, segs[first][0] - BREATH)
     limit = st + MAX_CLIP
-    fit = [s for s in segs if s[0] >= first and s[1] <= limit]
-    if fit:
-        end = fit[-1][1]
-    else:  # one segment longer than the limit: end on the last word boundary inside it
-        w = [x.end for x in words if x.start >= first and x.end <= limit]
+    need = max(st + MIN_SNAP, min(hook + 1.5, limit))  # must at least reach the hook's payoff
+    end, j = None, first
+    while j < len(segs) and segs[j][1] <= limit:
+        end = segs[j][1]
+        gap = segs[j + 1][0] - segs[j][1] if j + 1 < len(segs) else 99.0
+        if end >= need and gap >= PAUSE:
+            break  # natural pause after the punchline
+        j += 1
+    if end is None:  # first sentence alone exceeds the cap: end on the last word inside the limit
+        w = [x.end for x in words if x.start >= segs[first][0] and x.end <= limit]
         end = max(w) if w else None
     if end is None:
-        return start, length
+        return None
     end = min(end + TAIL, st + HARD_MAX, duration)
-    return (st, end - st) if end - st >= MIN_SNAP else (start, length)
+    if end - st < MIN_SNAP:  # too short: pad with trailing silence/action, still capped
+        end = min(st + MIN_SNAP, duration)
+    return st, end - st
 
 
 def pick_moments(db, words, duration, count, length, vibe="mix", scenes=None, segs=None):
     """Top non-overlapping windows; each starts LEAD_IN s before its hook. 'mix' rotates across all vibes.
     Returns [(start, dur, score, reason)] where reason starts with the [VIBE TAG]."""
-    length = min(max(MIN_LEN, min(float(length or MAX_LEN), MAX_LEN)), duration)
+    length = min(MAX_LEN, duration)  # probe window for scoring only: the real clip length comes from the story arc
     vibes = list(VIBES) if vibe not in VIBES else [vibe]
     pools = []
     for v in vibes:
@@ -160,7 +171,8 @@ def pick_moments(db, words, duration, count, length, vibe="mix", scenes=None, se
             while idx[k] < len(pool):
                 score, start, reason = pool[idx[k]]
                 idx[k] += 1
-                st, ln = snap(start, length, segs, words, duration)
+                a = arc(start + LEAD_IN, segs, words, duration)
+                st, ln = a if a else (start, min(22.0, duration - start))  # no speech: short action window
                 if all(st >= s + l or st + ln <= s for _, s, l, _ in chosen):
                     chosen.append((score, st, ln, reason))
                     break

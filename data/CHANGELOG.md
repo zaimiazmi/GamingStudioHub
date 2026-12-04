@@ -1,10 +1,16 @@
 # Changelog
 
 ## v2.9 — 2026-12-04
-- **🔎 Situational Screen Analyzer** (`app/situation.py`, 100% offline, `easyocr` in `.venv`): for each picked clip it grabs 2 frames, reads on-screen Roblox text (prices, "You Died", Glass, Stage…), checks simple visual cues (motion, darkness, red damage flash) and fuses that with your Whisper transcript.
+- **4-stage Smart Shorts pipeline** (`Transcribe → Identify → Visual Scan → Dynamic Slice`, 100% offline), each stage logged live:
+  - **Stage 1:** full Whisper transcript is cached in `/data/transcript_cache/` (key = filename + size + mtime + model + language + slang map), so re-renders skip Whisper.
+  - **Stage 2:** no fixed target length. Each clip starts at the setup sentence (-0.3 s) before the hook and grows sentence by sentence to the first natural pause after the payoff: min 15 s, hard max 58.8 s, never cut mid-sentence. The Clip Length setting now only applies to the non-smart sequential mode.
+  - **Stage 3:** all moments are screen-scanned (3 frames each, EasyOCR + motion) before any rendering; the OCR model is unloaded before Stage 4.
+  - **Stage 4:** each clip renders at its natural duration.
+- 🧰 Arsenal also lists the self-written `skill-creator` skill (`/.claude/skills/skill-creator/SKILL.md`).
+- **🔎 Situational Screen Analyzer** (`app/situation.py`, 100% offline, `easyocr` in `.venv`): for each picked clip it grabs 3 frames, reads on-screen Roblox text (prices, "You Died", Glass, Stage…), checks simple visual cues (motion, darkness, red damage flash) and fuses that with your Whisper transcript.
 - Clips are now named by what actually happens: `01_INTRO_SETUP_00m15s`, `02_EXPENSIVE_PURCHASE_04m20s`, `03_FALLING_GLASS_09m50s` (also `TRAP_SURVIVAL`, `RARE_UNLOCK`, `CHASE_ESCAPE`, `HUGE_MISTAKE`, `SUDDEN_DEATH`, `VICTORY_MOMENT`, or a `<ONSCREEN-WORD>_MOMENT` fallback). First/last 90 s become `INTRO_SETUP` / `CLIMAX_ENDING` unless a strong situation is detected. `.srt` / `_meta.md` match.
 - `_meta.md` ALL-CAPS titles are generated from the detected situation + your spoken quote. If OCR/screen reading fails, the slicer falls back to the vibe-based name and title.
-- Analyzer runs on the picked clips (not every candidate). `mlx-vlm` was not added. 🧰 Arsenal lists the new engine; OCR model is unloaded by Stop & Free RAM.
+- Analyzer runs on the picked story windows (not every candidate). `mlx-vlm` was not added. 🧰 Arsenal lists the new engine; OCR model is unloaded by Stop & Free RAM.
 
 ## v2.8 — 2026-12-04
 - **Chronological smart clip names** (Smart Shorts Slicer): picked moments are sorted by source time, and files are named `01_INTRO_HOOK_00m18s.mp4`, `02_PANIC_SCARE_04m12s.mp4`, … with matching `_meta.md` / `.srt`. Clips starting in the first 90 s = `INTRO_HOOK`, in the last 90 s = `CLIMAX_ENDING`, else by vibe (`PANIC_SCARE`, `FUNNY_FAIL`, `EPIC_CLUTCH`, `STORY_CHAOS`).

@@ -1,4 +1,5 @@
 """FFmpeg / Whisper helpers. Optional deps are detected, never installed here."""
+import hashlib
 import importlib.util
 import json
 import os
@@ -307,6 +308,36 @@ def transcribe(audio, model_name, prompt=None, language=None, log=None):
     return fix_slang(words), segs, getattr(info, "language", language)
 
 
+CACHE = DATA / "transcript_cache"
+
+
+def _cache_key(src, model, lang, prompt):
+    st = Path(src).stat()
+    slang = DATA / "malay_slang_map.json"
+    raw = "|".join(map(str, (Path(src).name, st.st_size, int(st.st_mtime), model, lang, prompt, slang.stat().st_mtime if slang.exists() else 0)))
+    return hashlib.sha1(raw.encode()).hexdigest()[:20]
+
+
+def transcribe_cached(src, audio, model, prompt, lang, log):
+    """Stage 1: full transcript with word/sentence boundaries, cached to /data/transcript_cache/<key>.json."""
+    f = CACHE / (_cache_key(src, model, lang, prompt) + ".json")
+    if f.exists():
+        try:
+            d = json.loads(f.read_text("utf-8"))
+            log("Stage 1/4 · Transcript cache hit — skipped Whisper ({} words)".format(len(d["words"])))
+            return [SimpleNamespace(**w) for w in d["words"]], [tuple(x) for x in d["segs"]], d["language"]
+        except Exception:
+            pass
+    words, segs, detected = transcribe(audio, model, prompt, lang, log)
+    try:
+        CACHE.mkdir(parents=True, exist_ok=True)
+        f.write_text(json.dumps({"language": detected, "segs": segs, "words": [
+            {"word": w.word, "start": w.start, "end": w.end, "probability": getattr(w, "probability", 1.0)} for w in words]}), "utf-8")
+    except Exception:
+        pass
+    return words, segs, detected
+
+
 def srt_time(t):
     ms = int(round(max(t, 0) * 1000))
     return "{:02d}:{:02d}:{:02d},{:03d}".format(ms // 3600000, ms // 60000 % 60, ms // 1000 % 60, ms % 1000)
@@ -382,9 +413,9 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
     if info["audio"] and t["whisper"]:  # transcript feeds highlight scoring, sentence snapping, .srt and _meta.md (even with No Subtitles)
         model = opts.get("whisper_model") if opts.get("whisper_model") in WHISPER_MODELS else "large-v3-turbo"
         lang = "ms" if opts.get("language") == "ms" else None
-        log("Transcribing full video ({}, {})…{}".format(model, "Malay (ms)" if lang else "Auto-Detect BM/EN",
+        log("Stage 1/4 · Transcribing full video ({}, {})…{}".format(model, "Malay (ms)" if lang else "Auto-Detect BM/EN",
                                                         " First use downloads the model (~1.6 GB) once." if model == "large-v3-turbo" and model not in _models else ""))
-        words, segs, detected = transcribe(audio, model, prompt, lang, log)
+        words, segs, detected = transcribe_cached(src, audio, model, prompt, lang, log)
         log("Transcript: {} words, {} sentences{}".format(len(words), len(segs), "" if lang else " (detected: {})".format(detected)))
     if smart:
         vibe = opts.get("vibe") or "mix"
@@ -400,15 +431,22 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
     if not moments:
         raise RuntimeError("No highlight moments found — try a video with more audio dynamics.")
     moments = sorted(moments, key=lambda m: m[0])  # chronological: clips follow the video's real timeline
-    log("Picked {} moments (in timeline order)".format(len(moments)))
-    outputs = []
+    log("Stage 2/4 · Identified {} story moments (timeline order): {}".format(
+        len(moments), ", ".join("{:02d}m{:02d}s +{:.1f}s".format(int(m[0]) // 60, int(m[0]) % 60, m[1]) for m in moments)))
+    sits, t0 = [], time.time()  # Stage 3: scan screens for ALL moments before any rendering starts
     for i, (ss, dur, score, reason) in enumerate(moments):
         cwt = " ".join(w.word.strip() for w in words if ss <= w.start < ss + dur)
-        sit = None
         try:
-            sit = situation.analyze(which("ffmpeg"), src, ss, dur, cwt, reason, info["duration"])
+            sits.append(situation.analyze(which("ffmpeg"), src, ss, dur, cwt, reason, info["duration"]))
         except Exception as e:
+            sits.append(None)
             log("  Screen analyzer skipped: {}".format(e))
+        log("Stage 3/4 · Visual scan: {}/{} clips · {}s elapsed".format(i + 1, len(moments), int(time.time() - t0)), "scan")
+    situation.unload()  # free the OCR model before the render stage
+    log("Stage 4/4 · Dynamic slice: rendering {} clips at their natural length".format(len(moments)))
+    outputs = []
+    for i, (ss, dur, score, reason) in enumerate(moments):
+        sit = sits[i]
         name = "{:02d}_{}_{:02d}m{:02d}s".format(i + 1, sit["slug"] if sit else highlights.moment_name(i + 1, ss, dur, reason, info["duration"]).split("_", 1)[1].rsplit("_", 1)[0],
                                                  int(ss) // 60, int(ss) % 60)
         if sit:

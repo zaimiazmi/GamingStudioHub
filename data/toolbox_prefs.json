@@ -2,49 +2,57 @@
   "pinned": [],
   "recent": [
     "tab:lab",
-    "studio:archive",
-    "studio:slice",
-    "studio:gallery",
+    "img-exif",
     "tab:brain",
-    "tab:pipeline",
-    "tab:notebook",
-    "studio:recall",
     "tab:prompts",
     "tab:vault",
+    "tab:pipeline",
     "tab:studio",
-    "studio:new"
+    "tab:notebook",
+    "studio:archive",
+    "studio:gallery",
+    "studio:slice",
+    "studio:recall"
   ],
   "counts": {
     "studio:longform": 2,
-    "studio:slice": 18,
-    "tab:brain": 4,
-    "tab:prompts": 3,
-    "studio:archive": 32,
-    "studio:gallery": 18,
-    "tab:vault": 2,
-    "tab:pipeline": 3,
-    "tab:lab": 6,
+    "studio:slice": 20,
+    "tab:brain": 6,
+    "tab:prompts": 5,
+    "studio:archive": 36,
+    "studio:gallery": 20,
+    "tab:vault": 4,
+    "tab:pipeline": 5,
+    "tab:lab": 11,
     "studio:new": 1,
-    "tab:studio": 4,
-    "tab:notebook": 3,
-    "studio:recall": 4
+    "tab:studio": 6,
+    "tab:notebook": 5,
+    "studio:recall": 4,
+    "img-exif": 2
   },
-  "last_params": {},
-  "by_type": {},
+  "last_params": {
+    "img-exif": {}
+  },
+  "by_type": {
+    "image": {
+      "img-exif": 2
+    }
+  },
   "last_used": {
     "studio:longform": "2026-12-04T11:02:08",
-    "studio:slice": "2026-12-04T21:49:59",
-    "tab:brain": "2026-12-04T20:27:52",
-    "tab:prompts": "2026-12-04T14:30:10",
-    "studio:archive": "2026-12-04T21:50:20",
-    "studio:gallery": "2026-12-04T21:13:58",
-    "tab:vault": "2026-12-04T14:30:09",
-    "tab:pipeline": "2026-12-04T20:22:36",
-    "tab:lab": "2026-12-04T21:59:28",
+    "studio:slice": "2026-12-04T22:12:25",
+    "tab:brain": "2026-12-04T23:11:46",
+    "tab:prompts": "2026-12-04T23:11:43",
+    "studio:archive": "2026-12-04T23:10:02",
+    "studio:gallery": "2026-12-04T22:32:29",
+    "tab:vault": "2026-12-04T23:11:41",
+    "tab:pipeline": "2026-12-04T23:10:51",
+    "tab:lab": "2026-12-04T23:58:47",
     "studio:new": "2026-12-04T11:54:15",
-    "tab:studio": "2026-12-04T14:30:08",
-    "tab:notebook": "2026-12-04T17:33:59",
-    "studio:recall": "2026-12-04T14:30:22"
+    "tab:studio": "2026-12-04T23:10:49",
+    "tab:notebook": "2026-12-04T23:10:49",
+    "studio:recall": "2026-12-04T14:30:22",
+    "img-exif": "2026-12-04T23:14:42"
   },
   "hours": {
     "studio:longform": {
@@ -59,17 +67,22 @@
       "15": 1,
       "17": 1,
       "18": 2,
-      "21": 1
+      "21": 1,
+      "22": 2
     },
     "tab:brain": {
       "11": 1,
       "14": 1,
       "17": 1,
-      "20": 1
+      "20": 1,
+      "22": 1,
+      "23": 1
     },
     "tab:prompts": {
       "11": 2,
-      "14": 1
+      "14": 1,
+      "22": 1,
+      "23": 1
     },
     "studio:archive": {
       "11": 6,
@@ -78,7 +91,9 @@
       "15": 8,
       "17": 2,
       "18": 5,
-      "21": 5
+      "21": 5,
+      "22": 2,
+      "23": 2
     },
     "studio:gallery": {
       "11": 5,
@@ -86,23 +101,30 @@
       "14": 7,
       "15": 1,
       "20": 1,
-      "21": 3
+      "21": 3,
+      "22": 2
     },
     "tab:vault": {
       "11": 1,
-      "14": 1
+      "14": 1,
+      "22": 1,
+      "23": 1
     },
     "tab:pipeline": {
       "11": 1,
       "14": 1,
-      "20": 1
+      "20": 1,
+      "22": 1,
+      "23": 1
     },
     "tab:lab": {
       "11": 2,
       "12": 1,
       "14": 1,
       "17": 1,
-      "21": 1
+      "21": 1,
+      "22": 3,
+      "23": 2
     },
     "studio:new": {
       "11": 1
@@ -110,19 +132,27 @@
     "tab:studio": {
       "11": 1,
       "13": 2,
-      "14": 1
+      "14": 1,
+      "22": 1,
+      "23": 1
     },
     "tab:notebook": {
       "11": 1,
       "14": 1,
-      "17": 1
+      "17": 1,
+      "22": 1,
+      "23": 1
     },
     "studio:recall": {
       "12": 2,
       "14": 2
+    },
+    "img-exif": {
+      "23": 2
     }
   },
   "modes": {
-    "studio": 100
+    "studio": 125,
+    "toolbox": 2
   }
 }

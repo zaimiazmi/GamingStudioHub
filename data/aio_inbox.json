@@ -1,0 +1,143 @@
+{
+  "folder": "/Users/zai/Desktop/Record (Video panjang)",
+  "enabled": true,
+  "template": "AIO Draft",
+  "target_min": 12,
+  "gap": 1.5,
+  "mic_db": 9,
+  "items": {
+    "/Users/zai/Desktop/Record (Video panjang)/Break and Steal an Egg 1.mp4": {
+      "name": "Break and Steal an Egg 1.mp4",
+      "status": "existing",
+      "size": 6566764167,
+      "at": 1796401087.071418
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Don't Get Spiked For Brainrots 2.mp4": {
+      "name": "Don't Get Spiked For Brainrots 2.mp4",
+      "status": "existing",
+      "size": 5456186800,
+      "at": 1796401087.0714319
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Don't Get Spiked For Brainrots 3 p1.mp4": {
+      "name": "Don't Get Spiked For Brainrots 3 p1.mp4",
+      "status": "existing",
+      "size": 4689713812,
+      "at": 1796401087.07144
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Don't Get Spiked For Brainrots 3 p2.mp4": {
+      "name": "Don't Get Spiked For Brainrots 3 p2.mp4",
+      "status": "existing",
+      "size": 193605994,
+      "at": 1796401087.071451
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Don't Get Spiked For Brainrots.mp4": {
+      "name": "Don't Get Spiked For Brainrots.mp4",
+      "status": "existing",
+      "size": 6727922655,
+      "at": 1796401087.071457
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Don't Splash The Egg!.mp4": {
+      "name": "Don't Splash The Egg!.mp4",
+      "status": "existing",
+      "size": 8103118734,
+      "at": 1796401087.0714638
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/DONT SPLASH easy solo 1.mp4": {
+      "name": "DONT SPLASH easy solo 1.mp4",
+      "status": "existing",
+      "size": 5347836040,
+      "at": 1796401087.07147
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/DONT SWIM.mp4": {
+      "name": "DONT SWIM.mp4",
+      "status": "existing",
+      "size": 4474560707,
+      "at": 1796401087.071476
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Dont Wake Grandma!.mp4": {
+      "name": "Dont Wake Grandma!.mp4",
+      "status": "existing",
+      "size": 4061404612,
+      "at": 1796401087.071483
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/EVIL VERITY CARNIVAL ESCAPE!.mp4": {
+      "name": "EVIL VERITY CARNIVAL ESCAPE!.mp4",
+      "status": "existing",
+      "size": 3883517297,
+      "at": 1796401087.071489
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/It-Hears-The-Water.mp4": {
+      "name": "It-Hears-The-Water.mp4",
+      "status": "existing",
+      "size": 3308295806,
+      "at": 1796401087.071498
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Run On Glass For Brainrots 1.mp4": {
+      "name": "Run On Glass For Brainrots 1.mp4",
+      "status": "existing",
+      "size": 7011089881,
+      "at": 1796401087.071508
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Run On Glass For Brainrots 2.mp4": {
+      "name": "Run On Glass For Brainrots 2.mp4",
+      "status": "existing",
+      "size": 4763165028,
+      "at": 1796401087.0715158
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Sneak Out!  basement.mp4": {
+      "name": "Sneak Out!  basement.mp4",
+      "status": "existing",
+      "size": 3619465839,
+      "at": 1796401087.0715232
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Sneak Out! daycare.mp4": {
+      "name": "Sneak Out! daycare.mp4",
+      "status": "existing",
+      "size": 3390750936,
+      "at": 1796401087.071529
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Sneak Out!.mp4": {
+      "name": "Sneak Out!.mp4",
+      "status": "existing",
+      "size": 3063525228,
+      "at": 1796401087.071535
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Steal ASMR From Kids 1.mp4": {
+      "name": "Steal ASMR From Kids 1.mp4",
+      "status": "existing",
+      "size": 6210611400,
+      "at": 1796401087.071543
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Steal ASMR From Kids 2.mp4": {
+      "name": "Steal ASMR From Kids 2.mp4",
+      "status": "existing",
+      "size": 2495571624,
+      "at": 1796401087.071552
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Steal KPOP Eggs! 1.mp4": {
+      "name": "Steal KPOP Eggs! 1.mp4",
+      "status": "existing",
+      "size": 9328142821,
+      "at": 1796401087.0715609
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Steal KPOP Eggs! 2.mp4": {
+      "name": "Steal KPOP Eggs! 2.mp4",
+      "status": "existing",
+      "size": 4427120812,
+      "at": 1796401087.071569
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Swim For Eggs! 1.mp4": {
+      "name": "Swim For Eggs! 1.mp4",
+      "status": "existing",
+      "size": 5627489512,
+      "at": 1796401087.0715818
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/VERITY'S PIZZERIA RUN! (Obby).mp4": {
+      "name": "VERITY'S PIZZERIA RUN! (Obby).mp4",
+      "status": "queued",
+      "size": 2567638090,
+      "at": 1796401087.071588,
+      "error": null
+    }
+  }
+}

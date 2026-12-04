@@ -2,7 +2,11 @@
 let hits = [], sel = 0, timer;
 function openSearch() { $("#searchInput").value = ""; $("#searchResults").innerHTML = ""; hits = []; openModal("searchModal"); $("#searchInput").focus(); }
 $("#searchBtn").onclick = openSearch;
-document.addEventListener("keydown", e => { if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openSearch(); } });
+document.addEventListener("keydown", e => {
+  if (!((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) return;
+  e.preventDefault();
+  if (document.body.dataset.mode === "toolbox") { $("#toolModal").open && $("#toolModal").close(); $("#tbxSearch").focus(); $("#tbxSearch").select(); } else openSearch();
+});
 function paint() { $$("#searchResults .hit").forEach((el, i) => el.classList.toggle("sel", i === sel)); }
 $("#searchInput").oninput = e => {
   clearTimeout(timer);

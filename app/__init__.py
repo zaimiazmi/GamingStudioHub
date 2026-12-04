@@ -7,9 +7,9 @@ from .config import ensure_dirs
 def create_app():
     ensure_dirs()
     app = Flask(__name__)
-    app.config["MAX_CONTENT_LENGTH"] = 200 * 1024 * 1024
-    from .routes import arsenal, brain, capcut, gallery, lab, notebook, projects, scripts, search, system
-    for mod in (projects, scripts, notebook, capcut, lab, search, system, brain, arsenal, gallery):
+    app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 ** 3  # local only: big videos for the Toolbox
+    from .routes import arsenal, brain, capcut, gallery, lab, notebook, projects, recall, scripts, search, system, toolbox
+    for mod in (projects, scripts, notebook, capcut, lab, search, system, brain, arsenal, gallery, toolbox, recall):
         app.register_blueprint(mod.bp)
 
     @app.get("/")

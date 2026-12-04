@@ -1,0 +1,11 @@
+/* Second Brain → Chat & Session Recall */
+.rc-panel{margin-top:16px}
+.rc-grid{display:grid;grid-template-columns:minmax(300px,420px) 1fr;gap:18px}
+@media (max-width:1000px){.rc-grid{grid-template-columns:1fr}}
+.rc-form label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);margin-bottom:10px;flex:1}
+.rc-form .row{display:flex;gap:10px}.rc-form .actions{display:flex;gap:8px;flex-wrap:wrap}
+.rc-bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}#rcSearch{flex:1;min-width:180px}
+.rc-list{display:flex;flex-direction:column;gap:10px;max-height:640px;overflow:auto;padding-right:4px}
+.rc-card{background:var(--bg);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:12px}
+.rc-card p{margin:6px 0;white-space:pre-wrap}.rc-card .small{color:var(--muted)}
+.rc-acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}.rc-acts .btn{font-size:12px;padding:5px 10px;text-decoration:none}

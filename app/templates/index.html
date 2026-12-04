@@ -4,18 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Production Hub</title>
-  {% for f in ['base','layout','kanban','drawer','lab','editor','notebook','vault','brain','gallery','modal'] %}
+  {% for f in ['base','layout','kanban','drawer','lab','editor','notebook','vault','brain','gallery','toolbox','recall','modal'] %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/' + f + '.css') }}">
   {% endfor %}
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><span class="logo">▶</span> Production Hub</div>
+  <div class="seg mode-switch" id="modeSwitch" title="Switch workspace"><button data-mode="studio">🎬 Creator Studio</button><button data-mode="toolbox">🧰 Daily Toolbox</button></div>
   <select id="wsFilter" title="Workspace filter"></select>
   <button class="btn" id="searchBtn">⌘K Search</button>
   <div class="spacer"></div>
   <div class="health" id="healthBadges" title="System Health &amp; Tools Status"></div>
   <button class="btn" id="newsBtn">What's New <span class="ver" id="verBadge">v2.0</span><i class="dot" id="newDot" hidden></i></button>
+  <button class="btn" id="recallBtn" title="Chat &amp; Session Recall — resume an AI chat">💬 Recall</button>
   <button class="btn" id="arsenalBtn" title="Installed Arsenal &amp; Active Stack">🧰 Arsenal</button>
   <div class="storage" title="Mac free disk space"><span id="storageText">— free</span><div class="bar"><div id="storageBar"></div></div></div>
   <button class="btn primary" id="newBtn">+ New Production</button>
@@ -31,7 +33,17 @@
   <button data-tab="prompts">Prompt Vault</button>
   <button data-tab="brain">Second Brain</button>
 </nav>
+<div class="quick-bar" id="quickBar"></div>
 <main>
+  <section id="toolboxView" class="tbx">
+    <div class="tbx-head"><div><h2 id="tbxHello">Daily Toolbox</h2><p class="muted small" id="tbxSub"></p></div><div class="spacer"></div><span class="off">100% Offline</span></div>
+    <div class="tbx-drop" id="tbxDrop"><span style="font-size:26px">⬇</span><div><b>Drop any file here</b> or paste with ⌘V — the right tool opens automatically.<br>
+      <span class="muted small">HEIC · JPG · PNG · PDF · MOV · MP4 · MP3 · WAV · CSV · JSON · SRT · TXT — learns which tool you use per file type</span></div><div class="spacer"></div>
+      <button class="btn" id="tbxPick">Choose files…</button><input type="file" id="tbxFile" multiple hidden></div>
+    <div class="tbx-bar"><input id="tbxSearch" placeholder="Search tools…  ⌘K" autocomplete="off"><div class="seg" id="tbxCats"></div></div>
+    <div id="tbxBody"></div>
+  </section>
+
   <section id="tab-pipeline" class="tab active"><div class="board" id="board"></div></section>
 
   <section id="tab-lab" class="tab">
@@ -152,6 +164,25 @@
         <form id="brLearnForm" class="file-pick"><input name="text" placeholder="New rule, e.g. Jumpscare Shorts loop best at 28–35s"><button class="btn">Add</button></form>
       </div>
     </div>
+    <div class="panel rc-panel" id="recallPanel">
+      <div class="row-h"><h3>💬 Chat &amp; Session Recall <span class="muted">data/session_recall.json · <span id="rcCount"></span></span></h3><span class="off">100% Offline</span></div>
+      <div class="rc-grid">
+        <form id="rcForm" class="rc-form">
+          <input type="hidden" name="id">
+          <div class="row"><label>Title<input name="title" required placeholder="e.g. v2.4 Daily Toolbox build"></label>
+            <label>Tag<select name="tag"></select></label><label>Date<input type="date" name="date"></label></div>
+          <label>Summary<textarea name="summary" rows="3" placeholder="What was built / discussed"></textarea></label>
+          <label>Decisions<textarea name="decisions" rows="2" placeholder="What was decided (so the next chat doesn't re-ask)"></textarea></label>
+          <label>Next steps<textarea name="next_steps" rows="2" placeholder="What's left"></textarea></label>
+          <label>Prompt / notes to reuse<textarea name="prompt" rows="2" placeholder="Optional: the prompt or snippet to paste again"></textarea></label>
+          <div class="actions"><button type="button" class="btn" id="rcReset">Clear</button><div class="spacer"></div><button class="btn" type="button" id="rcCtxAll" title="CLAUDE.md + learnings + latest changelog">📦 Copy Studio Context</button><button class="btn primary" id="rcSave">Save session</button></div>
+        </form>
+        <div class="rc-side">
+          <div class="rc-bar"><input id="rcSearch" placeholder="Search sessions…"><div class="seg" id="rcTags"></div></div>
+          <div id="rcList" class="rc-list"></div>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -193,9 +224,10 @@
 
 <dialog id="arsenalModal"><h3>🧰 Arsenal &amp; Active Stack</h3><div id="arsenalBody"></div><div class="actions"><button class="btn" data-close>Close</button></div></dialog>
 <dialog id="searchModal"><input id="searchInput" placeholder="Search projects, scripts, notes, prompts…" autocomplete="off"><div id="searchResults"></div></dialog>
+<dialog id="toolModal"><div id="toolBody"></div></dialog>
 <div id="toast"></div>
 
-{% for f in ['core','toast','header','health','kanban','drawer','lab','archive','markdown','studio','notebook','vault','prompts','search','changelog','brain','arsenal','gallery','main'] %}
+{% for f in ['core','toast','header','health','kanban','drawer','lab','archive','markdown','studio','notebook','vault','prompts','search','changelog','brain','arsenal','gallery','qr','toolbox-tools','toolbox','recall','main'] %}
 <script src="{{ url_for('static', filename='js/' + f + '.js') }}"></script>
 {% endfor %}
 </body>

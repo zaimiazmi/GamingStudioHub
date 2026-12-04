@@ -8,7 +8,7 @@ function gaCard(c, i) {
     <video class="ga-video" src="${gaUrl(c.id)}#t=0.1" controls preload="metadata" playsinline></video>
     <div class="ga-body">
       <div class="row-h"><b class="ga-name" title="${esc(c.id)}">${esc(c.folder)}/${esc(c.name)}</b><span class="chip">${c.kind === "short" ? "9:16 Short" : "16:9 Long"} · ${fmtBytes(c.size)}</span></div>
-      ${GA_FIELDS.map(([k, label, rows]) => `<label>${label}<textarea data-f="${k}" rows="${rows}" placeholder="${c.kind === "long" ? "No _meta.md for rough-cuts. Type or paste here." : ""}">${esc(val(k))}</textarea>
+      ${GA_FIELDS.map(([k, label, rows]) => `<label>${label}${k === "title" ? ` <span class="ga-cnt">${[...(val(k) || "")].length}/100</span>` : ""}<textarea data-f="${k}" rows="${rows}" placeholder="${c.kind === "long" ? "No _meta.md for rough-cuts. Type or paste here." : ""}">${esc(val(k))}</textarea>
         <button type="button" class="btn ga-copy" data-copy="${k}">Copy ${label.split(" /")[0]}</button></label>`).join("")}
       ${c.thumbs.length ? `<div class="ga-thumbs">${c.thumbs.map(t => `<a href="${gaUrl(t)}" target="_blank" title="${esc(t.split("/").pop())}"><img src="${gaUrl(t)}" loading="lazy"></a>`).join("")}</div>` : ""}
       <div class="job ga-job" hidden></div>
@@ -24,6 +24,11 @@ function renderGallery() {
 }
 async function loadGallery() { try { GA.cards = await api("/api/gallery"); renderGallery(); } catch (x) { toast(x.message, "err"); } }
 $("#gaRefresh").onclick = loadGallery;
+$("#gaGrid").oninput = e => {
+  if (e.target.dataset.f !== "title") return;
+  const n = [...e.target.value].length, c = $(".ga-cnt", e.target.parentElement);
+  c.textContent = `${n}/100`; c.classList.toggle("over", n > 100); c.classList.toggle("warn", n > 70 && n <= 100);
+};
 $("#gaFilter").onclick = e => { const b = e.target.closest("[data-f]"); if (b) { GA.filter = b.dataset.f; renderGallery(); } };
 $("#gaGrid").onclick = async e => {
   const el = e.target.closest(".ga-card"); if (!el) return;

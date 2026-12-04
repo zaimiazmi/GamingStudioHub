@@ -42,6 +42,17 @@ def ffmpeg_filters():
     return {f: (" " + f + " ") in out for f in ("loudnorm", "ebur128", "showinfo")}
 
 
+def toolbox_status():
+    """(server tool count, missing Python libs) for the Daily Toolbox."""
+    import importlib.util
+    from ..toolbox import TOOLS
+    missing = [m for m in ("PIL", "pillow_heif", "pypdf", "pymupdf", "rembg") if importlib.util.find_spec(m) is None]
+    return len(TOOLS), missing
+
+
+CLIENT_TOOLS = 43  # browser-side tools in static/js/toolbox-tools.js
+
+
 def skill(name):
     return any((p / name / "SKILL.md").is_file() for p in (ROOT / ".claude" / "skills", HOME / ".claude" / "skills"))
 
@@ -50,6 +61,7 @@ def skill(name):
 def arsenal():
     mcp, t, ffv = mcp_servers(), media.tools(), ffmpeg_version()
     filters = ffmpeg_filters()
+    n_srv, missing = toolbox_status()
     item = lambda name, kind, ok, detail, prompt: {"name": name, "kind": kind, "ok": bool(ok), "detail": detail, "prompt": prompt}
     return jsonify([
         item("CapCut / VectCutAPI", "MCP server", "capcut" in mcp and (ROOT / "tools" / "capcut-mcp-server").is_dir(),
@@ -73,6 +85,13 @@ def arsenal():
              "Use the audio-master-lufs skill to check my latest export hits -14 LUFS."),
         item("archive-housekeeper", "Skill", skill("archive-housekeeper"), "Safe cleanup: Removed by Claude folder → macOS Trash, logged, never permanent.",
              "Use the archive-housekeeper skill to list old exports I can move to Trash. Show me the list first."),
+        item("Daily Toolbox ({} Tools)".format(n_srv + CLIENT_TOOLS), "Workspace", not missing and t["ffmpeg"],
+             "{} offline file tools (Pillow, pillow-heif, pypdf, PyMuPDF, rembg, FFmpeg) + {} instant browser tools. Universal dropzone, ⌘K, pins, usage-based Quick Actions.{}".format(
+                 n_srv, CLIENT_TOOLS, " Missing: " + ", ".join(missing) if missing else ""),
+             "Switch the Hub to 🧰 Daily Toolbox, then convert my iPhone HEIC photos to JPG and compress this PDF."),
+        item("Chat & Session Recall", "Workspace", True,
+             "100% Offline. data/session_recall.json: AI chat summaries with tags, 1-click Resume Prompt and Full Studio Context (.md).",
+             "Read the latest entry in data/session_recall.json and pick up where we left off."),
     ] + [item(n, "Dashboard tab", True, d, p) for n, d, p in (
         ("Pipeline", "Kanban: Idea → Published with a 5-step QC gate.", "Show my Pipeline cards that are stuck before QC Gate."),
         ("Automation Lab", "Long-Form Draft Builder, Smart Shorts Slicer, Archive Batch Queue, Live Export Gallery & Publish Kit.", "Open the Automation Lab and slice Shorts from my latest Long video."),
@@ -80,5 +99,5 @@ def arsenal():
         ("Moodboard", "Notes, links, images for YouTube ideas.", "Add a Moodboard note with this thumbnail idea."),
         ("CapCut Vault", "Browse and back up CapCut drafts.", "Back up my newest CapCut draft to /backups/capcut."),
         ("Prompt Vault", "Gemini Pro + Claude prompt templates.", "Give me the Long script prompt from the Prompt Vault filled in for this title."),
-        ("Second Brain", "Daily check-in, weekly YouTube targets, channel learnings.", "Read /data/learnings.md and my Second Brain targets, then plan this week."),
+        ("Second Brain", "Daily check-in, weekly YouTube targets, channel learnings, Chat & Session Recall.", "Read /data/learnings.md and my Second Brain targets, then plan this week."),
     )])

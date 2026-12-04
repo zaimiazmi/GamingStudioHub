@@ -1,5 +1,19 @@
 # Changelog
 
+## v2.5 — 2026-12-04
+- **💬 Chat & Session Recall** (Second Brain, `data/session_recall.json`): save AI chat summaries (title, tag: Claude Code / Gemini Pro / Editing / Strategy, summary, decisions, next steps, prompt) as a searchable, tag-filtered timeline.
+- Per session: **📋 Copy Resume Prompt**, **📦 Copy Full Studio Context (.md)** (CLAUDE.md + `learnings.md` + latest changelog + the session) and **⬇ Download Context .md**. Edit and delete (with confirm).
+- **💬 Recall** button in the top bar jumps straight to it. Listed in 🧰 Arsenal as 100% Offline.
+- New rule in CLAUDE.md: Claude adds a summary entry to `session_recall.json` after every major feature upgrade.
+
+## v2.4 — 2026-12-04
+- **Dual-Mode Workspace:** `🎬 Creator Studio` (the 7 tabs) / `🧰 Daily Toolbox` switch in the header; remembered between visits.
+- **🧰 Daily Toolbox — 83 offline tools** in 6 groups: Images & iPhone (HEIC convert, AI background remover, compress, resize, crop, EXIF strip…), PDF Studio (merge, split, compress, reorder, page numbers, PDF ⇄ images…), Media & Audio (convert, compress to 8–100 MB, GIF, trim, -14 LUFS, vertical 9:16…), Social & YouTube Kit (thumbnail maker, title checker, description builder with the Zaimi footer, chapters, hashtags…), Text, Data & Dev (25 instant tools: JSON, CSV, diff, regex, hash, SRT tools…), Utilities & Creator Business (QR / Wi-Fi QR, passwords, color palette, RPM earnings, focus timer, sponsorship invoice PDF…).
+- **Universal Dropzone:** drop or ⌘V-paste any file or text; the matching tool opens with other options for that file shown. **⌘K** searches tools in Toolbox mode.
+- **⚡ Quick Actions & personalization:** one strip in both modes ranked by how often, how recently and what time of day you use each tool or Studio action (Slice Shorts, Gallery, Check-In…). The dropzone learns your favourite tool per file type, and every tool remembers your last options. Pin ★ any tool. Saved in `data/toolbox_prefs.json`.
+- **Gallery:** Title field shows a live **0/100** counter (amber >70, red >100).
+- Python packages added to `.venv`: Pillow, pillow-heif, pypdf, PyMuPDF, rembg. The background-remover AI model (~170 MB) downloads once on first use.
+
 ## v2.3 — 2026-12-04
 - **🎬 Live Export Gallery & Publish Kit** (Automation Lab card 4): every clip in `exports/shorts` and `exports/long` as a card with a seekable 9:16 / 16:9 `<video>` preview. Title, Description, Pinned Comment and Full Captions are parsed from `_meta.md` + `.srt` into editable fields with 1-click **Copy** buttons. Refreshes automatically when a Lab job finishes.
 - **🗑 Move to Mac Trash** per card: clip + `_meta.md` + `.srt` + its frames → `Removed by Claude - <date time>` → Trash, logged in the Trash log.

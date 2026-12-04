@@ -34,6 +34,7 @@ Keep root clean: only `CLAUDE.md`, `.gitignore`, `Launch_Dashboard.command`.
 
 ## Changelog rule
 - Every feature upgrade MUST prepend a short dated entry (`## vX.Y — YYYY-MM-DD`, newest first) to `/data/CHANGELOG.md` and bump the version. The top-bar "What's New" badge reads it.
+- At the end of every major feature upgrade, Claude also adds a concise entry to the top of `/data/session_recall.json` (fields: `id`, `title`, `tag` = `Claude Code`, `date`, `summary`, `decisions`, `next_steps`, `prompt`, `created`, `updated`) so the chat can be resumed from Second Brain → Chat & Session Recall.
 
 ## Workspaces
 - **YouTube only:** `YouTube: Long` (8–15 min), `YouTube: Shorts` (≤59s), `YouTube: Affiliate` (Coming Soon). Pure Zaimi content.
@@ -52,12 +53,16 @@ Keep root clean: only `CLAUDE.md`, `.gitignore`, `Launch_Dashboard.command`.
 | `routes/lab.py`, `routes/system.py` | Lab jobs + archive endpoints; health (`/api/health`) and changelog (`/api/changelog`). |
 | `routes/brain.py` | Second Brain (`/api/brain`): daily check-ins, weekly targets (YouTube workspaces only), learnings → `/data/second_brain.json`; learnings also exported to `/data/learnings.md`. |
 | `routes/gallery.py` | Live Export Gallery (`/api/gallery`): lists `exports/shorts/*/*.mp4` + `exports/long/*.mp4` with parsed `_meta.md`/`.srt`, streams previews (Range, `/exports` only), grabs frames (`media.grab_frames` → `exports/thumbnails/`), trashes a clip + companions via `archive.trash_into_folder`. |
+| `toolbox/` + `routes/toolbox.py` | Daily Toolbox server tools: `@tool(id, cat, …)` registry in `toolbox/__init__.py`; `images.py`, `pdf.py`, `av.py`, `business.py`. `POST /api/toolbox/run/<id>` (multipart → file/ZIP or JSON), temp work dir auto-cleaned after 3h. Usage personalization (`counts`, `recent`, `last_params`, `by_type`, `hours`, `modes`, `pinned`) → `/data/toolbox_prefs.json`. |
+| `routes/recall.py` | Chat & Session Recall (`/api/recall`): sessions in `/data/session_recall.json`; `/resume/<id>` prompt, `/context?id=&download=1` = CLAUDE.md + learnings + latest changelog + session. |
 | `routes/arsenal.py` | `/api/arsenal`: live status of MCP servers (`~/.claude.json`, `.mcp.json`), FFmpeg, Faster-Whisper, skills, tabs + trigger prompts. |
 
-## Dashboard (v2.0, 7 tabs)
-- Tabs: Pipeline, Automation Lab, Script & Bible Studio, Moodboard, CapCut Vault, Prompt Vault, Second Brain (`brain.js`, `brain.css`).
+## Dashboard (v2.5, 2 modes)
+- Header mode switch (`toolbox.js`, `body[data-mode]`, localStorage `mode`): **🎬 Creator Studio** (7 tabs) / **🧰 Daily Toolbox** (`#toolboxView`).
+- Daily Toolbox: server tools + client tools (`toolbox-tools.js`, QR encoder `qr.js`), dropzone/⌘V, ⌘K tool search, runner dialog `#toolModal`, ⚡ Quick Actions strip (`#quickBar`, both modes, scored by count/recency/hour). Styles `toolbox.css`.
+- Tabs: Pipeline, Automation Lab, Script & Bible Studio, Moodboard, CapCut Vault, Prompt Vault, Second Brain (`brain.js`, `brain.css`; Chat & Session Recall panel = `recall.js`, `recall.css`).
 - Automation Lab = 4 cards: Long-Form Draft Builder, Smart Shorts Slicer, Archive Batch Queue, Live Export Gallery & Publish Kit (`static/js/lab.js`, `archive.js`, `gallery.js`).
-- Top bar: health badges (`health.js`), What's New + version badge (`changelog.js`), 🧰 Arsenal modal (`arsenal.js`).
+- Top bar: mode switch, health badges (`health.js`), What's New + version badge (`changelog.js`), 💬 Recall, 🧰 Arsenal modal (`arsenal.js`).
 
 ## Memory & skills
 - Start of session: read `/data/learnings.md` (channel rules from Second Brain) instead of re-reading the bible.

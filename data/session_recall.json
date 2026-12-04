@@ -1,0 +1,50 @@
+[
+  {
+    "title": "v2.5 Chat & Session Recall",
+    "tag": "Claude Code",
+    "date": "2026-12-04",
+    "summary": "Second Brain panel + 💬 Recall top-bar button. Sessions in data/session_recall.json with tags, search, Copy Resume Prompt, Copy Full Studio Context (.md) and Download Context .md.",
+    "decisions": "Numbered v2.5 (user called it v2.3). Claude appends an entry here after every major feature upgrade (CLAUDE.md rule).",
+    "next_steps": "Add your own Gemini Pro / editing sessions as you go.",
+    "prompt": "",
+    "id": "97ce71f7",
+    "created": "2026-12-04T10:24:47",
+    "updated": "2026-12-04T10:24:47"
+  },
+  {
+    "title": "v2.4 Dual-Mode Workspace + Daily Toolbox (83 tools) + Quick Actions",
+    "tag": "Claude Code",
+    "date": "2026-12-04",
+    "summary": "Header switch Creator Studio / Daily Toolbox. 40 server tools (Pillow, pillow-heif, pypdf, PyMuPDF, rembg, FFmpeg) + 43 browser tools incl. offline QR encoder. Universal dropzone/⌘V, ⌘K tool search, pins, recent. Quick Actions ranked by count, recency and time of day; dropzone learns the favourite tool per file type; last options remembered. Gallery title 0/100 counter.",
+    "decisions": "Numbered v2.4 (user called it v2.2; v2.2/v2.3 already existed). Prefs in data/toolbox_prefs.json. rembg model (~170 MB) downloads on first use.",
+    "next_steps": "Try the dropzone with real iPhone HEIC photos and a long MOV; pin your daily tools.",
+    "prompt": "",
+    "id": "8082e873",
+    "created": "2026-12-04T10:24:46",
+    "updated": "2026-12-04T10:24:46"
+  },
+  {
+    "title": "v2.2–v2.3 Trash-safe cleanup + Live Export Gallery & Publish Kit",
+    "tag": "Claude Code",
+    "date": "2026-12-04",
+    "summary": "Archive Queue 'Move Exports to Mac Trash' (Removed by Claude - <date> folder → ~/.Trash, logged in data/trash_log.json). Live Export Gallery with copy buttons, Grab 5 Sharp Frames, -14 LUFS loudnorm; FFmpeg 9 fixes.",
+    "decisions": "Never permanent delete; no Finder AppleScript (hangs on iCloud Documents). FFmpeg 9: use -/filter_complex and -fps_mode.",
+    "next_steps": "",
+    "prompt": "",
+    "id": "4c06f467",
+    "created": "2026-12-04T10:24:45",
+    "updated": "2026-12-04T10:24:45"
+  },
+  {
+    "title": "v2.0–v2.1 YouTube-only hub, Second Brain, Arsenal, Codebase Memory MCP",
+    "tag": "Claude Code",
+    "date": "2026-12-04",
+    "summary": "PRISM+ retired and archived. Added Second Brain tab (check-ins, weekly YouTube targets, learnings → data/learnings.md), 🧰 Arsenal modal, local skills cut-video + roblox-reels, and the stdlib codebase-memory MCP (tools/local_code_memory.py).",
+    "decisions": "YouTube only (Long 8–15 min, Shorts ≤59s, Affiliate coming soon). No third-party installers run by Claude; file-organizer dropped.",
+    "next_steps": "",
+    "prompt": "Use the codebase-memory MCP (overview, list_routes) to map GamingStudioHub before answering.",
+    "id": "7e3bbcef",
+    "created": "2026-12-04T10:24:44",
+    "updated": "2026-12-04T10:24:44"
+  }
+]

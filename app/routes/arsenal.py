@@ -89,6 +89,9 @@ def arsenal():
         item("OpenCV Roblox Action Tracker", "Engine", importlib.util.find_spec("cv2") is not None and t["ffmpeg"],
              "100% Offline. app/tracker.py: avatar-locked X/Y follow (±25% max, avatar never cropped, 2-stage EMA) + punch-in zoom to 385–410% on audio/visual peaks. MP4 or CapCut keyframes.",
              "Slice Shorts from my newest video with Clip Camera Mode = Advance Clip: Roblox X/Y Follow + Punch Zoom (MP4)."),
+        item("Situational Screen Analyzer", "Engine", importlib.util.find_spec("easyocr") is not None and importlib.util.find_spec("cv2") is not None,
+             "100% Offline. app/situation.py: EasyOCR reads on-screen Roblox text (prices, \"You Died\", Glass, Stage…) from 2 frames per clip, fused with your Whisper transcript → situation slugs like EXPENSIVE_PURCHASE or FALLING_GLASS for file names and _meta.md titles.",
+             "Slice Shorts from my newest video with Smart Highlights on, then show me the situation names it picked."),
         item("Daily Toolbox ({} Tools)".format(n_srv + CLIENT_TOOLS), "Workspace", not missing and t["ffmpeg"],
              "{} offline file tools (Pillow, pillow-heif, pypdf, PyMuPDF, rembg, FFmpeg) + {} instant browser tools. Universal dropzone, ⌘K, pins, usage-based Quick Actions.{}".format(
                  n_srv, CLIENT_TOOLS, " Missing: " + ", ".join(missing) if missing else ""),

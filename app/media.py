@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-from . import highlights
+from . import highlights, situation
 from .config import AUDIO_EXT, DATA, SFX
 
 EXTRA = ["/opt/homebrew/bin", "/usr/local/bin"] + [str(p) for p in Path(sys.prefix).glob("lib/python*/site-packages/static_ffmpeg/bin/*")]
@@ -192,6 +192,7 @@ def free_ram():
     import gc
     n = len(_models)
     _models.clear()
+    situation.unload()
     gc.collect()
     try:
         import ctypes
@@ -402,7 +403,17 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
     log("Picked {} moments (in timeline order)".format(len(moments)))
     outputs = []
     for i, (ss, dur, score, reason) in enumerate(moments):
-        name = highlights.moment_name(i + 1, ss, dur, reason, info["duration"])
+        cwt = " ".join(w.word.strip() for w in words if ss <= w.start < ss + dur)
+        sit = None
+        try:
+            sit = situation.analyze(which("ffmpeg"), src, ss, dur, cwt, reason, info["duration"])
+        except Exception as e:
+            log("  Screen analyzer skipped: {}".format(e))
+        name = "{:02d}_{}_{:02d}m{:02d}s".format(i + 1, sit["slug"] if sit else highlights.moment_name(i + 1, ss, dur, reason, info["duration"]).split("_", 1)[1].rsplit("_", 1)[0],
+                                                 int(ss) // 60, int(ss) % 60)
+        if sit:
+            log("  Situation: {} ← screen: {} · speech: {}".format(sit["slug"], ", ".join(sit["ocr"][:5]) or ("(no text read)" if sit["ocr_ok"] else "(OCR unavailable)"),
+                                                              ", ".join(sit["evidence"]) or "—"))
         log("[{}/{}] {} @ {:.0f}s ({:.0f}s) — {}".format(i + 1, len(moments), name, ss, dur, reason))
         track = None
         if camera != "center":
@@ -426,7 +437,7 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
                 capcutdraft.short_draft(dname, src, ss, dur, tracker.keyframes(track, vw, vh), log)
                 log("  CapCut draft saved: " + dname)
                 md = outdir / (name + "_meta.md")
-                md.write_text(meta_fn(i + 1, ss, dur, transcript, reason), "utf-8")
+                md.write_text(meta_fn(i + 1, ss, dur, transcript, reason, sit), "utf-8")
                 outputs += ["CapCut: " + dname, md.name] + ([name + ".srt"] if cw else [])
                 progress((i + 1) / len(moments))
                 continue
@@ -458,7 +469,7 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
                     "-crf", str(cfg.get("video_crf", 20)), "-movflags", "+faststart", str(out)]
             run(cmd, cwd=tmp)
         md = outdir / (name + "_meta.md")
-        md.write_text(meta_fn(i + 1, ss, dur, transcript, reason), "utf-8")
+        md.write_text(meta_fn(i + 1, ss, dur, transcript, reason, sit), "utf-8")
         outputs += [out.name, md.name] + ([name + ".srt"] if cw else [])
         progress((i + 1) / len(moments))
     return outputs

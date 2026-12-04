@@ -8,3 +8,4 @@ pymupdf>=1.24
 rembg[cpu]>=2.0.60
 opencv-python-headless
 numpy
+easyocr

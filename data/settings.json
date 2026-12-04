@@ -9,5 +9,6 @@
   "shorts_crop_mode": "blur",
   "shorts_sfx_volume": 0.35,
   "whisper_model": "base",
-  "video_crf": 20
+  "video_crf": 20,
+  "youtube_loudnorm": 1
 }

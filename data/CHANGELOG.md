@@ -1,7 +1,16 @@
 # Changelog
 
+## v2.3 — 2026-12-04
+- **🎬 Live Export Gallery & Publish Kit** (Automation Lab card 4): every clip in `exports/shorts` and `exports/long` as a card with a seekable 9:16 / 16:9 `<video>` preview. Title, Description, Pinned Comment and Full Captions are parsed from `_meta.md` + `.srt` into editable fields with 1-click **Copy** buttons. Refreshes automatically when a Lab job finishes.
+- **🗑 Move to Mac Trash** per card: clip + `_meta.md` + `.srt` + its frames → `Removed by Claude - <date time>` → Trash, logged in the Trash log.
+- **🖼 Grab 5 Sharp Frames** (`thumbnail-grabber`): scene-change + sharpness scoring → 5 full-res JPGs in `exports/thumbnails/`, shown on the card.
+- **-14 LUFS YouTube Loudnorm** (`audio-master-lufs`): toggle in the Shorts Slicer (default on) and `youtube_loudnorm` in Studio Settings for Rough-Cut. Measured: −30 → −14.0 LUFS.
+- **Fix:** Rough-Cut works again on FFmpeg 9 (`-filter_complex_script` was removed; now `-/filter_complex`).
+- **Safer Trash:** all Trash moves now go straight into `~/.Trash`. Finder's AppleScript delete hung on iCloud-synced Documents and can offer a permanent "delete immediately" dialog, so it is no longer used.
+- New local skills: `thumbnail-grabber`, `audio-master-lufs`, `archive-housekeeper`; all listed in 🧰 Arsenal with live checks.
+
 ## v2.2 — 2026-12-04
-- **🗑 Move Exports to Mac Trash** on Archive Queue rows marked Rough-Cut Done or Shorts Done. It finds that file's Lab exports (`exports/long/<name>_roughcut_*.mp4`, `exports/shorts/<name>_*/`), shows the exact list to confirm, gathers them into a `Removed by Claude - <date time>` folder and moves that folder to the macOS Trash (Finder, or `~/.Trash` when iCloud blocks Finder). Never deletes permanently; the source video is never touched.
+- **🗑 Move Exports to Mac Trash** on Archive Queue rows marked Rough-Cut Done or Shorts Done. It finds that file's Lab exports (`exports/long/<name>_roughcut_*.mp4`, `exports/shorts/<name>_*/`), shows the exact list to confirm, gathers them into a `Removed by Claude - <date time>` folder and moves that folder into the macOS Trash (`~/.Trash`). Never deletes permanently; the source video is never touched.
 - **Trash log** under the Archive Queue (`data/trash_log.json`): time, source, folder name, items, and where it went.
 
 ## v2.1 — 2026-12-04

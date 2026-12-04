@@ -36,6 +36,12 @@ def ffmpeg_version():
     return m.group(1) if m else "installed"
 
 
+def ffmpeg_filters():
+    ff = media.which("ffmpeg")
+    out = subprocess.run([ff, "-hide_banner", "-filters"], capture_output=True, text=True, timeout=10).stdout if ff else ""
+    return {f: (" " + f + " ") in out for f in ("loudnorm", "ebur128", "showinfo")}
+
+
 def skill(name):
     return any((p / name / "SKILL.md").is_file() for p in (ROOT / ".claude" / "skills", HOME / ".claude" / "skills"))
 
@@ -43,6 +49,7 @@ def skill(name):
 @bp.get("/arsenal")
 def arsenal():
     mcp, t, ffv = mcp_servers(), media.tools(), ffmpeg_version()
+    filters = ffmpeg_filters()
     item = lambda name, kind, ok, detail, prompt: {"name": name, "kind": kind, "ok": bool(ok), "detail": detail, "prompt": prompt}
     return jsonify([
         item("CapCut / VectCutAPI", "MCP server", "capcut" in mcp and (ROOT / "tools" / "capcut-mcp-server").is_dir(),
@@ -60,9 +67,15 @@ def arsenal():
              "Use the cut-video skill to plan tight cuts for this Long video (8–15 min), keeping every laugh."),
         item("roblox-reels", "Skill", skill("roblox-reels"), "Roblox 9:16 Shorts pacing: 2s hook, pop captions, loop ending.",
              "Use the roblox-reels skill to check this Short's pacing, captions and loop ending."),
+        item("thumbnail-grabber", "Skill", skill("thumbnail-grabber") and t["ffmpeg"], "Top 5 sharp, high-action frames → exports/thumbnails (Gallery: Grab 5 Sharp Frames).",
+             "Use the thumbnail-grabber skill to grab 5 sharp frames from my newest Short and pick the best Rule-of-3 thumbnail."),
+        item("audio-master-lufs", "Skill", skill("audio-master-lufs") and filters.get("loudnorm"), "-14 LUFS YouTube loudnorm (TP -1.0, LRA 11) on Shorts + Rough-Cut.",
+             "Use the audio-master-lufs skill to check my latest export hits -14 LUFS."),
+        item("archive-housekeeper", "Skill", skill("archive-housekeeper"), "Safe cleanup: Removed by Claude folder → macOS Trash, logged, never permanent.",
+             "Use the archive-housekeeper skill to list old exports I can move to Trash. Show me the list first."),
     ] + [item(n, "Dashboard tab", True, d, p) for n, d, p in (
         ("Pipeline", "Kanban: Idea → Published with a 5-step QC gate.", "Show my Pipeline cards that are stuck before QC Gate."),
-        ("Automation Lab", "Long-Form Draft Builder, Smart Shorts Slicer, Archive Batch Queue.", "Open the Automation Lab and slice Shorts from my latest Long video."),
+        ("Automation Lab", "Long-Form Draft Builder, Smart Shorts Slicer, Archive Batch Queue, Live Export Gallery & Publish Kit.", "Open the Automation Lab and slice Shorts from my latest Long video."),
         ("Script & Bible Studio", "Markdown scripts + YouTube bible with version recall.", "Polish my latest script against youtube_bible.md."),
         ("Moodboard", "Notes, links, images for YouTube ideas.", "Add a Moodboard note with this thumbnail idea."),
         ("CapCut Vault", "Browse and back up CapCut drafts.", "Back up my newest CapCut draft to /backups/capcut."),

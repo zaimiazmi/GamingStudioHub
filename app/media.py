@@ -46,6 +46,53 @@ def probe(src):
             "audio": any(s.get("codec_type") == "audio" for s in info.get("streams", []))}
 
 
+LOUDNORM = "loudnorm=I=-14:TP=-1.0:LRA=11"  # YouTube's loudness target
+
+
+# ---------- Thumbnail grabber: top-N sharp, high-action frames ----------
+def grab_frames(src, outdir, n=5, log=print):
+    """Sample ~80 candidate frames (scene changes + even spacing), score sharpness (Laplacian variance, dark frames
+    penalised), keep the best n at least a few seconds apart, export full-res JPGs. Returns file names."""
+    import numpy as np
+    dur = probe(src)["duration"]
+    step = max(dur / 80.0, 0.5)
+    vf = "select='gt(scene\\,0.25)+gte(t-prev_selected_t\\,{:.2f})+isnan(prev_selected_t)',scale=256:256,format=gray,showinfo".format(step)
+    log("Scanning frames for sharp, high-action moments…")
+    r = subprocess.run([which("ffmpeg"), "-hide_banner", "-i", str(src), "-an", "-vf", vf, "-fps_mode", "vfr",
+                        "-f", "rawvideo", "-"], capture_output=True)
+    if r.returncode != 0:
+        raise RuntimeError(r.stderr.decode("utf-8", "replace").strip()[-400:])
+    times = [float(t) for t in re.findall(r"pts_time:([\d.]+)", r.stderr.decode("utf-8", "replace"))]
+    frames = np.frombuffer(r.stdout, np.uint8)
+    count = min(len(times), frames.size // (256 * 256))
+    if not count:
+        raise RuntimeError("No frames could be read from this video.")
+    frames = frames[:count * 256 * 256].reshape(count, 256, 256).astype(np.float32)
+    scored = []
+    for t, f in zip(times, frames):
+        lap = 4 * f[1:-1, 1:-1] - f[:-2, 1:-1] - f[2:, 1:-1] - f[1:-1, :-2] - f[1:-1, 2:]
+        score = float(lap.var()) * (0.2 if f.mean() < 25 else 1.0)
+        scored.append((score, t))
+    gap = max(min(dur / (n * 2.0), 10.0), 1.0)
+    picked = []
+    for score, t in sorted(scored, reverse=True):
+        if all(abs(t - u) >= gap for _, u in picked):
+            picked.append((score, t))
+        if len(picked) == n:
+            break
+    outdir.mkdir(parents=True, exist_ok=True)
+    for old in outdir.glob("frame_*.jpg"):
+        old.unlink()
+    names = []
+    for i, (_, t) in enumerate(sorted(picked, key=lambda x: x[1]), 1):
+        name = "frame_{:02d}_{:.1f}s.jpg".format(i, t)
+        run([which("ffmpeg"), "-y", "-hide_banner", "-ss", "{:.3f}".format(t), "-i", str(src), "-frames:v", "1", "-q:v", "2",
+             str(outdir / name)])
+        names.append(name)
+        log("Saved {}".format(name))
+    return names
+
+
 # ---------- Long: silence rough-cut ----------
 def audio_streams(src):
     """Audio streams in order: [{'index': n, 'title': str}] (Track 0 = first)."""
@@ -90,13 +137,16 @@ def rough_cut(src, out, cfg, log):
         raise RuntimeError("Everything was detected as silence — lower the threshold in Studio Settings.")
     expr = "+".join("between(t,{},{})".format(s, e) for s, e in segs)
     with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False) as f:
-        f.write("[0:v]select='{0}',setpts=N/FRAME_RATE/TB[v];[0:a]aselect='{0}',asetpts=N/SR/TB[a]".format(expr))
+        f.write("[0:v]select='{0}',setpts=N/FRAME_RATE/TB[v];[0:a]aselect='{0}',asetpts=N/SR/TB{1}[a]".format(
+            expr, "," + LOUDNORM if int(cfg.get("youtube_loudnorm", 1)) else ""))
         script = f.name
+    if int(cfg.get("youtube_loudnorm", 1)):
+        log("Audio master: -14 LUFS YouTube loudnorm (TP -1.0, LRA 11)")
     log("Rendering rough-cut (this can take a while)…")
     try:
-        run([which("ffmpeg"), "-y", "-hide_banner", "-i", str(src), "-filter_complex_script", script,
+        run([which("ffmpeg"), "-y", "-hide_banner", "-i", str(src), "-/filter_complex", script,
              "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "veryfast",
-             "-crf", str(cfg.get("video_crf", 20)), "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)])
+             "-crf", str(cfg.get("video_crf", 20)), "-c:a", "aac", "-b:a", "192k", "-ar", "48000", "-movflags", "+faststart", str(out)])
     finally:
         os.unlink(script)
     edl = out.with_suffix(".cuts.md")
@@ -181,6 +231,9 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
     framing = opts.get("framing") or "crop"
     sfx = opts.get("sfx") or "auto"
     pool = [] if sfx == "none" else [SFX / sfx] if sfx != "auto" else [SFX / n for n in t["sfx"]]
+    lufs = "," + LOUDNORM if opts.get("loudnorm", True) else ""
+    if lufs:
+        log("Audio master: -14 LUFS YouTube loudnorm (TP -1.0, LRA 11)")
     words, segs = [], []
     smart = bool(opts.get("smart", True)) and info["audio"]
     if info["audio"]:
@@ -224,12 +277,15 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
             if fx and fx.exists():
                 cmd += ["-i", str(fx)]
                 vol = cfg.get("shorts_sfx_volume", 0.35)
-                fc += (";[1:a]volume={}[s];[0:a][s]amix=inputs=2:duration=first:normalize=0[aout]".format(vol)
-                       if info["audio"] else ";[1:a]volume={},apad[aout]".format(vol))
+                fc += (";[1:a]volume={}[s];[0:a][s]amix=inputs=2:duration=first:normalize=0{}[aout]".format(vol, lufs)
+                       if info["audio"] else ";[1:a]volume={},apad{}[aout]".format(vol, lufs))
+                amap = "[aout]"
+            elif info["audio"] and lufs:
+                fc += ";[0:a]" + LOUDNORM + "[aout]"
                 amap = "[aout]"
             cmd += ["-filter_complex", fc, "-map", vout]
             if amap:
-                cmd += ["-map", amap, "-c:a", "aac", "-b:a", "192k"]
+                cmd += ["-map", amap, "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]
             out = outdir / (name + ".mp4")
             cmd += ["-t", str(dur), "-c:v", "libx264", "-preset", "veryfast",
                     "-crf", str(cfg.get("video_crf", 20)), "-movflags", "+faststart", str(out)]

@@ -1,7 +1,6 @@
 """100+ archive batch queue: status tracking only (data/archive_tracker.json)."""
 import re
 import shutil
-import subprocess
 import time
 from pathlib import Path
 
@@ -62,11 +61,8 @@ def exports(path):
 
 
 def _to_trash(p):
-    """Finder delete (keeps 'Put Back'); fall back to moving into ~/.Trash. Never deletes permanently."""
-    script = 'tell application "Finder" to delete (POSIX file "{}" as alias)'.format(str(p).replace("\\", "\\\\").replace('"', '\\"'))
-    r = subprocess.run(["osascript", "-e", script], capture_output=True, text=True, timeout=60)
-    if r.returncode == 0 and not p.exists():
-        return "Finder"
+    """Move into the user's macOS Trash (~/.Trash), never a permanent delete. Finder's AppleScript delete is not used:
+    on iCloud-synced Documents it can hang or offer an immediate (permanent) delete dialog."""
     trash = Path.home() / ".Trash"
     dest = trash / p.name
     if dest.exists():
@@ -83,22 +79,25 @@ def trash_log():
     return d if isinstance(d, list) else []
 
 
-def trash_exports(path):
-    """Gather this source's exports into 'Removed by Claude - <date time>' (inside /exports), then move that one folder
-    to the macOS Trash and log it. The source file itself is never touched."""
-    if str(path) not in _load():
-        raise ValueError("Not in the archive queue")
-    found = exports(path)
-    if not found:
-        raise ValueError("No exports found for this file")
+def trash_into_folder(paths, source):
+    """Gather paths (all inside /exports) into 'Removed by Claude - <date time>', move that one folder to the macOS
+    Trash, and log it. Sub-paths keep their place relative to /exports. Never deletes permanently."""
+    root = EXPORTS_LONG.parent.resolve()
+    paths = [Path(p) for p in paths if Path(p).exists()]
+    if not paths:
+        raise ValueError("Nothing to move")
+    for p in paths:
+        if not p.resolve().is_relative_to(root) or p.resolve() == root:
+            raise ValueError("Refusing to touch a path outside /exports: {}".format(p))
     when = time.strftime("%Y-%m-%d %H.%M.%S")
-    box = EXPORTS_LONG.parent / "Removed by Claude - {}".format(when)
-    entry = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "source": Path(path).name, "folder": box.name,
-             "items": ["{}/{}".format(p.parent.name, p.name) for p in found], "status": "ok", "via": ""}
+    box = root / "Removed by Claude - {}".format(when)
+    rels = [p.resolve().relative_to(root) for p in paths]
+    entry = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "source": source, "folder": box.name,
+             "items": [r.as_posix() for r in rels], "status": "ok", "via": ""}
     try:
-        for p in found:
-            (box / p.parent.name).mkdir(parents=True, exist_ok=True)
-            shutil.move(str(p), str(box / p.parent.name / p.name))
+        for p, rel in zip(paths, rels):
+            (box / rel.parent).mkdir(parents=True, exist_ok=True)
+            shutil.move(str(p), str(box / rel))
         entry["via"] = _to_trash(box)
     except Exception as e:
         entry.update(status="error", via="", error="{} (items kept in exports/{})".format(e, box.name))
@@ -106,3 +105,13 @@ def trash_exports(path):
     finally:
         save(LOG, ([entry] + trash_log())[:200])
     return entry
+
+
+def trash_exports(path):
+    """Archive Queue: move this source's Lab exports to Trash. The source file itself is never touched."""
+    if str(path) not in _load():
+        raise ValueError("Not in the archive queue")
+    found = exports(path)
+    if not found:
+        raise ValueError("No exports found for this file")
+    return trash_into_folder(found, Path(path).name)

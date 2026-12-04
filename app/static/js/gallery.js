@@ -1,0 +1,58 @@
+// Lab card 4: Live Export Gallery & Publish Kit (preview, 1-click copy, sharp frames, Move to Mac Trash)
+const GA = { filter: "all", cards: [] };
+const GA_FIELDS = [["title", "Title", 1], ["description", "Description", 6], ["pinned", "Pinned Comment", 1], ["captions", "Full Captions / Transcript", 4]];
+const gaUrl = rel => "/api/gallery/file/" + rel.split("/").map(encodeURIComponent).join("/");
+function gaCard(c, i) {
+  const val = k => k === "captions" ? c.captions : c.meta[k];
+  return `<div class="ga-card ${c.kind}" data-i="${i}">
+    <video class="ga-video" src="${gaUrl(c.id)}#t=0.1" controls preload="metadata" playsinline></video>
+    <div class="ga-body">
+      <div class="row-h"><b class="ga-name" title="${esc(c.id)}">${esc(c.folder)}/${esc(c.name)}</b><span class="chip">${c.kind === "short" ? "9:16 Short" : "16:9 Long"} · ${fmtBytes(c.size)}</span></div>
+      ${GA_FIELDS.map(([k, label, rows]) => `<label>${label}<textarea data-f="${k}" rows="${rows}" placeholder="${c.kind === "long" ? "No _meta.md for rough-cuts. Type or paste here." : ""}">${esc(val(k))}</textarea>
+        <button type="button" class="btn ga-copy" data-copy="${k}">Copy ${label.split(" /")[0]}</button></label>`).join("")}
+      ${c.thumbs.length ? `<div class="ga-thumbs">${c.thumbs.map(t => `<a href="${gaUrl(t)}" target="_blank" title="${esc(t.split("/").pop())}"><img src="${gaUrl(t)}" loading="lazy"></a>`).join("")}</div>` : ""}
+      <div class="job ga-job" hidden></div>
+      <div class="row-h"><button type="button" class="btn" data-act="frames">🖼 Grab 5 Sharp Frames</button><button type="button" class="btn danger" data-act="trash">🗑 Move to Mac Trash</button></div>
+    </div></div>`;
+}
+function renderGallery() {
+  const n = k => GA.cards.filter(c => c.kind === k).length;
+  $("#gaCount").textContent = `${n("short")} shorts · ${n("long")} long`;
+  $("#gaFilter").innerHTML = [["all", "All"], ["short", "Shorts"], ["long", "Long"]].map(([k, l]) => `<button data-f="${k}" class="${GA.filter === k ? "active" : ""}">${l}</button>`).join("");
+  const list = GA.cards.map((c, i) => [c, i]).filter(([c]) => GA.filter === "all" || c.kind === GA.filter);
+  $("#gaGrid").innerHTML = list.map(([c, i]) => gaCard(c, i)).join("") || `<p class="muted small">No exports yet. Slice Shorts or run a Rough-Cut and they appear here.</p>`;
+}
+async function loadGallery() { try { GA.cards = await api("/api/gallery"); renderGallery(); } catch (x) { toast(x.message, "err"); } }
+$("#gaRefresh").onclick = loadGallery;
+$("#gaFilter").onclick = e => { const b = e.target.closest("[data-f]"); if (b) { GA.filter = b.dataset.f; renderGallery(); } };
+$("#gaGrid").onclick = async e => {
+  const el = e.target.closest(".ga-card"); if (!el) return;
+  const c = GA.cards[+el.dataset.i];
+  const cp = e.target.closest("[data-copy]");
+  if (cp) {
+    const text = $(`textarea[data-f="${cp.dataset.copy}"]`, el).value.trim();
+    if (!text) return toast("Nothing to copy yet", "err");
+    const label = cp.textContent.replace(/^Copy /, "");
+    await copy(text, cp); return toast(`${label} copied ✓`, "ok");
+  }
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  if (b.dataset.act === "frames") {
+    const box = $(".ga-job", el); box.hidden = false;
+    b.disabled = true;
+    try {
+      const r = await api("/api/gallery/frames", "POST", { id: c.id });
+      const wait = async () => { const j = await api("/api/lab/job/" + r.job); box.textContent = (j.log || []).join("\n");
+        if (j.status === "running") return setTimeout(wait, 1200);
+        b.disabled = false;
+        if (j.status === "done") { toast("5 frames saved to exports/thumbnails", "ok"); loadGallery(); } else toast(j.error || "Frame grab failed", "err"); };
+      wait();
+    } catch (x) { b.disabled = false; toast(x.message, "err"); }
+  } else if (b.dataset.act === "trash") {
+    if (!confirm(`Move "${c.folder}/${c.name}" to the Mac Trash?\n\nIncludes its _meta.md, .srt and grabbed frames. They'll be grouped in a folder "Removed by Claude - <date time>" and logged in the Trash log. Restore any time from Trash.`)) return;
+    try {
+      const r = await api("/api/gallery/trash", "POST", { id: c.id });
+      toast(`Moved "${r.entry.folder}" (${r.entry.items.length} items) to Trash`, "ok");
+      loadGallery(); if (typeof loadArchive === "function") loadArchive();
+    } catch (x) { toast(x.message, "err"); }
+  }
+};

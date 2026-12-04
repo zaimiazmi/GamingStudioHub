@@ -43,7 +43,7 @@ $("#newForm").onsubmit = async e => {
   } catch (x) { toast(x.message, "err"); }
 };
 // Settings
-const SETTING_LABELS = { studio_name: "Studio name", capcut_path: "CapCut drafts path", github_remote: "GitHub remote URL", silence_threshold_db: "Silence threshold (dB)", silence_min_seconds: "Min silence (s)", silence_padding_seconds: "Cut padding (s)", shorts_max_seconds: "Shorts max length (s, ≤59)", shorts_crop_mode: "Shorts framing (blur / crop)", shorts_sfx_volume: "SFX volume (0–1)", whisper_model: "Whisper model (tiny / base / small)", video_crf: "Video quality CRF (lower = better)" };
+const SETTING_LABELS = { studio_name: "Studio name", capcut_path: "CapCut drafts path", github_remote: "GitHub remote URL", silence_threshold_db: "Silence threshold (dB)", silence_min_seconds: "Min silence (s)", silence_padding_seconds: "Cut padding (s)", shorts_max_seconds: "Shorts max length (s, ≤59)", shorts_crop_mode: "Shorts framing (blur / crop)", shorts_sfx_volume: "SFX volume (0–1)", whisper_model: "Whisper model (tiny / base / small)", video_crf: "Video quality CRF (lower = better)", youtube_loudnorm: "-14 LUFS YouTube loudnorm on Rough-Cut (1 = on, 0 = off)" };
 $("#settingsBtn").onclick = async () => {
   const s = await api("/api/settings");
   $("#settingsFields").innerHTML = Object.keys(s).map(k => `<label>${SETTING_LABELS[k] || k}<input name="${k}" value="${esc(s[k])}"></label>`).join("");

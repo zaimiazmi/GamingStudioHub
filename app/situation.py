@@ -74,13 +74,51 @@ def read_screen(ffmpeg, src, ss, dur):
 def analyze(ffmpeg, src, ss, dur, speech, reason, total):
     """Fuse screen text + visuals + speech + vibe prior → {slug, phrase, ocr, evidence}."""
     texts, vis, ocr_ok = read_screen(ffmpeg, src, ss, dur)
-    ocr, sp = " ".join(texts).lower(), (speech or "").lower()
+    r = classify(texts, vis, speech, reason, ss, total)
+    r.update(ocr_ok=ocr_ok, _raw=(texts, vis, speech, reason, ss, total))
+    return r
+
+
+def _has(word, text, malay=False):
+    """Whole-word match ('kena' ≠ 'kenapa'); Malay speech may carry a particle (kenalah, matilah)."""
+    return re.search(r"(?<![a-z])" + re.escape(word) + (r"(?:lah|kah|nya)?" if malay else "") + r"(?![a-z])", text) is not None
+
+
+def hud_words(sits, share=0.5):
+    """On-screen words seen in at least half the clips of a batch (Shop, Items, Kill All…) = the game's HUD, not an event."""
+    seen = [{w for t in s["_raw"][0] for w in re.findall(r"[a-z]+", t.lower())} for s in sits if s and s.get("_raw")]
+    if len(seen) < 4:
+        return set()
+    from collections import Counter
+    cnt = Counter(w for ws in seen for w in ws)
+    return {w for w, n in cnt.items() if n >= share * len(seen)}
+
+
+def drop_hud(sits):
+    """Re-score every clip with the batch's HUD words ignored → [sit] (same order). Returns (sits, hud)."""
+    hud = hud_words(sits)
+    if not hud:
+        return sits, hud
+    out = []
+    for s in sits:
+        if s and s.get("_raw"):
+            r = classify(*s["_raw"], hud=hud)
+            r.update(ocr_ok=s["ocr_ok"], _raw=s["_raw"])
+            s = r
+        out.append(s)
+    return out, hud
+
+
+def classify(texts, vis, speech, reason, ss, total, hud=frozenset()):
+    """Score each situation from screen text (HUD words ignored), speech and visuals."""
+    ocr = " ".join(w for t in texts for w in re.findall(r"[a-z$]+|\S", t.lower()) if w not in hud)
+    sp = (speech or "").lower()
     vibe = re.match(r"\[([A-Z ]+)\]", reason or "")
     vibe = vibe.group(1) if vibe else ""
     score, why = {}, {}
     for slug, (on, say, _) in SITUATIONS.items():
-        o = [w for w in on if w in ocr]
-        s = [w for w in say if w in sp]
+        o = [w for w in on if (w in ocr if w == "$" else _has(w, ocr))]
+        s = [w for w in say if _has(w, sp, True)]
         if re.search(r"[\$R]\s?\d[\d,.]*\s?[kKmM]?\b", " ".join(texts)) and slug == "EXPENSIVE_PURCHASE":
             o.append("price")
         sc = 3 * len(o) + 2 * len(s)
@@ -102,7 +140,7 @@ def analyze(ffmpeg, src, ss, dur, speech, reason, total):
     elif best:
         slug = best
     else:  # nothing matched: build a slug from the most salient on-screen word
-        words = [w for t in texts for w in re.findall(r"[A-Za-z]{4,}", t) if w.lower() not in STOP]
+        words = [w for t in texts for w in re.findall(r"[A-Za-z]{4,}", t) if w.lower() not in STOP and w.lower() not in hud]
         slug = (words[0].upper() + "_MOMENT") if words else "MOMENT"
     phrase = SITUATIONS[slug][2] if slug in SITUATIONS else EXTRA_PHRASE.get(slug, "{} — MOMEN GILA!".format(slug.replace("_", " ")))
-    return {"slug": slug, "phrase": phrase, "ocr": texts[:8], "evidence": why.get(slug, []), "ocr_ok": ocr_ok}
+    return {"slug": slug, "phrase": phrase, "ocr": texts[:8], "evidence": why.get(slug, [])}

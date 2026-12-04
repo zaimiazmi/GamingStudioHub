@@ -1,0 +1,30 @@
+# Real Malay words for the AI titler's "made-up word" check (llm_titler.odd_words). Roots are enough: affixes
+# (me-/ber-/ter-/di-/ke-/pe-, -kan/-an/-i, -lah/-kah/-nya/-pun) are stripped automatically. English words come
+# from macOS /usr/share/dict/words. Add a word here if a real word keeps getting flagged. One or more per line.
+ada adik air ajak fokus ajar akal akan akhir alam alat aman ambil amik anak angin angkat anjing antara apa api asal asyik atas awal awak ayam ayat
+baca badan bagi bagus bahagian bahaya baik bakar balas balik baling banding bangun bantu banyak barang baris baru basah batu bawa bawah bayang bayar
+beban beza bebas bekas belah belajar belakang beli belum benar benda bengang berani berat bersih besar betul biar biasa bijak bila bilik bina bincang
+bising bodoh boleh bom bosan buang buat bukak buka bukan bukit bulan bunga bunuh bunyi buru buruk burung butang
+cabar cahaya cair cakap campur cantik cara cari cepat cerah cerita cermin cikgu cium cuba cuak cukup cuma curang curi
+dada dalam damai dapat darah darat datang dekat delay dengar dengan depan deras detik dia diam diri dinding dua duduk dulu dunia duit
+elak emas empat enam entah esok
+gagal gaji gambar ganas ganti garang gelap geli geram gerak gigi gila goyang guna gunung
+habis hadap hadiah hairan hajat halang halau hampir hancur hantar hantu harap harga hari harus hati hebat hendak hidup hijau hilang hitam hormat hujan hujung hulur
+ikan ikut ilmu impian indah ingat ini isi istimewa itu
+jadi jaga jahat jalan jangan jarak jatuh jauh jawab jejak jelas jenis jerit jumpa juara juga jumlah
+kacau kaki kalah kalau kali kampung kan kanan kandang kasar kasih kawal kawan kebal kecil kejap kejar kelakar keliru keluar kena kenal kenapa kepala keras kering kertas
+ketawa ketuk kira kiri kita kosong kotak kuat kuasa kubur kuning kunci kurang kurung kutip
+labah lagi lain laju lalu lama lambat lampu langit langkah lantai lapar lari lawan lawak layan lebih lekas lemah lepas letak letup lihat lima lindung lompat lorong luar lubang lucu lupa lutut
+macam mahu main makan malam malang malas malu mampu mana mandi marah masa masalah masih masuk mata mati mesti minta misi mudah muka mula mulut muncul mungkin musuh
+naik nak nama nampak nanti nasib nekad nyawa
+ombak orang
+padam padan paham pahala paip pakai paksa palsu panas panggil pangkat panik panjang pantas parah pasang pasti patah patut pecah pegang pekak pelan pelangi peluang penat
+pening penting perangkap percaya perasan pergi peri perlu pernah pertama pesan petang pikir pilih pindah pintu pokok potong puas pukul pula pulang punah punya pusing putus
+rahsia ramai rancang rasa rehat rendah rentung rintang rindu robek roboh rosak ruang rumah rupa
+sabar sahaja saja sakit salah sama sampai sana sangat sangkut sapu sasar satu sayang sebab sedap sedar sedih sejuk sekarang selamat selalu semangat sembunyi sempat
+senang sentiasa serang seram sesat setiap siap siapa sikit simpan sini sudah suka sukar sumpah sunyi susah syok
+tadi tahan tahu tajam takut tambah tamat tampar tanah tangan tangga tangkap tanya tarik tawan tekan teka teman tempat tempoh tendang tengah tengok tentu tepat terang
+terbang terus tetap tiba tidur tiga tikam tinggal tinggi tipu tolak tolong tua tujuan tukar tumbang tunggu tutup
+ubah ujian ular ulang umur untung usaha
+wajib waktu walau wang wira
+yakin

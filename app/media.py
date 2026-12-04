@@ -429,6 +429,7 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
     if info["audio"]:
         log("Decoding audio…")
         audio = highlights.load_audio(src, which("ffmpeg"))
+    T, t_start = {}, time.time()  # ⏱ per-stage timing, logged at the end
     if info["audio"] and t["whisper"]:  # transcript feeds highlight scoring, sentence snapping, .srt and _meta.md (even with No Subtitles)
         model = opts.get("whisper_model") if opts.get("whisper_model") in WHISPER_MODELS else "large-v3-turbo"
         lang = "ms" if opts.get("language") == "ms" else None
@@ -453,6 +454,7 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
     log("Stage 2/4 · Identified {} story moments (timeline order): {}".format(
         len(moments), ", ".join("{:02d}m{:02d}s +{:.1f}s".format(int(m[0]) // 60, int(m[0]) % 60, m[1]) for m in moments)))
     progress(0.40)
+    T["transcribe + pick"] = time.time() - t_start
     sits, t0 = [], time.time()  # Stage 3: scan screens for ALL moments before any rendering starts
     for i, (ss, dur, score, reason) in enumerate(moments):
         cwt = " ".join(w.word.strip() for w in words if ss <= w.start < ss + dur)
@@ -463,22 +465,34 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
             log("  Screen analyzer skipped: {}".format(e))
         log("Stage 3/4 · Visual scan: {}/{} clips · {}s elapsed".format(i + 1, len(moments), int(time.time() - t0)), "scan")
         progress(0.40 + 0.05 * (i + 1) / len(moments))  # bar: transcribe ≈ 0–40%, scan 40–45%, titler 45–65%, render 65–100%
+    sits, hud = situation.drop_hud(sits)  # words on screen in most clips (Shop, Items…) are the HUD, not the event
+    if hud:
+        log("  HUD ignored for situations: {}".format(", ".join(sorted(hud)[:12])))
+    T["screen scan"] = time.time() - t0
     situation.unload()  # free the OCR model before the render stage
     _models.clear()  # words are done → drop Whisper (~1.5 GB) before Gemma loads
     __import__("gc").collect()
     tis, clips = [], []
+    from .llm_titler import video_villain
+    vname = " ".join(filter(None, (opts.get("game"), Path(src).stem.replace("_", " "))))
+    boss = video_villain(vname, " ".join(w.word for w in words))  # the name Zaimi keeps saying (LOCUST 35x) = every clip's villain
+    if boss:
+        log("  Villain of this video: {} (from the video name + your dialogue)".format(boss.upper()))
     for i, (ss, dur, score, reason) in enumerate(moments):
         cwt = " ".join(w.word.strip() for w in words if ss <= w.start < ss + dur)
         tis.append(malay_titler.analyze(cwt, sits[i], reason, ss, dur))
         clips.append({"transcript": cwt, "ocr": (sits[i] or {}).get("ocr", []), "reason": reason,
                       "source": Path(src).stem.replace("_", " "), "game": opts.get("game", ""),
-                      "video": str(src), "start": ss, "dur": dur})  # frames for the Gemma vision titler
+                      "video": str(src), "start": ss, "dur": dur, "villain": boss})  # frames for the Gemma vision titler
+    t0 = time.time()
     try:
-        malay_titler.refine(tis, clips, log, lambda v: progress(0.45 + 0.2 * v))  # Gemma 4 / Qwen3.5 (MLX) loads once for all clips, then exits → zero idle RAM
+        malay_titler.refine(tis, clips, log, lambda v: progress(0.45 + 0.2 * v), opts.get("titler_model") or "auto")  # Gemma 4 / Qwen3.5 (MLX) loads once for all clips, then exits → zero idle RAM
     except Cancelled:
         raise
     except Exception as e:  # titles are never worth losing the batch over
         log("  Titler skipped ({}), using transcript titles".format(e))
+    T["AI titler"] = time.time() - t0
+    t0 = time.time()
     log("Stage 4/4 · Dynamic slice: rendering {} clips at their natural length".format(len(moments)))
     outputs, failed = [], []
     for i, (ss, dur, score, reason) in enumerate(moments):
@@ -493,6 +507,9 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
         progress(0.65 + 0.35 * (i + 1) / len(moments))
     if failed:
         log("Done with {} skipped clip(s): {}".format(len(failed), ", ".join("{:02d}".format(n) for n in failed)))
+    T["render"] = time.time() - t0
+    T["total"] = time.time() - t_start
+    log("⏱ Timing: " + " · ".join("{} {}m{:02d}s".format(k, int(v) // 60, int(v) % 60) for k, v in T.items()))
     if not outputs:
         raise RuntimeError("Every clip failed to render — see the log above.")
     return outputs
@@ -510,7 +527,7 @@ def _render_clip(i, ss, dur, reason, sit, ti, total, src, outdir, opts, cfg, met
         sit = dict(sit or {}, ti=ti)
         name = "{:02d}_{}_{:02d}m{:02d}s".format(i + 1, ti["slug"], int(ss) // 60, int(ss) % 60)
         if sit.get("slug"):
-            log("  Situation: {} ← screen: {} · speech: {}".format(sit["slug"], ", ".join(sit["ocr"][:5]) or ("(no text read)" if sit["ocr_ok"] else "(OCR unavailable)"),
+            log("  Situation: {} ← screen: {} · evidence: {}".format(sit["slug"], ", ".join(sit["ocr"][:5]) or ("(no text read)" if sit["ocr_ok"] else "(OCR unavailable)"),
                                                               ", ".join(sit["evidence"]) or "—"))
         log("[{}/{}] {} @ {:.0f}s ({:.0f}s) — {}".format(i + 1, total, name, ss, dur, reason))
         track = None

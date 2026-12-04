@@ -98,17 +98,50 @@ VILLAINS = [(r"grand ?pa|grandfather|granddad|grandad|atuk|atok|tok wan|datuk", 
             (r"alien", "alien"), (r"shark|jerung", "jerung"), (r"dinosaur|dino\b|t-rex", "dinosaur"), (r"witch|ahli sihir|bomoh", "ahli sihir"),
             (r"vampire", "vampire"), (r"bully|samseng|gangster", "samseng"), (r"boss\b", "boss")]
 ROLE_WORDS = {w for _, v in VILLAINS for w in v.split()} | {"musuh", "npc", "brainrot"}
+# people roles always use the Malaysian word (GRANDPA → atuk); any other villain keeps the video's own name (LOCUST stays LOCUST)
+PEOPLE = {"atuk", "nenek", "cikgu", "polis", "pengawal penjara", "ayah", "mak", "baby", "doktor", "samseng", "pembunuh"}
 
 
 def villain(*texts):
-    """Main character Zaimi is up against: video/game name wins, then his own words, then on-screen text. '' if none."""
-    for t in texts:
+    """Main character Zaimi is up against: video/game name wins, then his own words, then on-screen text. '' if none.
+    From the video name, a non-person villain is returned exactly as the name spells it (locust, not belalang)."""
+    for k, t in enumerate(texts):
         low = (t or "").lower()
-        hits = [(len(re.findall(r"\b(?:" + pat + r")", low)), w) for pat, w in VILLAINS]
+        hits = [(len(re.findall(r"\b(?:" + pat + r")", low)), w, pat) for pat, w in VILLAINS]
         best = max(hits, key=lambda h: h[0])
         if best[0]:
+            if k == 0 and best[1] not in PEOPLE:
+                m = re.search(r"\b(?:" + best[2] + r")[a-z]*", low)
+                return m.group(0) if m else best[1]
             return best[1]
     return ""
+
+
+GENERIC = set("""the and for with from into vs run obby escape tycoon simulator steal grow survive survival story hide seek tower game map mode
+new update roblox brainrot brainrots part episode ep full gameplay but can you this that our my his your all get got make build race parkour
+challenge world island city house school hospital prison jail mall""".split())
+
+
+def video_villain(name, speech):
+    """Villain of the whole video: the video-name word Zaimi says most (≥3x, 'locustnya' counts), e.g. LOCUST said 35x.
+    People roles → Malaysian word (grandpa → atuk). Falls back to villain(name, speech). '' if none."""
+    low = (speech or "").lower()
+    best = max(((len(re.findall(r"\b" + re.escape(w) + r"(?:nya|lah|kah)?\b", low)), w)
+                for w in set(re.findall(r"[a-z]{3,}", (name or "").lower())) - GENERIC), default=(0, ""))
+    if best[0] >= 3:
+        v = villain(best[1])
+        return v if v in PEOPLE else best[1]
+    return villain(name, speech)
+
+
+def _alias_re(noun):
+    """Other words for the same villain (belalang for locust) → swapped back to the video's word."""
+    pat = next((p for p, w in VILLAINS if re.fullmatch(r"(?:" + p + r")[a-z]*", noun)), None)
+    if not pat:
+        return None
+    alts = {w for p, w in VILLAINS if p == pat} | {a for a in re.findall(r"[a-z]{3,}", pat)}
+    alts.discard(noun)
+    return re.compile(r"(?<![\w-])(" + "|".join(sorted(alts, key=len, reverse=True)) + r")(?![\w-])", re.I) if alts else None
 
 
 def context_noun(*texts):
@@ -139,6 +172,11 @@ def generalize(text, noun, ocr_only=()):
     n[0] += k
     if noun not in ("brainrot", "musuh", "NPC"):  # villain video: the model's generic NPC / MUSUH is really the atuk / nenek / hantu
         t = re.sub(r"(?<![\w-])(?:npc|musuh)(?![\w-])", rep, t, flags=re.I)
+        al = _alias_re(noun)
+        if al:  # the model translated the video's villain (LOCUST → BELALANG): use the video's word
+            k = n[0]
+            t = al.sub(rep, t)
+            n[0] = k  # a plain word swap, not a flaw (no retry)
     t = re.sub(r"(?i)\b(" + re.escape(noun) + r")(\s+" + re.escape(noun) + r")+\b", r"\1", t)  # "BRAINROT BRAINROT" → one
     t = re.sub(r"\s+([,.!?])", r"\1", re.sub(r"\s{2,}", " ", t)).strip(" ,-—")
     return t, n[0]
@@ -223,7 +261,7 @@ def available():
 
 def noun_for(c):
     """Villain role word (atuk, nenek, hantu…) when the video has one, else brainrot / musuh / NPC by game type."""
-    return villain(" ".join(filter(None, (c.get("game"), c.get("source")))), c.get("transcript"), " ".join(c.get("ocr") or [])) \
+    return c.get("villain") or villain(" ".join(filter(None, (c.get("game"), c.get("source")))), c.get("transcript"), " ".join(c.get("ocr") or [])) \
         or context_noun(c.get("game"), c.get("source"), c.get("transcript"))
 
 
@@ -243,15 +281,56 @@ def _words(s, n=None):
     return w[:n] if n else w
 
 
+_VOCAB = None
+
+
+def _vocab():
+    """Real words: data/malay_words.txt (Malay roots) + macOS English dictionary + the vocab bank. Loaded once."""
+    global _VOCAB
+    if _VOCAB is None:
+        v = set()
+        for f in (Path(__file__).resolve().parent.parent / "data" / "malay_words.txt", Path("/usr/share/dict/words")):
+            try:
+                v |= {w.lower() for line in f.read_text("utf-8", "ignore").splitlines() if not line.startswith("#") for w in line.split()}
+            except OSError:
+                pass
+        try:
+            from .malay_titler import load
+            v |= {w.lower() for cat in load().get("categories", {}).values() for x in cat.get("words", []) for w in re.findall(r"[a-z]+", x.lower())}
+        except Exception:
+            pass
+        _VOCAB = v
+    return _VOCAB
+
+
+_PARTICLE = re.compile(r"(lah|kah|nya|pun|tah)$")
+_SUFFIX = re.compile(r"(kan|an|i)$")
+_PREFIX = (("meng", ("", "k")), ("meny", ("s",)), ("mem", ("", "p")), ("men", ("", "t")), ("me", ("",)), ("pen", ("", "t")), ("pem", ("", "p")),
+           ("peng", ("", "k")), ("per", ("",)), ("pe", ("",)), ("ber", ("",)), ("be", ("",)), ("ter", ("",)), ("di", ("",)), ("ke", ("",)), ("se", ("",)))
+
+
+def _roots(w):
+    """Malay affix stripping: mengejar → kejar, tersangkut → sangkut, habislah → habis, kalahkan → kalah."""
+    out = {w}
+    for x in list(out):
+        out.add(_PARTICLE.sub("", x))
+    for x in list(out):
+        out.add(_SUFFIX.sub("", x))
+    for x in list(out):
+        for pre, adds in _PREFIX:
+            if x.startswith(pre) and len(x) - len(pre) >= 3:
+                out |= {a + x[len(pre):] for a in adds}
+    for x in list(out):
+        out.add(_SUFFIX.sub("", x))
+    return {x for x in out if len(x) >= 3}
+
+
 def odd_words(text, c):
-    """Words that are neither common hook words, nor spoken in the clip, nor in the vocab bank → probably made up / misspelled."""
-    try:
-        from .malay_titler import load
-        bank = {w.lower() for cat in load().get("categories", {}).values() for x in cat.get("words", []) for w in re.findall(r"[a-z]+", x.lower())}
-    except Exception:
-        bank = set()
+    """Words that are not real Malay/English words (after affix stripping) and not spoken in the clip → probably made up / misspelled."""
+    known = COMMON | ROLE_WORDS | _vocab()
     said = set(re.findall(r"[a-z]+", fix_typos(c.get("transcript") or "").lower()))
-    return [w for w in re.findall(r"[a-z]+", text.lower()) if len(w) > 2 and w not in COMMON | ROLE_WORDS | said | bank]
+    said |= {r for w in said for r in _roots(w)}
+    return [w for w in re.findall(r"[a-z]+", text.lower()) if len(w) > 2 and w not in said and not (_roots(w) & (known | said))]
 
 
 EVENTS = {"musuh": "musuh|enemy|bunuh|kill|kejar|lari", "kejar": "kejar|chase|lari|run", "curi": "curi|steal|ambil", "hacker": "hacker|hack",
@@ -421,10 +500,21 @@ VISION_NOTE = ("\nAttached: {n} screenshots from this clip. Look at them to see 
                "The transcript is still the truth about what happened; never describe something you cannot see or hear.")
 
 
+CHOICES = {"gemma": VISION_MODELS[0], "qwen": VISION_MODELS[1]}  # Slicer card → AI Titler; "auto" = Gemma → Qwen fallback
+
+
+def _choice():
+    """Model picked on the Slicer card (env from run()), or None for auto."""
+    import os
+    return CHOICES.get(os.environ.get("ZAIMI_TITLER_MODEL", "auto"))
+
+
 def _backend(skip=()):
     """Load the best local model not in skip: Gemma 4 12B → Qwen3.5 9B (vision, mlx-vlm) → Qwen2.5 legacy (mlx-lm, if on disk).
     Returns (name, gen(msgs, images) → str), or (None, None) when nothing else can be loaded."""
-    for vname in (VISION_MODELS if importlib.util.find_spec("mlx_vlm") else []):
+    pick = _choice()
+    order = [pick] + [m for m in VISION_MODELS if m != pick] if pick else VISION_MODELS
+    for vname in (order if importlib.util.find_spec("mlx_vlm") else []):
         if vname in skip or not _cached(vname) or not _fits(vname):
             continue
         try:
@@ -528,8 +618,9 @@ def _worker(inp, outp):
         print("LLM {}/{}".format(i + 1, len(clips)), file=sys.stderr, flush=True)
     # collab: the backup model rescues clips the main model failed or left flawed (one model in RAM at a time)
     todo = [i for i, c in enumerate(clips) if _grounded(c) and not (out[i] and out[i]["complete"])]
-    if todo and LITE:  # Lite: the same model retries (no 2nd 6 GB load/unload: that GPU churn is what panicked macOS)
+    if todo and (LITE or _choice()):  # Lite / a picked model: no 2nd model load (GPU churn panicked macOS; a pick means "only this one")
         name2 = name
+        todo = [i for i in todo if not out[i]]  # same model already retried 3x → only clips with no title at all
     elif todo:
         del gen
         gc.collect()
@@ -553,7 +644,7 @@ def _worker(inp, outp):
     mx.clear_cache()
 
 
-def run(clips, log=lambda *a, **k: None, timeout=3600, prog=None):
+def run(clips, log=lambda *a, **k: None, timeout=3600, prog=None, model="auto"):
     """clips: [{transcript, ocr, source, game, reason}] → [dict|None] aligned with clips, or None if MLX is unavailable/failed.
     Only one titler runs at a time (a 2nd batch waits in the queue); prog(0..1) gets per-clip progress."""
     if not clips or not available():
@@ -566,12 +657,12 @@ def run(clips, log=lambda *a, **k: None, timeout=3600, prog=None):
     try:  # lock held from here: any exit (🛑 Stop included) releases it
         if queued:
             log("  ▶ AI titler is free, starting this batch", "queue")
-        return _run(clips, log, timeout, prog or (lambda v: None))
+        return _run(clips, log, timeout, prog or (lambda v: None), model)
     finally:
         _LOCK.release()
 
 
-def _run(clips, log, timeout, prog):
+def _run(clips, log, timeout, prog, model="auto"):
     root =Path(__file__).resolve().parent.parent
     with tempfile.TemporaryDirectory() as tmp:
         inp, outp = Path(tmp) / "in.json", Path(tmp) / "out.json"
@@ -579,7 +670,9 @@ def _run(clips, log, timeout, prog):
         global _proc
         tp = "/usr/sbin/taskpolicy"  # Lite: utility QoS → macOS, WindowServer and Safari get the GPU/CPU first
         pre = [tp, "-c", "utility"] if lite() and Path(tp).exists() else []
-        p = _proc = subprocess.Popen(pre + [sys.executable, "-m", "app.llm_titler", str(inp), str(outp)], cwd=root,
+        import os
+        env = dict(os.environ, ZAIMI_TITLER_MODEL=model if model in CHOICES else "auto")
+        p = _proc = subprocess.Popen(pre + [sys.executable, "-m", "app.llm_titler", str(inp), str(outp)], cwd=root, env=env,
                              stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
         tail, model = [], "Qwen2.5"
         try:

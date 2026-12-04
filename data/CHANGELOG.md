@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.8 — 2026-12-04 · 🎯 Faster, truer Shorts titler
+- **AI Titler picker** on the Smart Shorts Slicer: Auto (Gemma → Qwen backup) / Gemma 4 12B (best BM) / Qwen3.5 9B (faster, lighter). A picked model is used alone.
+- **Far fewer rescues:** the "made-up word" check now knows real Malay (`data/malay_words.txt` + affix stripping: mengejar → kejar) and English words, so normal words (syok, tempat, serang…) no longer fail a title. Real typos (kelakanya, paipe) are still caught. Lite / picked model: rescue only clips with no title at all.
+- **Situations ignore the game HUD:** words on screen in most clips (Shop, Items, Kill All…) no longer count, and words match whole (`kena` ≠ `kenapa`). No more EXPENSIVE_PURCHASE on every clip.
+- **Reason timestamps stay inside the clip:** a clip extends to include its "… at 06:59" moment (≤59s), or the timestamp is dropped.
+- **Villain from the video name stays as written:** LOCUST PRISON RUN → titles say LOCUST, never BELALANG (Malay translations are swapped back). People roles still use the Malaysian word (GRANDPA → atuk).
+- **Villain from your dialogue:** the video-name word you say most in the whole video (≥3x) becomes every clip's villain, e.g. LOCUST said 35x, SKIBIDI even though it's on no list. Logged as "Villain of this video".
+- **⏱ Timing line** at the end of each Slicer job: transcribe · scan · AI titler · render · total.
+
 ## v4.7 — 2026-12-04 · ⚡ Lite Mode (Mac-safe)
 - **⚡ Lite Mode** (Studio Settings → `lite_mode`, on by default) after the macOS GPU panic:
   - **GPU cap 9 GB** for the AI titler (M3 Pro 18 GB, GPU max 12.9 GB).

@@ -80,6 +80,7 @@
         <div class="row" title="The transcript always powers highlight scoring, sentence-safe cuts, .srt and _meta.md — even with No Subtitles">
           <label>Language<select id="shLang"><option value="auto" selected>Auto-Detect (BM/EN)</option><option value="ms">Malay (ms)</option></select></label>
           <label>Whisper Model<select id="shModel"><option value="large-v3-turbo" selected>large-v3-turbo (accurate, ~1.6 GB once)</option><option value="base">base (quick test)</option></select></label>
+          <label>AI Titler<select id="shTitler" title="Local AI that writes the titles. Qwen is faster and lighter, Gemma has the best Malay."><option value="auto" selected>Auto (Gemma → Qwen backup)</option><option value="gemma">Gemma 4 12B (best BM, slower)</option><option value="qwen">Qwen3.5 9B (faster, lighter)</option></select></label>
         </div>
         <label>Context / Character Names<input id="shContext" value="Zaimi, gbz, Ikan Paus, Roblox Malaysia, Brainrot, Lucky Block, SCP, aku, korang" title="Fed to Whisper as initial_prompt (language: ms) with the filename"></label>
         <div class="row">

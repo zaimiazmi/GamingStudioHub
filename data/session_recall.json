@@ -1,5 +1,26 @@
 [
   {
+    "id": "s1796395975",
+    "title": "v4.8 Titler picker + fewer rescues + HUD-safe situations",
+    "tag": "Claude Code",
+    "date": "2026-12-04",
+    "summary": "Locust Prison Run batch took 32:56 with 12/19 clips rescued. Cause: odd_words flagged normal Malay as made up. Added malay_words.txt + affix stripping, Lite rescue only for missing titles, AI Titler dropdown (auto/gemma/qwen), HUD filter + whole-word matching in situation.py, reason timestamps covered by the clip, per-stage timing log. Villain from the video name now kept as written (LOCUST, not BELALANG); people roles still Malay (atuk, nenek). Whole-video villain = video-name word Zaimi says most (>=3x) in the full transcript (video_villain), passed to every clip.",
+    "decisions": [
+      "Keep Gemma as Auto default; Qwen is opt-in for speed",
+      "A picked model is used alone (no 2nd model load)",
+      "HUD = on-screen words in >=50% of clips (min 4 clips)",
+      "Non-person villain in the video name keeps that exact word; people roles map to Malay"
+    ],
+    "next_steps": [
+      "Run the same video again and compare the ⏱ Timing line + rescue count",
+      "Try Qwen on one batch and compare title quality",
+      "Add words to data/malay_words.txt if real words still get flagged"
+    ],
+    "prompt": "Continue from v4.8: check the ⏱ Timing line of the next Slicer run and compare Gemma vs Qwen.",
+    "created": "2026-12-04T22:52:55",
+    "updated": "2026-12-04T22:57:14"
+  },
+  {
     "id": "cc-20261204-lite-mode",
     "title": "v4.6–4.7 Lighter Safari + ⚡ Lite Mode",
     "tag": "Claude Code",

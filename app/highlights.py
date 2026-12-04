@@ -185,6 +185,22 @@ def arc(hook, segs, words, duration):
     return st, end - st
 
 
+def cover(st, ln, reason, segs, duration):
+    """The reason's evidence time ('… at 06:59') must be inside the clip: extend to the end of that sentence when it fits
+    under 59s, else drop the timestamp from the reason. Returns (ln, reason)."""
+    m = list(re.finditer(r" at (\d+):(\d{2})", reason or ""))
+    if not m:
+        return ln, reason
+    t = int(m[-1].group(1)) * 60 + int(m[-1].group(2))
+    if st <= t <= st + ln:
+        return ln, reason
+    end = next((e for s_, e, *_ in (segs or []) if s_ <= t + 0.5 < e + 0.5), t + 1.5) + TAIL
+    end = min(max(end, t + 1.5), duration)
+    if t > st and end - st <= HARD_MAX:
+        return end - st, reason
+    return ln, reason[:m[-1].start()] + reason[m[-1].end():]
+
+
 def pick_moments(db, words, duration, count, length, vibe="mix", scenes=None, segs=None):
     """Top non-overlapping windows; each starts LEAD_IN s before its hook. 'mix' rotates across all vibes.
     Returns [(start, dur, score, reason)] where reason starts with the [VIBE TAG]."""
@@ -210,6 +226,7 @@ def pick_moments(db, words, duration, count, length, vibe="mix", scenes=None, se
                 idx[k] += 1
                 a = arc(start + LEAD_IN, segs, words, duration)
                 st, ln = a if a else (max(0.0, min(start, duration - MIN_SNAP)), min(MIN_SNAP, duration))  # no speech: short action window
+                ln, reason = cover(st, ln, reason, segs, duration)
                 if all(st >= s + l + gap or st + ln + gap <= s for _, s, l, _ in chosen):
                     chosen.append((score, st, ln, reason))
                     break

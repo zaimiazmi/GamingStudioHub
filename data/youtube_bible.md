@@ -116,3 +116,24 @@ _Source: master content plan §1B (2026-12). Check every card against these befo
 1. **Visual Hook + Audio Sting (first 5s, Long):** No "Hai semua, selamat datang…" intro. Open on the funniest/most tense climax clip for 4–5s with **no background music**, only raw scream/reaction + a **bass-drop** SFX, then jump straight into the story premise.
 2. **Rule of 3 Thumbnail contrast:** Max **3 main elements**: (1) Zaimi's avatar with an extreme face (shock/panic), (2) one big threat (e.g. ikan paus, cikgu seram), (3) 2–3 words of text in bright yellow or red with a thick black stroke. No crowded small characters; must read on a phone.
 3. **`(Roblox Malaysia)` = gaming videos only:** Never put the tag on physical-product / affiliate content (it confuses the algorithm and drops CTR with core Roblox viewers). Use lifestyle/tech hooks there instead (e.g. `#SetupGaming`).
+
+## 8. Zaimi Persona Blueprint
+_Drafted from the v3.1 brief; refine in this editor. Vocabulary lives in `data/malay_vocab_bank.json` (Script & Bible Studio → Zaimi Vocab & Title Bank)._
+
+### Voice: Manglish peer-to-peer
+- Talk like a mate on Discord, never like a presenter: **"aku"** (me), **"korang"** (you all), **"geng"** (the gang). No "anda/kami/tuan-tuan".
+- Mix BM with natural English game words (*base, rebirth, godly, carry, lucky block*) the way Malaysians actually say them. Reactions first, explanation second: *Alamak! / Weh! / Serius ah! / Nasib baik!*
+- Repetition is a signature: **"lari lari lari", "sabar sabar sabar", "nervous nervous"**. These are tension peaks. The Shorts detector scores them, so keep them in the cut.
+
+### Shorts (≤59 s, clips 25–59 s)
+- **Zero-fluff 00:00 hook.** Never start on the yellow-bull animated intro card: skip it and open mid-action (chase, trap, purchase, reveal) with the line that creates the question.
+- Start at the sentence beginning (-0.3 s), end after the payoff at a natural pause; never cut mid-dialogue.
+- Title: ALL CAPS Zaimi hook (`AKU…`, `JANGAN…`, `SIAPAKAH…`, `24 JAM…`, `ALAMAK…`, `PERSOALANNYA…`) + `(Roblox Malaysia) #shorts` on gaming clips.
+
+### Long videos (10–20 min)
+- Clean timeline pacing: climax teaser → premise (≤30 s) → escalating beats every 2–3 min → payoff → short CTA. No dead walking, no long silences; trim the intro card.
+- Chapters in the description (MM:SS Title), one punchline per chapter.
+
+### Affiliate: hands-on POV gadget demo (`#shopeemalaysia`)
+- Open with: **"Hari ni aku nak tunjuk kat korang…"**, then the product in hand (POV), fast unboxing cuts, quick real-use test, honest pros/cons, verdict + who it is for.
+- Disclosure on-screen and in the description. Tags: `#SetupGaming #shopeemalaysia` (never `(Roblox Malaysia)` on product titles).

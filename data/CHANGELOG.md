@@ -1,5 +1,18 @@
 # Changelog
 
+## v3.1 — 2026-12-04
+- **Zaimi Persona Blueprint** added to `/data/youtube_bible.md` (§8): Manglish aku/korang/geng voice, zero-fluff 00:00 Shorts hooks (skip the yellow-bull intro card), Long pacing, and the `#shopeemalaysia` hands-on POV demo format. Drafted from your brief — edit it in Script & Bible Studio.
+- **YouTube: Affiliate** preset + Prompt Vault template rewritten for the POV gadget demo (`Hari ni aku nak tunjuk kat korang...`, fast unboxing/test cuts, `#SetupGaming #shopeemalaysia`). Workspace stays "Coming Soon".
+- **Repetitive Tension Detector** (`highlights.py`): ≥3 repeated words in a row (`lari lari lari`, `sabar sabar sabar`) add a bonus highlight score; the first 8 s (animated intro card) is never picked.
+- Vocab bank panel, `ZAIMI_` filenames, 25–59 s clips and Whisper prompt terms are as in v3.0. 🧰 Arsenal entry renamed **Zaimi Vocab & Persona Bank (500 Corpus)**.
+
+## v3.0 — 2026-12-04
+- **📚 Zaimi Vocab & Title Bank** (Script & Bible Studio, 100% offline): `/data/malay_vocab_bank.json` seeded with your YouTube Studio vocabulary in 6 categories (404 unique words from the lists provided) + 27 Zaimi ALL-CAPS title templates (`AKU…`, `JANGAN…`, `SIAPAKAH…`, `24 JAM…`, `ALAMAK…`, `PERSOALANNYA…`). Browse and search by category, add/remove words, add templates, **🎲 Generate Zaimi Title Idea**, **➕ Send to Kanban Idea** (YouTube: Shorts). API: `/api/vocab`.
+- **Whisper recognition boost:** key terms from the bank (Zaimi, Ikan Paus, Tung tung sahur, Bambini, Cavalo, Sukuna, Alparizi, Mr Giggle, Light Head, SCP, korang, tebuk, korek, brainrot, godly, cosmic, divine, falling tiles, shift lock; editable under `whisper_terms`) are appended to `faster-whisper`'s `initial_prompt`.
+- **Clips are now 25.0 s – 59.0 s**, sized from complete Whisper sentences (start at sentence start -0.3 s, end at the first natural pause after the payoff, never mid-dialogue).
+- **`app/malay_titler.py`:** chronological `ZAIMI_` file slugs from your spoken verbs / nouns / characters + on-screen text (e.g. `01_ZAIMI_TEBUK_DINDING_BASE_00m18s.mp4`), with matching ALL-CAPS titles and descriptions in `_meta.md`.
+- 🧰 Arsenal lists **Zaimi Vocab & Title Bank (500 Corpus)**.
+
 ## v2.9 — 2026-12-04
 - **4-stage Smart Shorts pipeline** (`Transcribe → Identify → Visual Scan → Dynamic Slice`, 100% offline), each stage logged live:
   - **Stage 1:** full Whisper transcript is cached in `/data/transcript_cache/` (key = filename + size + mtime + model + language + slang map), so re-renders skip Whisper.

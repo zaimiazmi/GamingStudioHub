@@ -70,13 +70,13 @@ def build_meta(n, start, dur, transcript, reason, game="", context="", source=""
     quote = best_quote(transcript)
     vibe = vibe_of(reason)
     who = chars[0] if chars else "Zaimi"
-    s1 = SUMMARY.get(vibe, SUMMARY["PANIC"]).format(who=who)
+    s1 = sit["ti"]["desc"] if sit and sit.get("ti") else SUMMARY.get(vibe, SUMMARY["PANIC"]).format(who=who)
     s2 = "Dengar sendiri reaksi Zaimi: “{}”.".format(quote) if quote else "Tonton sampai habis, jangan terlepas!"
     return ("# Clip {n:02d} — {src} {tag}\n\n- **Source start:** {s:.0f}s · **Length:** {d:.0f}s (≤59s)\n- **Why picked:** {why}\n\n"
             "## Title\n{title}\n\n## Description\n{s1} {s2}\n\nFull video on the channel 👆\n\n{footer}\n\n{tags}\n\n"
             "## Pinned Comment\nNama Map: {game}\n\n## Transcript\n{tr}\n").format(
-        n=n, src=source, tag="`[{}]`".format(vibe) if vibe else "", s=start, d=dur, why=(reason or "n/a") + (" · situation: {}".format(sit["slug"]) if sit else ""),
-        title=situation_title(sit, transcript) if sit else title(transcript, chars, vibe), s1=s1, s2=s2, footer=FOOTER, tags=TAGS,
+        n=n, src=source, tag="`[{}]`".format(vibe) if vibe else "", s=start, d=dur, why=(reason or "n/a") + (" · situation: {}".format(sit["slug"]) if sit and sit.get("slug") else ""),
+        title=sit["ti"]["title"] if sit and sit.get("ti") else situation_title(sit, transcript) if sit else title(transcript, chars, vibe), s1=s1, s2=s2, footer=FOOTER, tags=TAGS,
         game=game or "[Game/Map Name]", tr=transcript or "_(no speech detected)_")
 
 

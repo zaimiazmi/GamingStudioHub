@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Production Hub</title>
-  {% for f in ['base','layout','kanban','drawer','lab','editor','notebook','vault','brain','gallery','toolbox','recall','modal'] %}
+  {% for f in ['base','layout','kanban','drawer','lab','editor','notebook','vault','brain','gallery','toolbox','recall','vocab','modal'] %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/' + f + '.css') }}">
   {% endfor %}
 </head>
@@ -123,6 +123,24 @@
         <div class="panes split" id="panes"><textarea id="mdInput" spellcheck="false" disabled placeholder="Select or create a file…"></textarea><div id="mdPreview" class="md"></div></div>
       </div>
     </div>
+    <details class="vocab" id="vocabPanel" open>
+      <summary><strong>📚 Zaimi Vocab &amp; Title Bank</strong> <span class="muted small" id="vcCount"></span> <span class="off">100% Offline</span></summary>
+      <div class="vc-bar">
+        <div class="seg" id="vcCats"></div>
+        <input id="vcSearch" placeholder="Search words…">
+        <input id="vcNew" placeholder="Add word / phrase…"><button class="btn" id="vcAdd">➕ Add word</button>
+      </div>
+      <div class="vc-words" id="vcWords"></div>
+      <div class="vc-gen">
+        <button class="btn primary" id="vcGen">🎲 Generate Zaimi Title Idea</button>
+        <input id="vcTitle" placeholder="Generated title appears here (editable)…">
+        <button class="btn" id="vcKanban">➕ Send to Kanban Idea</button>
+      </div>
+      <details class="vc-tpl"><summary class="muted small" id="vcTplCount"></summary>
+        <div id="vcTemplates"></div>
+        <div class="vc-bar"><input id="vcTplNew" placeholder="New template: AKU {verb} {noun}… (slots: {verb} {noun} {noun2} {char} {rarity} {n})"><button class="btn" id="vcTplAdd">➕ Add template</button></div>
+      </details>
+    </details>
   </section>
 
   <section id="tab-notebook" class="tab">
@@ -232,7 +250,7 @@
 <dialog id="toolModal"><div id="toolBody"></div></dialog>
 <div id="toast"></div>
 
-{% for f in ['core','toast','header','health','kanban','drawer','lab','archive','markdown','studio','notebook','vault','prompts','search','changelog','brain','arsenal','gallery','qr','toolbox-tools','toolbox','recall','main'] %}
+{% for f in ['core','toast','header','health','kanban','drawer','lab','archive','markdown','studio','notebook','vault','prompts','search','changelog','brain','arsenal','gallery','qr','toolbox-tools','toolbox','recall','vocab','main'] %}
 <script src="{{ url_for('static', filename='js/' + f + '.js') }}"></script>
 {% endfor %}
 </body>

@@ -8,7 +8,7 @@ from pathlib import Path
 from flask import Blueprint, jsonify
 
 from .. import media
-from ..config import ROOT
+from ..config import DATA, ROOT
 
 bp = Blueprint("arsenal", __name__, url_prefix="/api")
 HOME = Path.home()
@@ -92,6 +92,9 @@ def arsenal():
         item("Situational Screen Analyzer", "Engine", importlib.util.find_spec("easyocr") is not None and importlib.util.find_spec("cv2") is not None,
              "100% Offline. app/situation.py: EasyOCR reads on-screen Roblox text (prices, \"You Died\", Glass, Stage…) from 2 frames per clip, fused with your Whisper transcript → situation slugs like EXPENSIVE_PURCHASE or FALLING_GLASS for file names and _meta.md titles.",
              "Slice Shorts from my newest video with Smart Highlights on, then show me the situation names it picked."),
+        item("Zaimi Vocab & Persona Bank (500 Corpus)", "Workspace", (DATA / "malay_vocab_bank.json").is_file(),
+             "100% Offline. data/malay_vocab_bank.json: your YouTube Studio vocabulary in 6 categories + 27 ALL-CAPS title templates + the Zaimi Persona Blueprint (youtube_bible.md §8). Feeds Whisper's initial_prompt, ZAIMI_ file slugs and _meta.md titles. Browse/add/generate in Script & Bible Studio.",
+             "Open Script & Bible Studio → Zaimi Vocab & Title Bank and generate 5 title ideas for a Roblox Malaysia Short."),
         item("skill-creator", "Skill", skill("skill-creator"), "Create and improve your own local skills (SKILL.md in /.claude/skills/skill-creator).",
              "Use the skill-creator skill to turn my Shorts editing routine into a new local skill."),
         item("Daily Toolbox ({} Tools)".format(n_srv + CLIENT_TOOLS), "Workspace", not missing and t["ffmpeg"],

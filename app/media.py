@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 from types import SimpleNamespace
 
-from . import highlights, situation
+from . import highlights, malay_titler, situation
 from .config import AUDIO_EXT, DATA, SFX
 
 EXTRA = ["/opt/homebrew/bin", "/usr/local/bin"] + [str(p) for p in Path(sys.prefix).glob("lib/python*/site-packages/static_ffmpeg/bin/*")]
@@ -280,7 +280,7 @@ def transcribe(audio, model_name, prompt=None, language=None, log=None):
     if model_name not in _models:
         _models[model_name] = WhisperModel(model_name, compute_type="int8")
     segments, info = _models[model_name].transcribe(audio, word_timestamps=True, language=language or None, vad_filter=True,
-                                                     initial_prompt=" ".join(x for x in (ZAIMI_PROMPT, prompt) if x))
+                                                     initial_prompt=" ".join(x for x in (ZAIMI_PROMPT, prompt, malay_titler.whisper_terms()) if x))
     words, segs = [], []
     total = max(len(audio) / 16000.0, 0.001)
     t0, reached, stop = time.time(), [0.0], threading.Event()
@@ -447,9 +447,12 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
     outputs = []
     for i, (ss, dur, score, reason) in enumerate(moments):
         sit = sits[i]
-        name = "{:02d}_{}_{:02d}m{:02d}s".format(i + 1, sit["slug"] if sit else highlights.moment_name(i + 1, ss, dur, reason, info["duration"]).split("_", 1)[1].rsplit("_", 1)[0],
-                                                 int(ss) // 60, int(ss) % 60)
-        if sit:
+        ti = malay_titler.analyze(" ".join(w.word.strip() for w in words if ss <= w.start < ss + dur), sit, reason, ss, dur)
+        if not sit and ti["slug"] == "ZAIMI_MOMEN":
+            ti["slug"] = "ZAIMI_" + highlights.moment_name(i + 1, ss, dur, reason, info["duration"]).split("_", 1)[1].rsplit("_", 1)[0]
+        sit = dict(sit or {}, ti=ti)
+        name = "{:02d}_{}_{:02d}m{:02d}s".format(i + 1, ti["slug"], int(ss) // 60, int(ss) % 60)
+        if sit.get("slug"):
             log("  Situation: {} ← screen: {} · speech: {}".format(sit["slug"], ", ".join(sit["ocr"][:5]) or ("(no text read)" if sit["ocr_ok"] else "(OCR unavailable)"),
                                                               ", ".join(sit["evidence"]) or "—"))
         log("[{}/{}] {} @ {:.0f}s ({:.0f}s) — {}".format(i + 1, len(moments), name, ss, dur, reason))

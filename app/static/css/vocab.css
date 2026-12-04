@@ -1,0 +1,8 @@
+.vocab{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px}
+.vocab>summary{cursor:pointer;display:flex;gap:10px;align-items:center}
+.vc-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}.vc-bar input{flex:1;min-width:160px}
+.vc-words{display:flex;flex-wrap:wrap;gap:6px;max-height:240px;overflow:auto;padding:4px 0}
+.vc-chip{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:3px 10px;font-size:12px;cursor:pointer}
+.vc-chip:hover{border-color:var(--accent)}.vc-chip i{font-style:normal;color:var(--muted);margin-left:6px}.vc-chip i:hover{color:var(--bad)}
+.vc-gen{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.vc-gen input{flex:1;min-width:260px;font-weight:600}
+.vc-tpl{margin-top:12px}.vc-tpl summary{cursor:pointer}.vc-tpl .t{font:12px ui-monospace,Menlo,monospace;padding:3px 0;border-bottom:1px solid var(--line)}

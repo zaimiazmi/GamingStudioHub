@@ -63,6 +63,24 @@ def _keywords(words, n, weights, sc, notes):
                 notes[b] = "{} + keyword: '{}'".format(notes[b].split(" +")[0], phrase) if b in notes else "keyword: '{}'".format(phrase)
 
 
+INTRO_SKIP = 8.0  # seconds of opening animated intro card to ignore (Shorts jump straight into mid-action)
+
+
+def _repetition(words, n, sc, notes):
+    """Repetitive-tension bonus: the same word >=3x in a row within ~1.2s gaps ('lari lari lari', 'sabar sabar sabar')."""
+    toks = [(w.word.strip().lower().strip(".,!?\"'"), w.start) for w in words]
+    i = 0
+    while i < len(toks):
+        j = i + 1
+        while j < len(toks) and toks[j][0] == toks[i][0] and len(toks[i][0]) >= 3 and toks[j][1] - toks[j - 1][1] <= 1.2:
+            j += 1
+        if j - i >= 3:
+            b = min(int(toks[i][1] / HOP), n - 1)
+            sc[b] += 4.0 + (j - i - 3)
+            notes[b] = "repetitive tension: '{}' x{}".format(toks[i][0], j - i)
+        i = max(j, i + 1)
+
+
 def vibe_scores(vibe, db, words, scenes):
     """Per-bin score for one vibe. Returns (scores, notes)."""
     n = len(db)
@@ -96,6 +114,8 @@ def vibe_scores(vibe, db, words, scenes):
         for i in np.nonzero(sc)[0]:
             notes[int(i)] = "dense fast dialogue ({:.1f} words/s)".format(dens[i])
     _keywords(words, n, kw, sc, notes)
+    _repetition(words, n, sc, notes)
+    sc[:int(INTRO_SKIP / HOP)] = 0  # skip the animated logo/bull intro card: never pick moments from it
     return sc, notes
 
 
@@ -114,13 +134,13 @@ def _candidates(vibe, sc, notes, duration, length):
     return out
 
 
-BREATH, TAIL, MAX_CLIP, HARD_MAX, MIN_SNAP = 0.3, 0.4, 58.4, 58.8, 15.0
+BREATH, TAIL, MAX_CLIP, HARD_MAX, MIN_SNAP = 0.3, 0.4, 58.6, 59.0, 25.0
 PAUSE, SETUP_GAP = 0.9, 6.0   # a gap >= PAUSE between sentences = the beat has resolved; setup sentence must be within SETUP_GAP
 
 
 def arc(hook, segs, words, duration):
     """Story-driven window: start at the sentence beginning before the hook (setup, -0.3s), then grow sentence by
-    sentence until the joke/action resolves at a natural pause. 15s min, 58.8s hard max, never ends mid-sentence.
+    sentence until the joke/action resolves at a natural pause. 25s min, 59.0s hard max, never ends mid-sentence.
     Returns (start, duration) or None when there is no speech around the hook."""
     if not segs:
         return None
@@ -150,8 +170,10 @@ def arc(hook, segs, words, duration):
     if end is None:
         return None
     end = min(end + TAIL, st + HARD_MAX, duration)
-    if end - st < MIN_SNAP:  # too short: pad with trailing silence/action, still capped
+    if end - st < MIN_SNAP:  # too short: pad with trailing action, still capped
         end = min(st + MIN_SNAP, duration)
+        if end - st < MIN_SNAP:  # near the end of the video: start earlier instead
+            st = max(0.0, end - MIN_SNAP)
     return st, end - st
 
 
@@ -172,7 +194,7 @@ def pick_moments(db, words, duration, count, length, vibe="mix", scenes=None, se
                 score, start, reason = pool[idx[k]]
                 idx[k] += 1
                 a = arc(start + LEAD_IN, segs, words, duration)
-                st, ln = a if a else (start, min(22.0, duration - start))  # no speech: short action window
+                st, ln = a if a else (max(0.0, min(start, duration - MIN_SNAP)), min(MIN_SNAP, duration))  # no speech: short action window
                 if all(st >= s + l or st + ln <= s for _, s, l, _ in chosen):
                     chosen.append((score, st, ln, reason))
                     break

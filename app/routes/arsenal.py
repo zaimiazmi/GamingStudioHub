@@ -1,0 +1,73 @@
+"""Arsenal & Active Stack: live, offline status of MCP servers, engines, skills and dashboard tabs."""
+import json
+import re
+import subprocess
+from pathlib import Path
+
+from flask import Blueprint, jsonify
+
+from .. import media
+from ..config import ROOT
+
+bp = Blueprint("arsenal", __name__, url_prefix="/api")
+HOME = Path.home()
+
+
+def mcp_servers():
+    try:
+        d = json.loads((HOME / ".claude.json").read_text("utf-8"))
+    except (OSError, ValueError):
+        return set()
+    names = set(d.get("mcpServers") or {})
+    names |= set(((d.get("projects") or {}).get(str(ROOT)) or {}).get("mcpServers") or {})
+    try:
+        names |= set(json.loads((ROOT / ".mcp.json").read_text("utf-8")).get("mcpServers") or {})
+    except (OSError, ValueError):
+        pass
+    return names
+
+
+def ffmpeg_version():
+    ff = media.which("ffmpeg")
+    if not ff:
+        return None
+    out = subprocess.run([ff, "-version"], capture_output=True, text=True, timeout=10).stdout
+    m = re.search(r"ffmpeg version (\S+)", out)
+    return m.group(1) if m else "installed"
+
+
+def skill(name):
+    return any((p / name / "SKILL.md").is_file() for p in (ROOT / ".claude" / "skills", HOME / ".claude" / "skills"))
+
+
+@bp.get("/arsenal")
+def arsenal():
+    mcp, t, ffv = mcp_servers(), media.tools(), ffmpeg_version()
+    item = lambda name, kind, ok, detail, prompt: {"name": name, "kind": kind, "ok": bool(ok), "detail": detail, "prompt": prompt}
+    return jsonify([
+        item("CapCut / VectCutAPI", "MCP server", "capcut" in mcp and (ROOT / "tools" / "capcut-mcp-server").is_dir(),
+             "Local VectCutAPI on :9001. Builds CapCut drafts, never exports.",
+             "Use the capcut MCP to build a new CapCut draft from my latest Long-Form rough cut. Back up any existing draft first."),
+        item("Codebase Memory MCP", "MCP server", any("codebase" in n.lower() or "memory" in n.lower() for n in mcp),
+             "Offline code index so new sessions skip re-reading files.",
+             "Use the codebase memory MCP to map GamingStudioHub before answering."),
+        item("FFmpeg" + (" " + ffv if ffv and ffv != "installed" else ""), "Engine", t["ffmpeg"] and t["ffprobe"],
+             "Cuts, 9:16 reframing, burned-in safe-zone subtitles" + (" (libass ✓)" if t["libass"] else ""),
+             "Run the Smart Shorts Slicer on my newest file in /raw/youtube with the All-Rounder Viral Mix vibe."),
+        item("Faster-Whisper", "Engine", t["whisper"], "Malay (ms) transcription with character vocabulary as initial_prompt.",
+             "Transcribe this clip in Malay with the Zaimi character vocabulary and save the .srt."),
+        item("file-organizer", "Skill", skill("file-organizer"), "Tidy /raw and /exports into dated folders.",
+             "Use the file-organizer skill to tidy /raw/youtube by date without deleting anything."),
+        item("cut-video", "Skill", skill("cut-video"), "Tight cuts that keep every laugh and reaction.",
+             "Use the cut-video skill to plan tight cuts for this Long video (8–15 min), keeping every laugh."),
+        item("roblox-reels", "Skill", skill("roblox-reels"), "Roblox 9:16 Shorts pacing: 2s hook, pop captions, loop ending.",
+             "Use the roblox-reels skill to check this Short's pacing, captions and loop ending."),
+    ] + [item(n, "Dashboard tab", True, d, p) for n, d, p in (
+        ("Pipeline", "Kanban: Idea → Published with a 5-step QC gate.", "Show my Pipeline cards that are stuck before QC Gate."),
+        ("Automation Lab", "Long-Form Draft Builder, Smart Shorts Slicer, Archive Batch Queue.", "Open the Automation Lab and slice Shorts from my latest Long video."),
+        ("Script & Bible Studio", "Markdown scripts + YouTube bible with version recall.", "Polish my latest script against youtube_bible.md."),
+        ("Moodboard", "Notes, links, images for YouTube ideas.", "Add a Moodboard note with this thumbnail idea."),
+        ("CapCut Vault", "Browse and back up CapCut drafts.", "Back up my newest CapCut draft to /backups/capcut."),
+        ("Prompt Vault", "Gemini Pro + Claude prompt templates.", "Give me the Long script prompt from the Prompt Vault filled in for this title."),
+        ("Second Brain", "Daily check-in, weekly YouTube targets, channel learnings.", "Read /data/learnings.md and my Second Brain targets, then plan this week."),
+    )])

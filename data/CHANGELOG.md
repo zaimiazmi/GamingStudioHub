@@ -1,5 +1,15 @@
 # Changelog
 
+## v2.0 — 2026-12-04
+- **Tab 7: Second Brain** (`data/second_brain.json`): daily check-in & wins (recorded, edited, wins, blockers, brain dump), weekly targets for YouTube Long uploads, Shorts batches and Affiliate milestones, and channel learnings that auto-export to `data/learnings.md` for new Claude sessions.
+- **🧰 Arsenal** button in the top bar: live status of MCP servers, FFmpeg, Faster-Whisper, skills and all 7 tabs, with green `100% Offline` badges and 1-click **Copy Trigger Prompt**.
+- **Local skills** `cut-video` and `roblox-reels` in `.claude/skills/` (written from the YouTube bible, no downloads).
+- Smart Shorts Slicer (vibes, sentence snapping, subtitle toggle, character vocabulary, safe zone, `_meta.md`) confirmed complete from v1.7–v1.9.
+
+## v1.10 — 2026-12-04
+- **YouTube-only hub:** PRISM+ workspace retired. Its preset, 8 cards, 3 prompts and 2 notes are archived to `data/prism_archive.json` and hidden from the Kanban filter, Studio, card drawer and Notebook.
+- **Long target is now 8–15 min** (preset, QC, bible). **Affiliate titles drop `(Roblox Malaysia)`** and use `#SetupGaming` tags.
+
 ## v1.9 — 2026-12-04
 - **Speech-safe clip boundaries:** clip start snaps to the start of a complete Whisper segment (−0.3s breath); end snaps to the last complete segment within 58.5s (+0.4s, ≤59.0s). Clips never begin or end mid-sentence; snapped clips are re-checked for overlap.
 

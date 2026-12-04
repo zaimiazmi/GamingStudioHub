@@ -176,7 +176,7 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
     info = probe(src)
     clip_len = max(25.0, min(float(opts.get("clip_seconds") or 58), float(cfg.get("shorts_max_seconds", 59)), 58.0))
     count = int(opts.get("count") or 0) or 5
-    subs = bool(opts.get("subtitles")) and t["whisper"] and t["libass"] and info["audio"]  # burn-in only when "With Centered Subtitles"
+    subs = bool(opts.get("subtitles")) and t["whisper"] and t["libass"] and info["audio"]  # burn-in only when "With Safe-Zone Subtitles"
     prompt = ", ".join(x for x in (opts.get("context"), Path(src).stem.replace("_", " ")) if x)
     framing = opts.get("framing") or "crop"
     sfx = opts.get("sfx") or "auto"

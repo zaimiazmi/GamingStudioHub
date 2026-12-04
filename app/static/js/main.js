@@ -1,5 +1,5 @@
 // Boot + tab routing
-const LOADERS = { pipeline: loadProjects, lab: loadLab, studio: () => loadStudio(), notebook: loadNotebook, vault: loadVault, prompts: loadPrompts };
+const LOADERS = { pipeline: loadProjects, lab: loadLab, studio: () => loadStudio(), notebook: loadNotebook, vault: loadVault, prompts: loadPrompts, brain: loadBrain };
 function showTab(name) {
   $$("#tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === name));
   $$(".tab").forEach(s => s.classList.toggle("active", s.id === "tab-" + name));

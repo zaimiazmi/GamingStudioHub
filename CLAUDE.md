@@ -17,7 +17,7 @@ STOP and ask (1–2 short bullets) before:
 | `/app` | Flask backend (`python -m app`), `app/requirements.txt` |
 | `/app/templates`, `/app/static/{css,js}` | Frontend — small single-purpose files |
 | `/data` | JSON DB (`projects`, `presets`, `notebook`, `prompts`, `settings`) + bibles |
-| `/scripts/youtube`, `/scripts/prism` | Markdown scripts (Gemini Pro research/scripts land here) |
+| `/scripts/youtube` | Markdown scripts (Gemini Pro research/scripts land here) |
 | `/references` | Dropped/pasted images & files |
 | `/assets/sfx` | SFX for Shorts |
 | `/exports/long`, `/exports/shorts` | Rendered output |
@@ -36,8 +36,9 @@ Keep root clean: only `CLAUDE.md`, `.gitignore`, `Launch_Dashboard.command`.
 - Every feature upgrade MUST prepend a short dated entry (`## vX.Y — YYYY-MM-DD`, newest first) to `/data/CHANGELOG.md` and bump the version. The top-bar "What's New" badge reads it.
 
 ## Workspaces
-- `YouTube: Long`, `YouTube: Shorts`, `YouTube: Affiliate` (Coming Soon) — pure Zaimi gaming content.
-- `PRISM+` — strictly isolated: its own scripts (`/scripts/prism`), bible and presets; never mix with YouTube content.
+- **YouTube only:** `YouTube: Long` (8–15 min), `YouTube: Shorts` (≤59s), `YouTube: Affiliate` (Coming Soon). Pure Zaimi content.
+- `(Roblox Malaysia)` goes on gaming titles only (Long + Shorts), never on Affiliate/product titles (use `#SetupGaming`).
+- **PRISM+ is retired** (contract ended 2026-12). Its preset, cards, prompts and notes are archived in `/data/prism_archive.json`; `prism_bible.md` and `/scripts/prism` stay on disk but are hidden from the UI. Never re-add PRISM+ content or targets unless the user asks.
 
 ## Active modules (`/app`)
 | File | Role |
@@ -49,7 +50,15 @@ Keep root clean: only `CLAUDE.md`, `.gitignore`, `Launch_Dashboard.command`.
 | `media.py` | ffmpeg/ffprobe/whisper helpers, rough-cut, Shorts slicer. Full Zoom 9:16 = CapCut scale math (`scale=-2:round(608*zoom/100)` → crop → pad to 1080x1920, default 315%) or blurred fit. Subtitles: ASS in the YouTube Shorts safe zone (`Alignment=2`, `MarginL=60`, `MarginR=150`, `MarginV=480`, auto-wrap); `.srt` always saved. Whisper gets ffmpeg-decoded audio (avoids PyAV `metadata_errors` bug). |
 | `archive.py` | Archive Batch Queue: status only (`pending` / `rough_cut` / `shorts`) in `/data/archive_tracker.json`. |
 | `routes/lab.py`, `routes/system.py` | Lab jobs + archive endpoints; health (`/api/health`) and changelog (`/api/changelog`). |
+| `routes/brain.py` | Second Brain (`/api/brain`): daily check-ins, weekly targets (YouTube workspaces only), learnings → `/data/second_brain.json`; learnings also exported to `/data/learnings.md`. |
+| `routes/arsenal.py` | `/api/arsenal`: live status of MCP servers (`~/.claude.json`, `.mcp.json`), FFmpeg, Faster-Whisper, skills, tabs + trigger prompts. |
 
-## Dashboard
+## Dashboard (v2.0, 7 tabs)
+- Tabs: Pipeline, Automation Lab, Script & Bible Studio, Moodboard, CapCut Vault, Prompt Vault, Second Brain (`brain.js`, `brain.css`).
 - Automation Lab = 3 cards: Long-Form Draft Builder, Smart Shorts Slicer, Archive Batch Queue (`static/js/lab.js`, `archive.js`).
-- Top bar: health badges (`health.js`) and What's New + version badge (`changelog.js`).
+- Top bar: health badges (`health.js`), What's New + version badge (`changelog.js`), 🧰 Arsenal modal (`arsenal.js`).
+
+## Memory & skills
+- Start of session: read `/data/learnings.md` (channel rules from Second Brain) instead of re-reading the bible.
+- Local skills in `/.claude/skills/`: `cut-video` (Long 8–15 min tight cuts), `roblox-reels` (Shorts pacing/captions/meta). Self-written, offline.
+- Not installed: `file-organizer` skill and a codebase-memory MCP. Third-party installers are only run by the user, never by Claude.

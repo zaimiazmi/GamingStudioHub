@@ -40,7 +40,7 @@
 | Subject | `AKU`, `ZAIMI`, `ZAIMI dan [watak]`, `Bila [watak] Main Roblox...` |
 | Absurd action / conflict | `CURI`, `TERPERANGKAP`, `KENA KEJAR`, `JADI`, `LARI DARI`, `HIDUP 100 HARI` |
 | Stakes / twist | `MAHAL!`, `SERAM!`, `...TAPI [twist]!`, `Semua [X] Jadi [Y]!` |
-| Suffix | `(Roblox Malaysia)`, always |
+| Suffix | `(Roblox Malaysia)`, always on gaming videos (Long + Shorts). Never on Affiliate/product videos |
 
 **Rules:**
 - Always create a **curiosity gap** or **absurd conflict**: the viewer must ask "macam mana boleh jadi macam tu?!"
@@ -63,7 +63,7 @@ Follow Zaimi:
 TikTok: https://www.tiktok.com/@muhdzaimi143
 Instagram: https://www.instagram.com/gbzaimi/
 
-Setup & Gear (PRISM+ / Affiliate - Coming Soon):
+Setup & Gear (Affiliate - Coming Soon):
 [Placeholder for Monitor / Gear links]
 
 #roblox #robloxmalaysia #zaimi
@@ -76,9 +76,9 @@ Setup & Gear (PRISM+ / Affiliate - Coming Soon):
 
 | Pipeline | Format | Must-haves |
 |---|---|---|
-| **Long** | 12–22 min, story-driven gameplay, 16:9 | Silent/boring walking cut out; comedic commentary + plot progression kept tight; ALL-CAPS title + `(Roblox Malaysia)`; standard description |
+| **Long** | 8–15 min, story-driven gameplay, 16:9 | Silent/boring walking cut out; comedic commentary + plot progression kept tight; ALL-CAPS title + `(Roblox Malaysia)`; standard description |
 | **Shorts** | ≤59s, 9:16 | High-tension, funny, or jump-scare moment; bold BM pop-up captions; comedic SFX cues; hook in first 1–2s |
-| **Affiliate** | Gear/setup (PRISM+), coming soon | Disclosure, tested links, same voice |
+| **Affiliate** | Gear/setup reviews, coming soon | Disclosure, tested links, same voice; **no** `(Roblox Malaysia)` in the title, use `#SetupGaming` |
 
 ### Long-form editing rules
 - Run **Auto Rough-Cut** to strip silence, then manually cut leftover walking/loading/menu time.
@@ -111,8 +111,8 @@ Setup & Gear (PRISM+ / Affiliate - Coming Soon):
 - "No Subtitles" export burns nothing; use CapCut Auto Captions and keep them inside this zone. The clean `.srt` is saved next to each clip.
 
 ## 7. CTR & Retention Audit Rules
-_Source: `master_plan_kandungan_zaimi_prism_malaysia.md` §1B. Check every card against these before QC Gate._
+_Source: master content plan §1B (2026-12). Check every card against these before QC Gate._
 
 1. **Visual Hook + Audio Sting (first 5s, Long):** No "Hai semua, selamat datang…" intro. Open on the funniest/most tense climax clip for 4–5s with **no background music**, only raw scream/reaction + a **bass-drop** SFX, then jump straight into the story premise.
 2. **Rule of 3 Thumbnail contrast:** Max **3 main elements**: (1) Zaimi's avatar with an extreme face (shock/panic), (2) one big threat (e.g. ikan paus, cikgu seram), (3) 2–3 words of text in bright yellow or red with a thick black stroke. No crowded small characters; must read on a phone.
-3. **`(Roblox Malaysia)` = gaming videos only:** Never put the tag on physical-product / affiliate / PRISM+ content (it confuses the algorithm and drops CTR with core Roblox viewers). Use lifestyle/tech hooks there instead (e.g. `#PRISMPlusMalaysia`, `#SetupGaming`).
+3. **`(Roblox Malaysia)` = gaming videos only:** Never put the tag on physical-product / affiliate content (it confuses the algorithm and drops CTR with core Roblox viewers). Use lifestyle/tech hooks there instead (e.g. `#SetupGaming`).

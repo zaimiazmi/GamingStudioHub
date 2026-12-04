@@ -2,7 +2,7 @@
 let cards = [], nbTag = "All", editCard = null;
 async function loadNotebook() {
   cards = await api("/api/notebook");
-  $("#nbFilter").innerHTML = ["All", "YouTube", "PRISM+"].map(t => `<button class="${t === nbTag ? "active" : ""}">${t}</button>`).join("");
+  $("#nbFilter").innerHTML = ["All", "YouTube"].map(t => `<button class="${t === nbTag ? "active" : ""}">${t}</button>`).join("");
   $$("#nbFilter button").forEach(b => b.onclick = () => { nbTag = b.textContent; loadNotebook(); });
   const list = cards.filter(c => nbTag === "All" || c.tag === nbTag);
   $("#nbGrid").innerHTML = list.map(c => `<div class="nb ${c.type === "image" || c.type === "file" ? c.type : c.color}" draggable="true" data-id="${c.id}">

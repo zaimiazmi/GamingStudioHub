@@ -1,0 +1,293 @@
+{
+  "archived": "2026-12-04T09:26:30",
+  "reason": "PRISM+ contract ended. Restore by moving items back into the matching data files.",
+  "presets.workspaces": [
+    {
+      "id": "prism",
+      "label": "PRISM+",
+      "group": "PRISM+",
+      "status": "active",
+      "color": "#22d3ee",
+      "subject_label": "Product",
+      "script_folder": "prism",
+      "categories": [
+        "Gaming Monitor",
+        "Smart TV",
+        "Air Conditioner",
+        "Ceiling Fan",
+        "Air Purifier"
+      ],
+      "pipeline_notes": "Product demo / unboxing / promo reel → CapCut edit → brand QC against PRISM+ bible.",
+      "title_template": "PRISM+ {subject} — {hook}",
+      "description_template": "Meet the PRISM+ {subject}. {hook}\n\n✨ Key features\n- \n- \n- \n\n🛒 Shop: {product_link}\n\n{hashtags}",
+      "default_tags": [
+        "PRISMplus",
+        "smarthome",
+        "tech",
+        "unboxing"
+      ],
+      "script_template": "# {title}\n\n**Product:** PRISM+ {subject}\n**Format:** Demo / Unboxing / Promo reel\n\n## Hook (0–3s)\n- \n\n## Key features (show, don't tell)\n1. \n2. \n3. \n\n## Lifestyle shot\n- \n\n## CTA\n- \n",
+      "qc": [
+        "Product name, model & specs verified against spec sheet",
+        "Brand logo, colors & fonts match PRISM+ bible",
+        "Key features demonstrated on-screen",
+        "Music licensed / royalty-free, levels balanced",
+        "CTA + product link correct; aspect ratio per platform"
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "p1prsm01",
+      "workspace": "prism",
+      "title": "Unboxing the 27\" 240Hz Gaming Monitor",
+      "subject": "Gaming Monitor",
+      "stage": "Scripting",
+      "date": "2026-12-12",
+      "script": "",
+      "draft": "",
+      "description": "",
+      "tags": [
+        "PRISMplus",
+        "monitor"
+      ],
+      "notes": "",
+      "qc": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "created": "2026-12-04T00:00:00",
+      "updated": "2026-12-04T00:00:00"
+    },
+    {
+      "id": "p1prsm02",
+      "workspace": "prism",
+      "title": "Smart AC — Quiet Night Mode Demo",
+      "subject": "Air Conditioner",
+      "stage": "Idea",
+      "date": "2026-12-18",
+      "script": "",
+      "draft": "",
+      "description": "",
+      "tags": [
+        "PRISMplus",
+        "aircon"
+      ],
+      "notes": "",
+      "qc": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "created": "2026-12-04T00:00:00",
+      "updated": "2026-12-04T00:00:00"
+    },
+    {
+      "id": "p1prsm03",
+      "workspace": "prism",
+      "title": "Air Purifier Promo Reel (15s)",
+      "subject": "Air Purifier",
+      "stage": "Published",
+      "date": "2026-12-01",
+      "script": "",
+      "draft": "",
+      "description": "",
+      "tags": [
+        "PRISMplus"
+      ],
+      "notes": "",
+      "qc": [
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "created": "2026-12-04T00:00:00",
+      "updated": "2026-12-04T00:00:00"
+    },
+    {
+      "id": "b039a9a9",
+      "workspace": "prism",
+      "title": "Main Roblox & Game AAA Guna Skrin Melengkung Ultrawide — Memang Lain Macam!",
+      "subject": "Monitor Gaming Ultrawide",
+      "stage": "Idea",
+      "date": "",
+      "script": "",
+      "draft": "",
+      "description": "",
+      "tags": [
+        "PRISMplus",
+        "smarthome",
+        "tech",
+        "unboxing"
+      ],
+      "notes": "Produk: Monitor Gaming Ultrawide (Contoh: PRISM+ X340 PRO / X450 PRO)\n\nHook Visual 3 Saat: Kamera bergerak pantas (*whip pan*) dari skrin laptop kecil yang sempit terus ke skrin ultrawide melengkung PRISM+ yang memaparkan pemandangan penuh peta permainan.\n\nPoin Jualan Utama:\n- Bidang penglihatan (*Field of View*) lebih luas—nampak musuh dari sudut tepi tanpa perlu pusing kamera banyak kali.\n- Kadar segar semula (*Refresh Rate*) tinggi 180Hz/200Hz menjadikan pergerakan watak sangat licin tanpa *ghosting*.\n- Harga mampu milik berbanding jenama ultrawide lain di pasaran Malaysia.",
+      "qc": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "created": "2026-12-04T02:00:47",
+      "updated": "2026-12-04T02:00:47"
+    },
+    {
+      "id": "3160dff7",
+      "workspace": "prism",
+      "title": "Tukar Ruang Tamu Biasa Jadi Panggung Wayang Bajet Rahmah!",
+      "subject": "Google TV Pintar 4K QLED / Mini-LED",
+      "stage": "Idea",
+      "date": "",
+      "script": "",
+      "draft": "",
+      "description": "",
+      "tags": [
+        "PRISMplus",
+        "smarthome",
+        "tech",
+        "unboxing"
+      ],
+      "notes": "Produk: Google TV Pintar 4K QLED / Mini-LED (Contoh: PRISM+ Q55 Ultra / U55 2026)\n\nHook Visual 3 Saat: Ruang tamu gelap gelita, lampu ditutup, dan paparan 4K HDR dengan warna hitam pekat menyala pada skrin besar PRISM+ sambil bunyi *surround* bergegar.\n\nPoin Jualan Utama:\n- Teknologi Quantum Dot / Mini-LED menghasilkan warna sangat terang dan kontras tajam walaupun ruang tamu bercahaya.\n- Sistem **Google TV** terbina dalam—mudah tonton YouTube, Netflix, dan strim video permainan terus dengan kawalan suara (*Google Assistant*).\n- Sokongan Dolby Vision & Dolby Atmos untuk pengalaman audio-visual maksimum.",
+      "qc": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "created": "2026-12-04T02:00:47",
+      "updated": "2026-12-04T02:00:47"
+    },
+    {
+      "id": "8e070a43",
+      "workspace": "prism",
+      "title": "Bilik Gaming Panas Berbahang? Ini Cara Sejukkan Bilik Sebelum Sampai Rumah!",
+      "subject": "Penghawa Dingin Pintar",
+      "stage": "Idea",
+      "date": "",
+      "script": "",
+      "draft": "",
+      "description": "",
+      "tags": [
+        "PRISMplus",
+        "smarthome",
+        "tech",
+        "unboxing"
+      ],
+      "notes": "Produk: Penghawa Dingin Pintar (PRISM+ Zero Smart Aircon)\n\nHook Visual 3 Saat: Zaimi berpeluh-peluh selepas balik kerja/rakaman, tekan satu butang pada aplikasi telefon pintar PRISM+ Connect, dan terus menunjukkan suhu bilik turun mendadak.\n\nPoin Jualan Utama:\n- Kawalan penuh melalui aplikasi telefon pintar (boleh hidupkan aircond dalam perjalanan pulang dari kerja).\n- Penjimatan elektrik pintar (*Inverter* 5-bintang) dengan pemantauan penggunaan tenaga secara masa nyata (*real-time*).\n- Reka bentuk minimalis hitam/putih matte yang sangat sesuai untuk bilik *setup* gaming moden.",
+      "qc": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "created": "2026-12-04T02:00:47",
+      "updated": "2026-12-04T02:00:47"
+    },
+    {
+      "id": "b2a12ae8",
+      "workspace": "prism",
+      "title": "Kipas Siling Paling Senyap & Pintar Untuk Bilik Tidur / Studio Rakaman!",
+      "subject": "Kipas Siling Pintar",
+      "stage": "Idea",
+      "date": "",
+      "script": "",
+      "draft": "",
+      "description": "",
+      "tags": [
+        "PRISMplus",
+        "smarthome",
+        "tech",
+        "unboxing"
+      ],
+      "notes": "Produk: Kipas Siling Pintar (PRISM+ Oasis / Laguna Smart Ceiling Fan)\n\nHook Visual 3 Saat: Ujian mikrofon kondenser rakaman di bawah kipas yang sedang berpusing laju—tiada langsung bunyi bising angin masuk ke dalam rakaman suara!\n\nPoin Jualan Utama:\n- Motor DC senyap (*ultra-quiet*)—sangat kritikal untuk pencipta kandungan (*content creator*) yang merakam suara di rumah.\n- Lampu LED 3-tona boleh laras (Warm, Cool, Daylight) untuk menukar suasana bilik dari kerja ke mood gaming.\n- Boleh dikawal melalui aplikasi, alat kawalan jauh, atau arahan suara.",
+      "qc": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "created": "2026-12-04T02:00:47",
+      "updated": "2026-12-04T02:00:47"
+    },
+    {
+      "id": "a5b62287",
+      "workspace": "prism",
+      "title": "Bina Setup Idaman Bawah RM2,000 Guna Ekosistem PRISM+!",
+      "subject": "Ekosistem \"Full PRISM+ Setup\"",
+      "stage": "Idea",
+      "date": "",
+      "script": "",
+      "draft": "",
+      "description": "",
+      "tags": [
+        "PRISMplus",
+        "smarthome",
+        "tech",
+        "unboxing"
+      ],
+      "notes": "Produk: Ekosistem \"Full PRISM+ Setup\" (Monitor + Monitor Arm Arc + Smart Home)\n\nHook Visual 3 Saat: *Time-lapse* pantas 3 saat meja kerja yang bersepah bertukar menjadi meja minimalis kemas menggunakan *Monitor Arm* PRISM+ Arc.\n\nPoin Jualan Utama:\n- Ruang meja jauh lebih luas dan ergonomik (elak sakit leher ketika menyunting video berjam-jam).\n- Ekosistem satu jenama memudahkan urusan jaminan (*warranty*) tempatan dan khidmat pelanggan di Malaysia.",
+      "qc": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "created": "2026-12-04T02:00:47",
+      "updated": "2026-12-04T02:00:47"
+    }
+  ],
+  "prompts": [
+    {
+      "id": "g4",
+      "category": "Gemini Pro",
+      "workspace": "prism",
+      "title": "PRISM+ Product Demo",
+      "text": "Act as a consumer-electronics promo writer. For the PRISM+ [PRODUCT] (Gaming Monitor / Smart TV / Air Conditioner / Ceiling Fan / Air Purifier) write: (1) 30–45s demo script + shot list, (2) 15s promo reel script, (3) unboxing beat sheet. Verify every spec against: [SPEC SHEET]."
+    },
+    {
+      "id": "c3",
+      "category": "Claude",
+      "workspace": "prism",
+      "title": "PRISM+ brand check",
+      "text": "Check scripts/prism/[FILE].md against data/prism_bible.md. List violations as bullets, then give a fixed version."
+    },
+    {
+      "id": "pr1",
+      "category": "PRISM+",
+      "workspace": "prism",
+      "title": "Penjana Skrip Ulasan & Demo Produk PRISM+ Malaysia",
+      "text": "Bertindak sebagai pencipta kandungan teknologi dan gaya hidup di Malaysia yang bekerjasama dengan PRISM+ Malaysia.\n\nHasilkan skrip video ulasan/demo berdurasi [60 saat untuk Reels/Shorts ATAU 5 minit untuk YouTube] bagi produk:\nNama Produk: [CONTOH: PRISM+ X340 PRO / PRISM+ Zero Smart Aircon / PRISM+ Q55 Ultra]\nMasalah Utama Pengguna Malaysia: [CONTOH: Skrin sempit bila main game / Bil elektrik aircond melambung / Bilik panas]\n\nStruktur skrip:\n1. HOOK VISUAL & VERBAL (0:00 - 0:03): Tunjukkan masalah sebenar secara visual dan terus tunjukkan penyelesaian produk PRISM+.\n2. DEMO DUNIA SEBENAR (3 Poin Utama): Terangkan kelebihan spesifikasi produk dalam bahasa mudah (elakkan jargon teknikal yang membosankan; terangkan apa manfaatnya kepada pengguna harian/gamer).\n3. UJIAN / BUKTI (Social Proof & Performance): Tunjukkan perbandingan sebelum dan selepas menggunakan produk ini.\n4. CALL TO ACTION (CTA): Ajak penonton klik pautan di bio/deskripsi untuk promosi terkini PRISM+ Malaysia dengan nada mesra dan tidak terlalu \"hard-sell\".\n\nNada suara: Jujur, bertenaga, mudah difahami, dan menggunakan bahasa Melayu moden (campuran istilah teknologi Inggeris yang lazim di Malaysia)."
+    }
+  ],
+  "notebook": [
+    {
+      "id": "n3",
+      "type": "note",
+      "tag": "PRISM+",
+      "title": "Promo reel structure",
+      "text": "0–3s hook shot → 3 feature close-ups → lifestyle → logo + CTA.",
+      "color": "cyan",
+      "created": "2026-12-04T00:00:00"
+    },
+    {
+      "id": "n4",
+      "type": "note",
+      "tag": "PRISM+",
+      "title": "Shot list: Ceiling fan",
+      "text": "- Silent mode decibel test\n- App control close-up\n- Wide room lifestyle",
+      "color": "green",
+      "created": "2026-12-04T00:00:00"
+    }
+  ]
+}

@@ -8,8 +8,8 @@ def create_app():
     ensure_dirs()
     app = Flask(__name__)
     app.config["MAX_CONTENT_LENGTH"] = 200 * 1024 * 1024
-    from .routes import capcut, lab, notebook, projects, scripts, search, system
-    for mod in (projects, scripts, notebook, capcut, lab, search, system):
+    from .routes import arsenal, brain, capcut, lab, notebook, projects, scripts, search, system
+    for mod in (projects, scripts, notebook, capcut, lab, search, system, brain, arsenal):
         app.register_blueprint(mod.bp)
 
     @app.get("/")

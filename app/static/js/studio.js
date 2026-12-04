@@ -5,7 +5,7 @@ async function loadStudio(openKey) {
   const f = await api("/api/scripts");
   const list = (title, items, area) => `<div class="label">${title}${area ? `<button data-new="${area}">+ New</button>` : ""}</div>` +
     (items.length ? items.map(i => `<div class="file ${i.key === curKey ? "active" : ""}" data-key="${esc(i.key)}">${area ? "📝" : "📖"} ${esc(i.name.replace(/\.md$/, ""))}</div>`).join("") : '<div class="muted small" style="padding:4px 8px">empty</div>');
-  $("#fileList").innerHTML = list("Bibles", f.bible) + list("YouTube scripts", f.youtube, "youtube") + list("PRISM+ scripts", f.prism, "prism");
+  $("#fileList").innerHTML = list("Bibles", f.bible.filter(b => !/prism/i.test(b.key))) + list("YouTube scripts", f.youtube, "youtube");
   $$("#fileList .file").forEach(el => el.onclick = () => openFile(el.dataset.key));
   $$("#fileList [data-new]").forEach(b => b.onclick = () => newScript(b.dataset.new));
   if (openKey) openFile(openKey, true); else if (!curKey) openFile("bible/youtube_bible.md", true);

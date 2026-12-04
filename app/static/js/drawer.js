@@ -3,7 +3,7 @@ let cur = null;
 async function openDrawer(id, warn = false) {
   cur = state.projects.find(p => p.id === id); if (!cur) return;
   const w = ws(cur.workspace), d = $("#drawer");
-  const scripts = await api("/api/scripts"), all = [...scripts.youtube, ...scripts.prism];
+  const scripts = await api("/api/scripts"), all = [...scripts.youtube];
   const drafts = (await api("/api/capcut/drafts").catch(() => ({ drafts: [] }))).drafts;
   const opt = (v, l, sel) => `<option value="${esc(v)}" ${v === sel ? "selected" : ""}>${esc(l)}</option>`;
   d.innerHTML = `<div class="drawer-head"><h3>${esc(cur.title)}</h3><button class="btn" id="dClose">✕</button></div>

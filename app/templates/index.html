@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Production Hub</title>
-  {% for f in ['base','layout','kanban','drawer','lab','editor','notebook','vault','modal'] %}
+  {% for f in ['base','layout','kanban','drawer','lab','editor','notebook','vault','brain','modal'] %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/' + f + '.css') }}">
   {% endfor %}
 </head>
@@ -15,7 +15,8 @@
   <button class="btn" id="searchBtn">⌘K Search</button>
   <div class="spacer"></div>
   <div class="health" id="healthBadges" title="System Health &amp; Tools Status"></div>
-  <button class="btn" id="newsBtn">What's New <span class="ver" id="verBadge">v1.9</span><i class="dot" id="newDot" hidden></i></button>
+  <button class="btn" id="newsBtn">What's New <span class="ver" id="verBadge">v2.0</span><i class="dot" id="newDot" hidden></i></button>
+  <button class="btn" id="arsenalBtn" title="Installed Arsenal &amp; Active Stack">🧰 Arsenal</button>
   <div class="storage" title="Mac free disk space"><span id="storageText">— free</span><div class="bar"><div id="storageBar"></div></div></div>
   <button class="btn primary" id="newBtn">+ New Production</button>
   <button class="btn icon" id="settingsBtn" title="Studio Settings">⚙</button>
@@ -28,6 +29,7 @@
   <button data-tab="notebook">Moodboard</button>
   <button data-tab="vault">CapCut Vault</button>
   <button data-tab="prompts">Prompt Vault</button>
+  <button data-tab="brain">Second Brain</button>
 </nav>
 <main>
   <section id="tab-pipeline" class="tab active"><div class="board" id="board"></div></section>
@@ -120,6 +122,30 @@
     <div class="section-head"><h2>Prompt Vault</h2><div class="seg" id="pFilter"></div><div class="spacer"></div><button class="btn primary" id="newPrompt">+ New Prompt</button></div>
     <div id="promptGrid" class="card-grid wide"></div>
   </section>
+
+  <section id="tab-brain" class="tab">
+    <div class="section-head"><h2>Second Brain <span class="muted small" id="brWeek"></span></h2><div class="spacer"></div><span class="off">100% Offline</span></div>
+    <div class="brain-grid">
+      <form class="panel" id="brDaily">
+        <h3>📝 Daily Check-In &amp; Wins <input type="date" name="date" id="brDate"></h3>
+        <div class="row"><label>Recorded today<input name="recorded" placeholder="e.g. 2 raw sessions (Nenek Seram)"></label><label>Edited today<input name="edited" placeholder="e.g. Long ep cut to 12 min"></label></div>
+        <label>Wins<textarea name="wins" rows="2" placeholder="Apa yang menjadi hari ni?"></textarea></label>
+        <label>Blockers<textarea name="blockers" rows="2" placeholder="Apa yang sangkut?"></textarea></label>
+        <label>Brain dump<textarea name="notes" rows="3" placeholder="Idea, hook, tajuk…"></textarea></label>
+        <div class="actions"><button class="btn primary">Save check-in</button></div>
+        <div id="brHistory" class="br-history"></div>
+      </form>
+      <div class="panel">
+        <h3>🎯 Weekly YouTube Targets</h3>
+        <div id="brTargets"></div>
+      </div>
+      <div class="panel">
+        <h3>🧠 Channel Learnings <span class="muted">saved to data/learnings.md</span></h3>
+        <ul id="brLearnings" class="br-learn"></ul>
+        <form id="brLearnForm" class="file-pick"><input name="text" placeholder="New rule, e.g. Jumpscare Shorts loop best at 28–35s"><button class="btn">Add</button></form>
+      </div>
+    </div>
+  </section>
 </main>
 
 <aside id="drawer" class="drawer"></aside>
@@ -150,7 +176,7 @@
   <label>Title<input name="title"></label>
   <label id="urlRow">URL<input name="url" placeholder="https://"></label>
   <label>Text<textarea name="text" rows="5"></textarea></label>
-  <div class="row"><label>Workspace<select name="tag"><option>YouTube</option><option>PRISM+</option></select></label>
+  <div class="row"><label>Workspace<select name="tag"><option>YouTube</option></select></label>
     <label>Color<select name="color"><option>yellow</option><option>blue</option><option>cyan</option><option>green</option><option>pink</option></select></label></div>
   <div class="actions"><button type="button" class="btn danger" id="delNote">Delete</button><div class="spacer"></div><button type="button" class="btn" data-close>Cancel</button><button class="btn primary">Save</button></div>
 </form></dialog>
@@ -158,10 +184,11 @@
 <dialog id="newsModal"><h3>What's New <span class="ver" id="newsVer"></span></h3><div id="newsBody" class="md"></div><h4 class="sub">Latest commits</h4><div id="newsCommits" class="commits"></div>
   <div class="actions"><div class="spacer"></div><button type="button" class="btn" data-close>Close</button></div></dialog>
 
+<dialog id="arsenalModal"><h3>🧰 Arsenal &amp; Active Stack</h3><div id="arsenalBody"></div><div class="actions"><button class="btn" data-close>Close</button></div></dialog>
 <dialog id="searchModal"><input id="searchInput" placeholder="Search projects, scripts, notes, prompts…" autocomplete="off"><div id="searchResults"></div></dialog>
 <div id="toast"></div>
 
-{% for f in ['core','toast','header','health','kanban','drawer','lab','archive','markdown','studio','notebook','vault','prompts','search','changelog','main'] %}
+{% for f in ['core','toast','header','health','kanban','drawer','lab','archive','markdown','studio','notebook','vault','prompts','search','changelog','brain','arsenal','main'] %}
 <script src="{{ url_for('static', filename='js/' + f + '.js') }}"></script>
 {% endfor %}
 </body>

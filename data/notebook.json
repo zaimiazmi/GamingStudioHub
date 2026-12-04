@@ -1,6 +1,21 @@
 [
- {"id":"n1","type":"note","tag":"YouTube","title":"Thumbnail rule","text":"Big face + 3 words max + high-contrast rim light.","color":"yellow","created":"2026-12-04T00:00:00"},
- {"id":"n2","type":"link","tag":"YouTube","title":"YouTube Creator Academy","url":"https://www.youtube.com/creators/","text":"Retention & SEO refreshers.","color":"blue","created":"2026-12-04T00:00:00"},
- {"id":"n3","type":"note","tag":"PRISM+","title":"Promo reel structure","text":"0–3s hook shot → 3 feature close-ups → lifestyle → logo + CTA.","color":"cyan","created":"2026-12-04T00:00:00"},
- {"id":"n4","type":"note","tag":"PRISM+","title":"Shot list: Ceiling fan","text":"- Silent mode decibel test\n- App control close-up\n- Wide room lifestyle","color":"green","created":"2026-12-04T00:00:00"}
+  {
+    "id": "n1",
+    "type": "note",
+    "tag": "YouTube",
+    "title": "Thumbnail rule",
+    "text": "Big face + 3 words max + high-contrast rim light.",
+    "color": "yellow",
+    "created": "2026-12-04T00:00:00"
+  },
+  {
+    "id": "n2",
+    "type": "link",
+    "tag": "YouTube",
+    "title": "YouTube Creator Academy",
+    "url": "https://www.youtube.com/creators/",
+    "text": "Retention & SEO refreshers.",
+    "color": "blue",
+    "created": "2026-12-04T00:00:00"
+  }
 ]

@@ -15,21 +15,21 @@
       "color": "#ef4444",
       "subject_label": "Roblox Game / Map",
       "script_folder": "youtube",
-      "pipeline_notes": "Raw recording (/raw/youtube) → Auto Rough-Cut in Lab (silence removal) → cut leftover walking/loading → CapCut polish (punch-ins, SFX on reactions) → ALL-CAPS title + (Roblox Malaysia) + standard description. Target 12–22 min.",
+      "pipeline_notes": "Raw recording (/raw/youtube) → Auto Rough-Cut in Lab (silence removal) → cut leftover walking/loading → CapCut polish (punch-ins, SFX on reactions) → ALL-CAPS title + (Roblox Malaysia) + standard description. Target 8–15 min.",
       "title_template": "{title} (Roblox Malaysia)",
-      "description_template": "[2-sentence exciting Malay summary of the Roblox story/challenge in this video]\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (PRISM+ / Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi",
+      "description_template": "[2-sentence exciting Malay summary of the Roblox story/challenge in this video]\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi",
       "default_tags": [
         "roblox",
         "robloxmalaysia",
         "zaimi"
       ],
-      "script_template": "# {title}\n\n**Map / Game:** {subject}\n**Format:** Long (12–22 min, story-driven)\n**Title:** {title} (Roblox Malaysia)\n\n## Cold Open (0:00–0:05)\n- Moment paling kecoh: \n\n## Setup: Apa situasi dia? (0:05–1:00)\n- \"Korang, hari ni aku…\"\n\n## Conflict / Cabaran\n1. \n2. \n3. \n\n## Chaos & Reaksi (keep ALL banter)\n- \n\n## Twist / Payoff\n- \n\n## Outro\n- Jangan lupa LIKE, SHARE & SUBSCRIBE! + tease next video\n\n## Description summary (2 ayat BM)\n- \n",
+      "script_template": "# {title}\n\n**Map / Game:** {subject}\n**Format:** Long (8–15 min, story-driven)\n**Title:** {title} (Roblox Malaysia)\n\n## Cold Open (0:00–0:05)\n- Moment paling kecoh: \n\n## Setup: Apa situasi dia? (0:05–1:00)\n- \"Korang, hari ni aku…\"\n\n## Conflict / Cabaran\n1. \n2. \n3. \n\n## Chaos & Reaksi (keep ALL banter)\n- \n\n## Twist / Payoff\n- \n\n## Outro\n- Jangan lupa LIKE, SHARE & SUBSCRIBE! + tease next video\n\n## Description summary (2 ayat BM)\n- \n",
       "qc": [
         "Rough-cut done: silence, walking & loading cut; banter + plot beats kept tight",
         "Audio balanced: voice over game, screams not clipping, SFX not overpowering",
         "ALL-CAPS curiosity title + (Roblox Malaysia); 2-sentence BM summary + standard footer",
         "Thumbnail exported (1280×720): avatar reaction + threat, max 3 BM words",
-        "Full watch-through (12–22 min), no dead air, end screen set"
+        "Full watch-through (8–15 min), no dead air, end screen set"
       ]
     },
     {
@@ -42,7 +42,7 @@
       "script_folder": "youtube",
       "pipeline_notes": "Long video or raw (/raw/youtube) → Batch Shorts Slicer (9:16, ≤59s) → pick high-tension / funny / jumpscare moments → bold BM pop-up captions + comedic SFX cues → per-clip title_desc.md.",
       "title_template": "{title} (Roblox Malaysia) #shorts",
-      "description_template": "[2-sentence exciting Malay summary of the Roblox story/challenge in this video]\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (PRISM+ / Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi #shorts",
+      "description_template": "[2-sentence exciting Malay summary of the Roblox story/challenge in this video]\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi #shorts",
       "default_tags": [
         "roblox",
         "robloxmalaysia",
@@ -67,13 +67,13 @@
       "subject_label": "Product",
       "script_folder": "youtube",
       "pipeline_notes": "COMING SOON — product review / affiliate-link pipeline. Template ready.",
-      "title_template": "{title} (Roblox Malaysia)",
-      "description_template": "[2-sentence exciting Malay summary of the gear/setup in this video]\n\nDisclosure: Link affiliate, aku mungkin dapat komisen dari pembelian.\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (PRISM+ / Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#roblox #robloxmalaysia #zaimi",
+      "title_template": "{title}",
+      "description_template": "[2-sentence exciting Malay summary of the gear/setup in this video]\n\nDisclosure: Link affiliate, aku mungkin dapat komisen dari pembelian.\n\nHi aku Zaimi boleh panggil aku gbz/zai/zaimi/mi .. ikut korang! Welcome to Zaimi's channel, hope you all ENJOY!\nJangan lupa LIKE, SHARE & SUBSCRIBE!\n\nFollow Zaimi:\nTikTok: https://www.tiktok.com/@muhdzaimi143\nInstagram: https://www.instagram.com/gbzaimi/\n\nSetup & Gear (Affiliate - Coming Soon):\n[Placeholder for Monitor / Gear links]\n\n#SetupGaming #zaimi",
       "default_tags": [
-        "roblox",
-        "robloxmalaysia",
+        "SetupGaming",
         "zaimi",
-        "setup"
+        "gear",
+        "review"
       ],
       "script_template": "# {title}\n\n**Product:** {subject}\n**Affiliate link:** \n**Disclosure:** on-screen + description\n\n## Hook\n- \n\n## Unboxing / First look\n- \n\n## Pros\n- \n\n## Cons\n- \n\n## Verdict + who should buy\n- \n",
       "qc": [
@@ -82,39 +82,6 @@
         "Pros/cons balanced, claims verified",
         "SEO title + description + chapters written",
         "Full watch-through — no errors"
-      ]
-    },
-    {
-      "id": "prism",
-      "label": "PRISM+",
-      "group": "PRISM+",
-      "status": "active",
-      "color": "#22d3ee",
-      "subject_label": "Product",
-      "script_folder": "prism",
-      "categories": [
-        "Gaming Monitor",
-        "Smart TV",
-        "Air Conditioner",
-        "Ceiling Fan",
-        "Air Purifier"
-      ],
-      "pipeline_notes": "Product demo / unboxing / promo reel → CapCut edit → brand QC against PRISM+ bible.",
-      "title_template": "PRISM+ {subject} — {hook}",
-      "description_template": "Meet the PRISM+ {subject}. {hook}\n\n✨ Key features\n- \n- \n- \n\n🛒 Shop: {product_link}\n\n{hashtags}",
-      "default_tags": [
-        "PRISMplus",
-        "smarthome",
-        "tech",
-        "unboxing"
-      ],
-      "script_template": "# {title}\n\n**Product:** PRISM+ {subject}\n**Format:** Demo / Unboxing / Promo reel\n\n## Hook (0–3s)\n- \n\n## Key features (show, don't tell)\n1. \n2. \n3. \n\n## Lifestyle shot\n- \n\n## CTA\n- \n",
-      "qc": [
-        "Product name, model & specs verified against spec sheet",
-        "Brand logo, colors & fonts match PRISM+ bible",
-        "Key features demonstrated on-screen",
-        "Music licensed / royalty-free, levels balanced",
-        "CTA + product link correct; aspect ratio per platform"
       ]
     }
   ]

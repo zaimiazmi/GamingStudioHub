@@ -48,7 +48,7 @@ Keep root clean: only `CLAUDE.md`, `.gitignore`, `Launch_Dashboard.command`.
 | `highlights.py` | Smart Highlight Detector with 5 vibes (Mix, Panic, Funny, Epic via scene-change, Story via dialogue density): RMS spikes + Malay keywords → top-N non-overlapping windows (25–58s), starting 3s before the hook. Reason strings start with the `[VIBE TAG]`. |
 | `shortmeta.py` | Offline `_meta.md` generator: vibe-aware ALL-CAPS title, 2-sentence Malay description, socials footer, pinned `Nama Map`. |
 | `media.py` | ffmpeg/ffprobe/whisper helpers, rough-cut, Shorts slicer. Full Zoom 9:16 = CapCut scale math (`scale=-2:round(608*zoom/100)` → crop → pad to 1080x1920, default 315%) or blurred fit. Subtitles: ASS in the YouTube Shorts safe zone (`Alignment=2`, `MarginL=60`, `MarginR=150`, `MarginV=480`, auto-wrap); `.srt` always saved. Whisper gets ffmpeg-decoded audio (avoids PyAV `metadata_errors` bug). |
-| `archive.py` | Archive Batch Queue: status only (`pending` / `rough_cut` / `shorts`) in `/data/archive_tracker.json`. |
+| `archive.py` | Archive Batch Queue: status only (`pending` / `rough_cut` / `shorts`) in `/data/archive_tracker.json`. "Move Exports to Mac Trash": matches a source's exports by Lab naming, gathers them into `exports/Removed by Claude - <date time>/`, moves that folder to the macOS Trash (Finder, fallback `~/.Trash`), logs to `/data/trash_log.json`. Never permanent delete; never touches source files. |
 | `routes/lab.py`, `routes/system.py` | Lab jobs + archive endpoints; health (`/api/health`) and changelog (`/api/changelog`). |
 | `routes/brain.py` | Second Brain (`/api/brain`): daily check-ins, weekly targets (YouTube workspaces only), learnings → `/data/second_brain.json`; learnings also exported to `/data/learnings.md`. |
 | `routes/arsenal.py` | `/api/arsenal`: live status of MCP servers (`~/.claude.json`, `.mcp.json`), FFmpeg, Faster-Whisper, skills, tabs + trigger prompts. |
@@ -61,4 +61,5 @@ Keep root clean: only `CLAUDE.md`, `.gitignore`, `Launch_Dashboard.command`.
 ## Memory & skills
 - Start of session: read `/data/learnings.md` (channel rules from Second Brain) instead of re-reading the bible.
 - Local skills in `/.claude/skills/`: `cut-video` (Long 8–15 min tight cuts), `roblox-reels` (Shorts pacing/captions/meta). Self-written, offline.
-- Not installed: a codebase-memory MCP. Third-party installers are only run by the user, never by Claude. `file-organizer` was dropped (not needed).
+- **`codebase-memory` MCP** (`/tools/local_code_memory.py`, stdlib only, registered in `~/.claude.json`): use its `overview`, `list_routes`, `find_symbol`, `file_outline`, `search` tools to map the repo before reading whole files. Index auto-refreshes on file changes.
+- Third-party installers are only run by the user, never by Claude. `file-organizer` was dropped (not needed).

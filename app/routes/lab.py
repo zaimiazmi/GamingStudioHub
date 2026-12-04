@@ -1,5 +1,6 @@
 """Video Automation Lab: long rough-cut + batch Shorts slicer (background jobs)."""
 import re
+import subprocess
 import threading
 from pathlib import Path
 
@@ -104,6 +105,27 @@ def archive_scan():
         return err("Pick a valid archive folder")
     archive.scan(folder)
     return jsonify(archive.items())
+
+
+@bp.get("/archive/exports")
+def archive_exports():
+    path = request.args.get("path", "")
+    return jsonify([{"name": x.name, "folder": x.parent.name, "dir": x.is_dir()} for x in archive.exports(path)])
+
+
+@bp.post("/archive/trash")
+def archive_trash():
+    path = (request.get_json(force=True) or {}).get("path", "")
+    try:
+        entry = archive.trash_exports(path)
+    except (ValueError, OSError, subprocess.SubprocessError) as e:
+        return err("Move to Trash failed: {}".format(e))
+    return jsonify({"entry": entry, "items": archive.items(), "log": archive.trash_log()[:20]})
+
+
+@bp.get("/archive/trash-log")
+def archive_trash_log():
+    return jsonify(archive.trash_log()[:20])
 
 
 @bp.post("/archive/status")

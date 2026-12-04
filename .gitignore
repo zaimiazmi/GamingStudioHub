@@ -5,4 +5,5 @@ __pycache__/
 /backups/
 /exports/
 /raw/
-/tools/
+/tools/*
+!/tools/local_code_memory.py

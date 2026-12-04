@@ -1,5 +1,12 @@
 # Changelog
 
+## v2.2 — 2026-12-04
+- **🗑 Move Exports to Mac Trash** on Archive Queue rows marked Rough-Cut Done or Shorts Done. It finds that file's Lab exports (`exports/long/<name>_roughcut_*.mp4`, `exports/shorts/<name>_*/`), shows the exact list to confirm, gathers them into a `Removed by Claude - <date time>` folder and moves that folder to the macOS Trash (Finder, or `~/.Trash` when iCloud blocks Finder). Never deletes permanently; the source video is never touched.
+- **Trash log** under the Archive Queue (`data/trash_log.json`): time, source, folder name, items, and where it went.
+
+## v2.1 — 2026-12-04
+- **Codebase Memory MCP** (`tools/local_code_memory.py`): tiny offline MCP server, Python stdlib + `ast` only, no installs. Indexes every file, Python function/class, Flask route and frontend `/api` call. Tools: `overview`, `list_routes`, `find_symbol`, `file_outline`, `search`. Registered as `codebase-memory` in `~/.claude.json`; shows green in 🧰 Arsenal.
+
 ## v2.0 — 2026-12-04
 - **Tab 7: Second Brain** (`data/second_brain.json`): daily check-in & wins (recorded, edited, wins, blockers, brain dump), weekly targets for YouTube Long uploads, Shorts batches and Affiliate milestones, and channel learnings that auto-export to `data/learnings.md` for new Claude sessions.
 - **🧰 Arsenal** button in the top bar: live status of MCP servers, FFmpeg, Faster-Whisper, skills and all 7 tabs, with green `100% Offline` badges and 1-click **Copy Trigger Prompt**.

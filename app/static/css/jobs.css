@@ -1,0 +1,14 @@
+/* Top bar: ⚙️ Job tray (jobs.js) */
+.jobs-btn{position:relative;overflow:hidden}
+.jobs-btn.busy{border-color:var(--accent);color:var(--text)}
+.jobs-btn.low{border-color:var(--warn);color:var(--warn)}
+.jobs-btn .jb-bar{position:absolute;left:0;bottom:0;height:3px;background:var(--accent);transition:width .4s}
+.jobs-btn .spin{display:inline-block;animation:jbspin 2s linear infinite}
+@keyframes jbspin{to{transform:rotate(360deg)}}
+.jobs-panel{position:fixed;top:56px;right:16px;width:min(380px,calc(100vw - 32px));max-height:70vh;overflow-y:auto;z-index:60;
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:flex;flex-direction:column;gap:10px;box-shadow:0 10px 30px #0008}
+.jobs-panel[hidden]{display:none}
+.jp-ram{font-size:12px;color:var(--muted)}.jp-ram.low{color:var(--warn)}
+.jp-job .progress{margin:6px 0 4px;height:6px}
+.jp-job.done .progress div{background:var(--ok)}.jp-job.error .progress div,.jp-job.cancelled .progress div{background:var(--bad)}
+.jp-line{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Production Hub</title>
-  {% for f in ['base','layout','kanban','drawer','lab','editor','notebook','vault','brain','gallery','toolbox','recall','vocab','modal'] %}
+  {% for f in ['base','layout','kanban','drawer','lab','editor','notebook','vault','brain','gallery','toolbox','recall','vocab','jobs','modal'] %}
   <link rel="stylesheet" href="{{ url_for('static', filename='css/' + f + '.css') }}">
   {% endfor %}
 </head>
@@ -16,6 +16,7 @@
   <button class="btn" id="searchBtn">⌘K Search</button>
   <div class="spacer"></div>
   <div class="health" id="healthBadges" title="System Health &amp; Tools Status"></div>
+  <button class="btn jobs-btn" id="jobsBtn" title="Running jobs: progress, ETA, RAM" hidden></button><div class="jobs-panel" id="jobsPanel" hidden></div>
   <button class="btn danger stop-ram" id="stopRamBtn" title="Cancel running jobs, kill ffmpeg, unload AI models, free RAM" style="border-color:var(--bad);font-weight:600">🛑 Stop &amp; Free RAM</button>
   <button class="btn" id="newsBtn">What's New <span class="ver" id="verBadge">v2.0</span><i class="dot" id="newDot" hidden></i></button>
   <button class="btn" id="recallBtn" title="Chat &amp; Session Recall — resume an AI chat">💬 Recall</button>
@@ -252,7 +253,7 @@
 <dialog id="toolModal"><div id="toolBody"></div></dialog>
 <div id="toast"></div>
 
-{% for f in ['core','toast','header','health','kanban','drawer','lab','archive','markdown','studio','notebook','vault','prompts','search','changelog','brain','arsenal','gallery','qr','toolbox-tools','toolbox','recall','vocab','manual','main'] %}
+{% for f in ['core','toast','header','health','kanban','drawer','lab','archive','markdown','studio','notebook','vault','prompts','search','changelog','brain','arsenal','gallery','qr','toolbox-tools','toolbox','recall','vocab','manual','jobs','main'] %}
 <script src="{{ url_for('static', filename='js/' + f + '.js') }}"></script>
 {% endfor %}
 </body>

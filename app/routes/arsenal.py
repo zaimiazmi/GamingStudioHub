@@ -17,7 +17,8 @@ HOME = Path.home()
 HF_HUB = HOME / ".cache" / "huggingface" / "hub"
 MODEL_ROLES = {"gemma-4-12B-it-4bit": "Titler #1 (vision)", "Qwen3.5-9B-MLX-4bit": "Titler #2 (vision)",
                "Qwen2.5-7B-Instruct-4bit": "Titler legacy", "Qwen2.5-3B-Instruct-4bit": "Titler legacy", "gemma-3-12b-it-4bit": "old, not used",
-               "faster-whisper-large-v3-turbo": "Whisper (default)"}
+               "faster-whisper-large-v3-turbo": "Whisper (default)", "faster-whisper-base": "Whisper (fast option)",
+               "faster-whisper-small": "Whisper (spare)", "faster-whisper-tiny": "Whisper (spare)"}
 
 
 def code_memory_stats():
@@ -40,9 +41,10 @@ def local_models():
     """[(repo short name, GB on disk, complete?)] for every model in the Hugging Face cache."""
     from .. import llm_titler
     out = []
-    for d in sorted(HF_HUB.glob("models--*")):
+    for d in sorted(HF_HUB.glob("models--*")):  # each model counted once, shared blobs resolved
         repo = d.name[len("models--"):].replace("--", "/")
-        size = sum(f.stat().st_size for f in d.rglob("*") if f.is_file() and not f.is_symlink())
+        real = {f.resolve() for f in d.rglob("*") if f.is_file()}  # newer hf CLI keeps blobs in a shared store behind symlinks
+        size = sum(f.stat().st_size for f in real if f.exists())
         if size < 50 * 1024 * 1024:  # empty stubs (e.g. whisper tiny refs)
             continue
         llm = repo in llm_titler.VISION_MODELS + llm_titler.MODELS or "gemma" in repo.lower() or "qwen" in repo.lower()
@@ -57,6 +59,13 @@ def models_detail():
     rows = ["{} {} — {:.1f} GB · {}".format("✅" if ok else "⏳ downloading/incomplete,", n, gb, MODEL_ROLES.get(n, "other"))
             for n, gb, ok in ms]
     return "100% Offline, in ~/.cache/huggingface. " + " | ".join(rows) + " | Total {:.1f} GB.".format(sum(gb for _, gb, _ in ms))
+
+
+def learn_detail():
+    from .. import title_memory
+    st = title_memory.stats()
+    return ("data/title_learnings.json: {total} Shorts learned ({edited} you edited, {approved} you approved as-is). Every Title / Description you copy in the "
+            "Live Export Gallery is saved as your final version; the next batch shows the newest ones to Gemma 4 / Qwen3.5 as style examples.").format(**st)
 
 
 def titler_status():
@@ -154,6 +163,8 @@ def arsenal():
              "In the Live Export Gallery, click ✨ Whole batch on my latest Shorts folder to regenerate titles, descriptions and file names offline."),
         item("Local AI Models on this Mac", "Engine", any(ok for _, _, ok in local_models()), models_detail(),
              "List my local AI models in ~/.cache/huggingface with sizes, and move any old unused ones to the Mac Trash (show me the list first)."),
+        item("🧠 Learn From My Edits", "Workspace", True, learn_detail(),
+             "Show me what the titler learned from my Gallery edits in data/title_learnings.json, and which corrections it repeats most."),
         item("Whisper Typo Fix & Slang Map", "Workspace", (DATA / "malay_slang_map.json").is_file(),
              "data/malay_slang_map.json ({} fixes, e.g. sabatlah → sabarlah, botang → butang). Cleans subtitles, titles, descriptions and the transcript the titler reads. Edit in Script & Bible Studio → Bibles.".format(
                  max(0, len(json.loads((DATA / "malay_slang_map.json").read_text("utf-8"))) - 1) if (DATA / "malay_slang_map.json").is_file() else 0),

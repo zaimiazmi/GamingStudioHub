@@ -121,12 +121,12 @@ def _best_sentence(transcript):
     return max(sents, key=lambda s: (sum(k in s.lower() for k in KEYWORDS) + s.count("!"), min(len(s.split()), 14)), default="")
 
 
-def refine(tis, clips, log=lambda *a, **k: None):
+def refine(tis, clips, log=lambda *a, **k: None, prog=None):
     """Upgrade each analyze() result with the Qwen2.5-3B local LLM (MLX); without MLX, ground it in the best spoken sentence."""
     from . import llm_titler
     if llm_titler.available():
         log("Loading Local Titler (Gemma 4 vision → Qwen3.5 fallback, MLX, 100% offline) for {} clips…".format(len(clips)))
-    res = llm_titler.run(clips, log) or [None] * len(clips)
+    res = llm_titler.run(clips, log, prog=prog) or [None] * len(clips)
     used = set()
     for ti, c, r in zip(tis, clips, res):
         if r:

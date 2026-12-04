@@ -4,7 +4,7 @@ from pathlib import Path
 
 from flask import Blueprint, abort, jsonify, request, send_file
 
-from .. import archive, malay_titler, media, shortmeta
+from .. import archive, malay_titler, media, shortmeta, title_memory
 from ..config import EXPORTS_LONG, EXPORTS_SHORTS
 from ..store import err
 from .lab import start_job
@@ -131,7 +131,7 @@ def regen(videos, log, prog):
     """✨ Fix / Regenerate Metadata: new title, description and ZAIMI_ slug for already-rendered Shorts (no re-render)."""
     ctx = [clip_context(v) for v in videos]
     tis = [malay_titler.analyze(c["transcript"], {"ocr": c["ocr"]}, c["reason"], 0, 30) for _, _, c in ctx]
-    malay_titler.refine(tis, [c for _, _, c in ctx], log)
+    malay_titler.refine(tis, [c for _, _, c in ctx], log, lambda v: prog(0.9 * v))  # titler = 0–90%, renames = 90–100%
     out = []
     for i, (v, (md, text, _), ti) in enumerate(zip(videos, ctx, tis)):
         if md.is_file():
@@ -150,7 +150,7 @@ def regen(videos, log, prog):
             log("{} · title updated".format(v.stem))
         log("  {}".format(ti["title"]))
         out.append(new + ".mp4")
-        prog((i + 1) / len(videos))
+        prog(0.9 + 0.1 * (i + 1) / len(videos))
     return out
 
 
@@ -162,3 +162,26 @@ def regen_meta():
         return err("Only Shorts have _meta.md to regenerate")
     videos = sorted(video.parent.glob("*.mp4")) if d.get("batch") else [video]
     return jsonify({"job": start_job("regen", lambda log, prog: regen(videos, log, prog))})
+
+
+@bp.post("/learn")
+def learn():
+    """🧠 Learn from my edits: a copied Short title/description = Zaimi's final version → saved to _meta.md + title_learnings.json."""
+    d = request.get_json(force=True) or {}
+    video = safe(d.get("id", ""))
+    field = {"title": "title", "description": "desc"}.get(d.get("field"))
+    text = (d.get("text") or "").strip()
+    if not video.is_file() or video.parent.parent != EXPORTS_SHORTS or not field or not text:
+        return jsonify({"learned": False})
+    md = Path(str(video.with_suffix("")) + "_meta.md")
+    meta = parse_meta(md)
+    ai = meta["title" if field == "title" else "description"]
+    if md.is_file() and text != ai:  # keep his edit on disk so the Gallery shows it next time
+        head = "Title" if field == "title" else "Description"
+        body = md.read_text("utf-8")
+        body = re.sub(r"(^## " + head + r"\s*\n)(.*?)(?=^## |\Z)", lambda m: m.group(1) + text + "\n\n", body, count=1, flags=re.S | re.M)
+        md.write_text(body, "utf-8")
+    ctx = clip_context(video)[2]
+    row = title_memory.record(video.parent.name + "/" + re.sub(r"^\d{2}_|_\d{2}m\d{2}s$", "", video.stem), field, ai, text, ctx["source"], ctx["transcript"])
+    return jsonify({"learned": bool(row), "edited": bool(row and row.get("edited")), "stats": title_memory.stats()})
+

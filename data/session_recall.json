@@ -1,5 +1,44 @@
 [
   {
+    "id": "cc-20261204-ram-safe-titler",
+    "title": "v4.5 RAM-Safe AI Titler + Job Tray",
+    "tag": "Claude Code",
+    "date": "2026-12-04",
+    "summary": "Mac restarted after 2 Whole-batch regens each loaded Gemma 4 12B (~8 GB wired) on an 18 GB Mac. llm_titler.run now holds a threading lock (queue), _fits() checks kern.memorystatus_level free RAM vs weights×1.15+1+1.5 GB before loading, mx cache limit 512 MB, prog() per clip. GET /api/lab/jobs + jobs.js/jobs.css top-bar tray; gallery progress bar + ETA.",
+    "decisions": [
+      "One titler at a time, others queue",
+      "Free RAM = macOS memorystatus_level (vm_stat undercounts)",
+      "Headroom 1.5 GB; fall back to smaller model / transcript titles instead of crashing"
+    ],
+    "next_steps": [
+      "Run Whole batch on 2 folders and watch the tray queue them",
+      "Optionally pass prog into the Shorts slicer titler step (media.py)"
+    ],
+    "prompt": "Continue from v4.5 RAM-safe titler + job tray in GamingStudioHub.",
+    "created": "2026-12-04T21:24:51",
+    "updated": "2026-12-04T21:24:51"
+  },
+  {
+    "id": "cc-20261204-learn-edits",
+    "title": "v4.4 Learn From My Edits + Gemma/Qwen Collab",
+    "tag": "Claude Code",
+    "date": "2026-12-04",
+    "summary": "Gallery Copy on a Short's title/desc → POST /api/gallery/learn → _meta.md + data/title_learnings.json (app/title_memory.py). llm_titler adds title_memory.prompt_block() to the system prompt. Worker: Gemma 4 all clips → unload → Qwen3.5 rescues failed/flawed clips. Old models in Trash.",
+    "decisions": [
+      "Copy = final version (edited or approved)",
+      "Style examples in prompt, no fine-tune yet",
+      "Fine-tune Qwen (mlx-lm LoRA) only after 100+ learned titles"
+    ],
+    "next_steps": [
+      "Restart dashboard, regenerate Grandpa batch, edit+copy titles to seed learnings",
+      "Fix truncated titles when an odd word is dropped (e.g. 'SAMPAI TAK')",
+      "Optional: AI cut plan for Long-Form (Gemma 4)"
+    ],
+    "prompt": "Check data/title_learnings.json and tune the titler (app/llm_titler.py + app/title_memory.py) from my edits.",
+    "created": "2026-12-04T21:05:14",
+    "updated": "2026-12-04T21:05:14"
+  },
+  {
     "id": "cc-20261204-gemma4-arsenal",
     "title": "v4.3 Gemma 4 Vision Titler + Arsenal Live Status",
     "tag": "Claude Code",

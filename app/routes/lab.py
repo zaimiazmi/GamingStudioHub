@@ -81,6 +81,21 @@ def get_tools():
     return jsonify(media.tools())
 
 
+@bp.get("/jobs")
+def jobs():
+    """Top-bar job tray: running jobs + ones that ended in the last 3 min, with live RAM."""
+    from .. import llm_titler
+    now, rows = time.time(), []
+    for j in JOBS.values():
+        if j["status"] == "running" or now - (j["ended"] or now) < 180:
+            line = next((m for m in reversed(j["log"]) if m.strip()), "")
+            rows.append({"id": j["id"], "kind": j["kind"], "status": j["status"], "progress": j["progress"], "error": j["error"],
+                         "elapsed": (j["ended"] or now) - j["started"], "line": line[:160], "queued": "⏳ Queued" in line})
+    rows.sort(key=lambda r: (r["status"] != "running", -r["elapsed"]))
+    return jsonify({"jobs": rows, "ram": {"free_gb": round(llm_titler.free_gb(), 1), "total_gb": round(llm_titler.total_gb(), 1),
+                                          "hub_mb": round(media.rss_mb())}})
+
+
 @bp.get("/job/<jid>")
 def job(jid):
     j = JOBS.get(jid)

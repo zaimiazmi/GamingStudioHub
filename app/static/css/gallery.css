@@ -13,3 +13,4 @@
 .ga-job{max-height:90px}
 .ga-cnt{font-variant-numeric:tabular-nums;color:var(--ok);font-size:11px}.ga-cnt.warn{color:var(--warn)}.ga-cnt.over{color:var(--bad);font-weight:700}
 .ga-body > .row-h:last-child{flex-wrap:wrap;justify-content:flex-start}
+.ga-prog{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}.ga-prog .progress{flex:1;margin:0;height:6px}

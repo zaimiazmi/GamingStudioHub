@@ -1,13 +1,13 @@
 {
   "pinned": [],
   "recent": [
+    "studio:gallery",
+    "tab:brain",
     "tab:pipeline",
     "studio:archive",
     "studio:slice",
     "tab:notebook",
     "tab:lab",
-    "tab:brain",
-    "studio:gallery",
     "studio:recall",
     "tab:prompts",
     "tab:vault",
@@ -17,10 +17,10 @@
   "counts": {
     "studio:longform": 2,
     "studio:slice": 17,
-    "tab:brain": 3,
+    "tab:brain": 4,
     "tab:prompts": 3,
     "studio:archive": 27,
-    "studio:gallery": 14,
+    "studio:gallery": 18,
     "tab:vault": 2,
     "tab:pipeline": 3,
     "tab:lab": 5,
@@ -34,10 +34,10 @@
   "last_used": {
     "studio:longform": "2026-12-04T11:02:08",
     "studio:slice": "2026-12-04T18:33:12",
-    "tab:brain": "2026-12-04T17:27:09",
+    "tab:brain": "2026-12-04T20:27:52",
     "tab:prompts": "2026-12-04T14:30:10",
     "studio:archive": "2026-12-04T18:53:09",
-    "studio:gallery": "2026-12-04T15:16:11",
+    "studio:gallery": "2026-12-04T21:13:58",
     "tab:vault": "2026-12-04T14:30:09",
     "tab:pipeline": "2026-12-04T20:22:36",
     "tab:lab": "2026-12-04T17:27:13",
@@ -63,7 +63,8 @@
     "tab:brain": {
       "11": 1,
       "14": 1,
-      "17": 1
+      "17": 1,
+      "20": 1
     },
     "tab:prompts": {
       "11": 2,
@@ -81,7 +82,9 @@
       "11": 5,
       "13": 1,
       "14": 7,
-      "15": 1
+      "15": 1,
+      "20": 1,
+      "21": 3
     },
     "tab:vault": {
       "11": 1,
@@ -117,6 +120,6 @@
     }
   },
   "modes": {
-    "studio": 88
+    "studio": 93
   }
 }

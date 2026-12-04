@@ -266,7 +266,25 @@ def fix_slang(words, pairs=None):
         else:
             out.append(words[i])
             i += 1
-    return out
+    return fix_context_words(out)
+
+
+FAMILY = {"atuk", "atok", "tok", "nenek", "opah", "wan", "datuk", "grandpa", "granny", "grandma", "cucu"}
+
+
+def fix_context_words(words, window=40):
+    """Whisper's 'cucun' by context: repeated (cucun cucun) → susun; atuk/nenek… within ±40 words → cucu; else susun."""
+    norm = [_norm(w.word) for w in words]
+    for i, n in enumerate(norm):
+        if n != "cucun":
+            continue
+        rep = (i and norm[i - 1] in ("cucun", "susun")) or (i + 1 < len(norm) and norm[i + 1] == "cucun")
+        fam = any(x in FAMILY for x in norm[max(0, i - window):i + window])
+        new = "susun" if rep or not fam else "cucu"
+        w = words[i].word
+        words[i] = SimpleNamespace(word=re.sub(r"(?i)cucun", new.upper() if w.strip().isupper() else new.capitalize() if w.strip()[:1].isupper() else new, w),
+                                   start=words[i].start, end=words[i].end, probability=getattr(words[i], "probability", 1.0))
+    return words
 
 
 def _mmss(t):

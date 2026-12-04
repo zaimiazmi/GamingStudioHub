@@ -1,7 +1,19 @@
 # Changelog
 
+## v4.5 — 2026-12-04 · RAM-Safe AI Titler + ⚙️ Live Job Tray
+- **No more Mac crash from 2 batches:** only **one AI titler runs at a time**. Press ✨ Whole batch on a second folder and it waits in a queue ("⏳ Queued…") instead of loading a second 8 GB model.
+- **Low RAM guard:** before Gemma 4 / Qwen3.5 load, the Hub checks free RAM (same number as Activity Monitor). Not enough → it uses the smaller model, then transcript titles, and logs why. MLX no longer keeps old GPU buffers between clips.
+- **⚙️ Job tray in the top bar:** shows every running job with progress %, time left, last step, RAM free and 🛑 Stop. Toast when a job finishes, even on another tab. Turns orange when RAM is low.
+- **Gallery progress bar:** ✨ Fix / Whole batch now shows a real per-clip progress bar with time left.
+
+## v4.4 — 2026-12-04 · 🧠 Learn From My Edits + Gemma/Qwen Collab
+- **The titler learns from you:** in the Live Export Gallery, edit a Short's Title or Description and press **Copy**. Your version is saved to its `_meta.md` and to `data/title_learnings.json` (copying unchanged = approved). Every next batch shows Gemma 4 / Qwen3.5 your newest titles, your AI→you corrections and your descriptions as style examples. The toast says "🧠 AI learned your edit".
+- **Collab:** Gemma 4 titles every clip, then unloads; **Qwen3.5 redoes only the clips Gemma failed or left flawed** (one model in RAM at a time). Lab log: "Collab: Qwen3.5 rescues N clip(s)".
+- Old Qwen2.5-7B/3B and the partial Gemma 3 download (7.8 GB) moved to the Mac Trash. Arsenal shows real model sizes and a **🧠 Learn From My Edits** counter. "Atok" spelling now also counts as the atuk villain.
+
 ## v4.3 — 2026-12-04 · Gemma 4 Vision Titler + Arsenal Live Status
 - **🧠 New local AI:** titles are written by **Google Gemma 4 12B** (Apr 2026) that *looks at 3 frames of every clip* plus the transcript and on-screen text. **Qwen3.5 9B** (also vision) is the backup. Old Qwen2.5 is only used if still on disk, and a model is never downloaded in the middle of a batch.
+- **"cucun" by context:** Whisper's *cucun* becomes **susun** when repeated (cucun cucun → susun-susun) or when no family word is near, and **cucu** when atuk / nenek / tok / opah is in the clip. Applied to subtitles, titles and descriptions.
 - **🧰 Arsenal shows everything live:** Codebase Memory (files, functions, API routes, last code change), **Local AI Titler** (which model a batch will use right now), **Local AI Models on this Mac** (each model's size, ✅ ready / ⏳ downloading, total GB) and the **Whisper Typo Fix & Slang Map**.
 
 ## v4.2 — 2026-12-04 · Villain-Aware Titles + Typo Fixes

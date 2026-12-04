@@ -11,9 +11,17 @@ function gaCard(c, i) {
       ${GA_FIELDS.map(([k, label, rows]) => `<label>${label}${k === "title" ? ` <span class="ga-cnt">${[...(val(k) || "")].length}/100</span>` : ""}<textarea data-f="${k}" rows="${rows}" placeholder="${c.kind === "long" ? "No _meta.md for rough-cuts. Type or paste here." : ""}">${esc(val(k))}</textarea>
         <button type="button" class="btn ga-copy" data-copy="${k}">Copy ${label.split(" /")[0]}</button></label>`).join("")}
       ${c.thumbs.length ? `<div class="ga-thumbs">${c.thumbs.map(t => `<a href="${gaUrl(t)}" target="_blank" title="${esc(t.split("/").pop())}"><img src="${gaUrl(t)}" loading="lazy"></a>`).join("")}</div>` : ""}
+      <div class="ga-prog" hidden><div class="progress"><div style="width:0%"></div></div><span class="ga-pct"></span></div>
       <div class="job ga-job" hidden></div>
       <div class="row-h">${c.kind === "short" ? `<button type="button" class="btn" data-act="regen" title="New title, description and file name from the clip's transcript + on-screen text (Gemma 4 → Qwen3.5 local AI, sees the frames, offline). No re-render.">✨ Fix / Regenerate Metadata</button><button type="button" class="btn" data-act="regen" data-batch="1" title="Same, for every clip in ${esc(c.folder)}">✨ Whole batch</button>` : ""}<button type="button" class="btn" data-act="frames">🖼 Grab 5 Sharp Frames</button><button type="button" class="btn danger" data-act="trash">🗑 Move to Mac Trash</button></div>
     </div></div>`;
+}
+function gaPct(j) {  // "37% · ~4m left" from progress + elapsed
+  const p = j.progress || 0, last = [...(j.log || [])].reverse().find(Boolean) || "";
+  if (j.status !== "running") return j.status === "done" ? "100% ✓ done" : j.status === "cancelled" ? "🛑 stopped" : "✗ " + (j.error || "error");
+  if (last.includes("⏳ Queued")) return "⏳ Queued, waiting for the other batch";
+  const left = p > 0.03 ? j.elapsed * (1 - p) / p : 0;
+  return `${Math.round(p * 100)}%` + (left ? ` · ~${left < 90 ? Math.round(left) + "s" : Math.round(left / 60) + "m"} left` : " · loading AI model…");
 }
 function renderGallery() {
   const n = k => GA.cards.filter(c => c.kind === k).length;
@@ -38,16 +46,24 @@ $("#gaGrid").onclick = async e => {
     const text = $(`textarea[data-f="${cp.dataset.copy}"]`, el).value.trim();
     if (!text) return toast("Nothing to copy yet", "err");
     const label = cp.textContent.replace(/^Copy /, "");
-    await copy(text, cp); return toast(`${label} copied ✓`, "ok");
+    await copy(text, cp);
+    if (c.kind === "short" && (cp.dataset.copy === "title" || cp.dataset.copy === "description")) {  // 🧠 copied = your final version → the AI learns it
+      try {
+        const r = await api("/api/gallery/learn", "POST", { id: c.id, field: cp.dataset.copy, text });
+        if (r.learned) { c.meta[cp.dataset.copy] = text; return toast(`${label} copied ✓ · 🧠 AI ${r.edited ? "learned your edit" : "noted your approval"} (${r.stats.total} learned)`, "ok"); }
+      } catch (x) { /* learning never blocks copying */ }
+    }
+    return toast(`${label} copied ✓`, "ok");
   }
   const b = e.target.closest("[data-act]"); if (!b) return;
   if (b.dataset.act === "frames" || b.dataset.act === "regen") {
-    const box = $(".ga-job", el); box.hidden = false;
+    const box = $(".ga-job", el), pg = $(".ga-prog", el); box.hidden = false; pg.hidden = false;
     const regen = b.dataset.act === "regen";
     b.disabled = true;
     try {
       const r = regen ? await api("/api/gallery/regen", "POST", { id: c.id, batch: !!b.dataset.batch }) : await api("/api/gallery/frames", "POST", { id: c.id });
-      const wait = async () => { const j = await api("/api/lab/job/" + r.job); box.textContent = (j.log || []).join("\n");
+      const wait = async () => { const j = await api("/api/lab/job/" + r.job); box.textContent = (j.log || []).join("\n"); box.scrollTop = box.scrollHeight;
+        $(".progress div", pg).style.width = Math.round(j.progress * 100) + "%"; $(".ga-pct", pg).textContent = gaPct(j);
         if (j.status === "running") return setTimeout(wait, 1200);
         b.disabled = false;
         if (j.status === "done") { toast(regen ? "Metadata regenerated ✓" : "5 frames saved to exports/thumbnails", "ok"); loadGallery(); } else toast(j.error || (regen ? "Regenerate failed" : "Frame grab failed"), "err"); };

@@ -10,7 +10,13 @@ import re
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 from pathlib import Path
+
+_LOCK = threading.Lock()  # one titler (one big model in RAM) at a time; other batches queue
+HEADROOM_GB = 1.5         # keep this much RAM for macOS + Safari when a model loads
+_SIZES = {}
 
 # vision models (mlx-vlm), tried in order; a model that isn't fully downloaded is skipped (never downloads mid-batch)
 VISION_MODELS = ["mlx-community/gemma-4-12B-it-4bit",   # Google Gemma 4 12B (Apr 2026): best Malay + sees the clip's frames
@@ -72,7 +78,7 @@ _UNIT_RE = re.compile(r"(?<![\w-])\d[\d.,]*\s*(?:" + UNITS + r")(?![\w-])|(?<![\
 
 
 # who Zaimi runs from / fights, read from the video name, his own words and on-screen text → plain Malay role word
-VILLAINS = [(r"grand ?pa|grandfather|granddad|grandad|atuk|tok wan|datuk", "atuk"), (r"granny|grandma|grandmother|nenek|opah", "nenek"),
+VILLAINS = [(r"grand ?pa|grandfather|granddad|grandad|atuk|atok|tok wan|datuk", "atuk"), (r"granny|grandma|grandmother|nenek|opah", "nenek"),
             (r"pontianak", "pontianak"), (r"pocong", "pocong"), (r"toyol", "toyol"), (r"ghost|hantu|spirit|phantom", "hantu"),
             (r"zombie|zombi", "zombi"), (r"clown|badut", "badut"), (r"killer|murderer|psycho|pembunuh", "pembunuh"),
             (r"teacher|cikgu|baldi|principal", "cikgu"), (r"police|cop\b|polis", "polis"), (r"locust|belalang", "belalang"), (r"guard|warden|prison|penjara|jail", "pengawal penjara"),
@@ -147,7 +153,19 @@ def _typos():
     return {k.lower(): v for k, v in d.items() if not k.startswith("_") and isinstance(v, str) and k.lower() != v.lower()}
 
 
-def fix_typos(text, m=None):
+FAMILY_RE = r"(?i)\b(atuk|atok|tok|nenek|opah|wan|datuk|grandpa|granny|grandma)\b"
+
+
+def fix_cucun(text, context=None):
+    """'cucun' by context: repeated (cucun cucun / cucu-cucun) → susun-susun; atuk/nenek… in the clip → cucu; else susun."""
+    case = lambda src, w: w.upper() if src.isupper() else w.capitalize() if src[:1].isupper() else w
+    t = re.sub(r"(?i)\b(?:cucun|cucu|susun)(?:[\s-]+cucun)+\b|\bcucun(?:[\s-]+(?:cucun|cucu))+\b", lambda x: case(x.group(0), "susun-susun"), text)
+    w = "cucu" if re.search(FAMILY_RE, context if context is not None else text) else "susun"
+    return re.sub(r"(?i)\bcucun\b", lambda x: case(x.group(0), w), t)
+
+
+def fix_typos(text, m=None, context=None):
+    text = fix_cucun(text or "", context)
     m = _typos() if m is None else m
     if not m or not text:
         return text or ""
@@ -288,12 +306,12 @@ def clean(raw, source="", c=None):
     c = c or {}
     noun, tr = noun_for(c), (c.get("transcript") or "").lower()
     ocr_only = {w for x in c.get("ocr") or [] for w in re.findall(r"[A-Za-z]{4,}", x) if w.lower() not in tr and w.lower() not in ROLE_WORDS and not villain(w)} | spoken_names(c)
-    title = malaysian(re.sub(r"\s*\(ROBLOX MALAYSIA\).*$|#\w+", "", str(d.get("title") or "").upper().replace("_", " "), flags=re.I)).strip(" -—")
+    title = malaysian(re.sub(r"\s*\(ROBLOX MALAYSIA\).*$|#\w+", "", fix_cucun(str(d.get("title") or ""), c.get("transcript") or "").upper().replace("_", " "), flags=re.I)).strip(" -—")
     title, f1 = generalize(re.sub(BIGNUM, "BERJUTA", re.sub(r"\bKITA\b", "AKU", title)), noun, ocr_only)
     odd = odd_words(title, c)
     title = " ".join(w for w in title.split() if not any(o == re.sub(r"[^a-z]", "", w.lower()) for o in odd))  # drop made-up words
     f1 += len(odd) + 3 * _copies_example(title) + len(invented(title, c))
-    desc, f2 = generalize(re.sub(r"\b([Kk])ita\b", lambda m: "Aku" if m.group(1) == "K" else "aku", malaysian(str(d.get("desc") or ""))), noun, ocr_only)
+    desc, f2 = generalize(re.sub(r"\b([Kk])ita\b", lambda m: "Aku" if m.group(1) == "K" else "aku", malaysian(fix_cucun(str(d.get("desc") or ""), (c or {}).get("transcript") or ""))), noun, ocr_only)
     slug = _words(generalize(" ".join(slug), noun, ocr_only)[0], 3) or slug
     desc = re.sub(BIGNUM, "berjuta", desc)
     f2 += len(invented(desc, c))
@@ -313,6 +331,50 @@ def _cached(repo):
         return True
     except Exception:
         return False
+
+
+def free_gb():
+    """RAM macOS can hand out right now, in GB: its own "memory free %" (= Activity Monitor's pressure gauge), else vm_stat."""
+    try:
+        pct = int(subprocess.run(["sysctl", "-n", "kern.memorystatus_level"], capture_output=True, text=True, timeout=5).stdout)
+        if 0 < pct <= 100:
+            return total_gb() * pct / 100
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    try:
+        out = subprocess.run(["vm_stat"], capture_output=True, text=True, timeout=5).stdout
+        page = int(re.search(r"page size of (\d+)", out).group(1))
+        n = sum(int(re.search(r"Pages {}:\s+(\d+)".format(k), out).group(1)) for k in ("free", "inactive", "speculative", "purgeable"))
+        return n * page / 1e9
+    except (OSError, ValueError, AttributeError, subprocess.SubprocessError):
+        return 99.0  # unknown → don't block
+
+
+def total_gb():
+    try:
+        return int(subprocess.run(["sysctl", "-n", "hw.memsize"], capture_output=True, text=True, timeout=5).stdout) / 1e9
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return 0.0
+
+
+def need_gb(repo):
+    """RAM a model needs once loaded ≈ weights on disk × 1.15 + 1 GB working memory + headroom."""
+    if repo not in _SIZES:
+        try:
+            from huggingface_hub import snapshot_download
+            d = Path(snapshot_download(repo, local_files_only=True))
+            _SIZES[repo] = sum(f.stat().st_size for f in d.rglob("*") if f.is_file()) / 1e9
+        except Exception:
+            _SIZES[repo] = 0.0
+    return _SIZES[repo] * 1.15 + 1 + HEADROOM_GB
+
+
+def _fits(repo):
+    need, free = need_gb(repo), free_gb()
+    if free >= need:
+        return True
+    print("WARN {} needs ~{:.1f} GB RAM, only {:.1f} GB free (low RAM guard)".format(repo.split("/")[-1], need, free), file=sys.stderr, flush=True)
+    return False
 
 
 def _ff(name):
@@ -348,16 +410,17 @@ VISION_NOTE = ("\nAttached: {n} screenshots from this clip. Look at them to see 
                "The transcript is still the truth about what happened; never describe something you cannot see or hear.")
 
 
-def _backend():
-    """Load the best local model: Gemma 4 12B → Qwen3.5 9B (vision, mlx-vlm) → Qwen2.5 legacy (mlx-lm, if on disk). Returns (name, gen(msgs, images) → str, free())."""
+def _backend(skip=()):
+    """Load the best local model not in skip: Gemma 4 12B → Qwen3.5 9B (vision, mlx-vlm) → Qwen2.5 legacy (mlx-lm, if on disk).
+    Returns (name, gen(msgs, images) → str), or (None, None) when nothing else can be loaded."""
     for vname in (VISION_MODELS if importlib.util.find_spec("mlx_vlm") else []):
-        if not _cached(vname):
+        if vname in skip or not _cached(vname) or not _fits(vname):
             continue
         try:
             from mlx_vlm import generate as vgen, load as vload
             model, proc = vload(vname)
 
-            def gen(msgs, images=()):
+            def gen(msgs, images=(), model=model, proc=proc):
                 ms = [{"role": m["role"], "content": ([{"type": "image"} for _ in images] if j == len(msgs) - 1 else [])
                        + [{"type": "text", "text": m["content"]}]} for j, m in enumerate(msgs)]
                 try:  # Qwen3.5 thinks out loud by default → off (titles need no reasoning, and it is 3x faster)
@@ -366,80 +429,130 @@ def _backend():
                     prompt = proc.apply_chat_template(ms, add_generation_prompt=True, tokenize=False)
                 r = vgen(model, proc, prompt, image=list(images) or None, max_tokens=240, temperature=0.3, verbose=False)
                 return re.sub(r"(?s)<think>.*?</think>", "", getattr(r, "text", r))
-            return vname, gen, lambda: None
+            return vname, gen
         except Exception as e:  # not enough RAM / bad download → next model
             print("WARN {} failed: {}".format(vname, e), file=sys.stderr, flush=True)
-    from mlx_lm import generate, load
-    from mlx_lm.sample_utils import make_sampler
     for name in MODELS:
-        if not _cached(name):  # removed from disk → never re-download mid-batch
+        if name in skip or not _cached(name) or not _fits(name):  # removed from disk → never re-download mid-batch
             continue
         try:
+            from mlx_lm import generate, load
+            from mlx_lm.sample_utils import make_sampler
             model, tok = load(name)
-            break
-        except Exception as e:  # 7B missing / not enough RAM → emergency 3B
-            print("WARN {} failed: {}".format(name, e), file=sys.stderr, flush=True)
-    else:
-        raise SystemExit("no local model could be loaded")
-    sampler = make_sampler(temp=0.3)
+            sampler = make_sampler(temp=0.3)
 
-    def gen(msgs, images=()):
-        return generate(model, tok, prompt=tok.apply_chat_template(msgs, add_generation_prompt=True, tokenize=False),
-                        max_tokens=240, sampler=sampler, verbose=False)
-    return name, gen, lambda: None
+            def gen(msgs, images=(), model=model, tok=tok):
+                return generate(model, tok, prompt=tok.apply_chat_template(msgs, add_generation_prompt=True, tokenize=False),
+                                max_tokens=240, sampler=sampler, verbose=False)
+            return name, gen
+        except Exception as e:  # not enough RAM → next one
+            print("WARN {} failed: {}".format(name, e), file=sys.stderr, flush=True)
+    return None, None
+
+
+def _title_clip(gen, c, i, used, vision, tmp):
+    """One clip → cleaned {slug, title, desc, complete} or None (3 tries + editor pass)."""
+    imgs = _frames(c, tmp, i) if vision else []
+    msgs = [{"role": "system", "content": PERSONA + LEARNED}] + [m for u, a in SHOTS for m in ({"role": "user", "content": u}, {"role": "assistant", "content": a})]
+    msgs.append({"role": "user", "content": _user(c) + (VISION_NOTE.format(n=len(imgs)) if imgs else "")
+                 + ("\nAlready used openings: " + ", ".join(used[-8:]) if used else "")})
+    res = None
+    for _ in range(3):  # retry until valid JSON with a full 2-sentence description
+        r = clean(gen(msgs, imgs), c.get("source", ""), c)
+        if r and opener(r["title"]) in used:
+            r["complete"] = False
+        res = r if r and (not res or r["complete"] or not res["complete"]) else res
+        if r and r["complete"]:
+            break
+    if res:  # editor pass: re-check against the transcript, fix awkward / broken Malay
+        ed = [{"role": "system", "content": POLISH}, {"role": "user", "content": "Call characters: {}\nTranscript:\n\"\"\"{}\"\"\"\nDraft:\n{}".format(
+            _noun_hint(c), fix_typos(c.get("transcript") or "")[:2400], json.dumps({k: res[k] for k in ("slug", "title", "desc")}, ensure_ascii=False))}]
+        fixed = clean(gen(ed), c.get("source", ""), c)
+        if fixed and fixed["complete"] and opener(fixed["title"]) not in used:
+            res = fixed
+    return res
+
+
+def _grounded(c):
+    return len((c.get("transcript") or "").split()) >= 4 or bool(c.get("ocr"))
+
+
+LEARNED = ""  # Zaimi's own final titles/descs (title_memory), set once per batch in the child process
 
 
 def _worker(inp, outp):
-    """Child process: load once → generate every clip → write JSON → exit (RAM freed)."""
+    """Child process: main model titles every clip → unload → rescue model redoes only failed/flawed clips → write JSON → exit (RAM freed)."""
     clips = json.loads(Path(inp).read_text("utf-8"))
     import mlx.core as mx
-    name, gen, _ = _backend()
-    vision = name in VISION_MODELS
+    import shutil
+    for f in (getattr(mx, "set_cache_limit", None), getattr(getattr(mx, "metal", None), "set_cache_limit", None)):
+        if f:  # don't hoard freed GPU buffers between clips (RAM stays flat)
+            f(512 * 2 ** 20)
+            break
+    global LEARNED
+    try:
+        from .title_memory import prompt_block
+        LEARNED = prompt_block()
+    except Exception:
+        LEARNED = ""
+    if LEARNED:
+        print("LEARNED", file=sys.stderr, flush=True)
+    name, gen = _backend()
+    if not name:
+        raise SystemExit("no local model could be loaded")
     print("MODEL " + name.split("/")[-1], file=sys.stderr, flush=True)
-    out, used = [], []
+    out, used = [None] * len(clips), []
     tmp = tempfile.mkdtemp(prefix="titler_frames_")
     for i, c in enumerate(clips):
-        if len((c.get("transcript") or "").split()) < 4 and not c.get("ocr"):  # nothing to ground a title in → caller's fallback
-            out.append(None)
-            print("LLM {}/{}".format(i + 1, len(clips)), file=sys.stderr, flush=True)
-            continue
-        imgs = _frames(c, tmp, i) if vision else []
-        msgs = [{"role": "system", "content": PERSONA}] + [m for u, a in SHOTS for m in ({"role": "user", "content": u}, {"role": "assistant", "content": a})]
-        msgs.append({"role": "user", "content": _user(c) + (VISION_NOTE.format(n=len(imgs)) if imgs else "")
-                     + ("\nAlready used openings: " + ", ".join(used[-8:]) if used else "")})
-        res = None
-        for _ in range(3):  # retry until valid JSON with a full 2-sentence description
-            r = clean(gen(msgs, imgs), c.get("source", ""), c)
-            if r and opener(r["title"]) in used:
-                r["complete"] = False
-            res = r if r and (not res or r["complete"] or not res["complete"]) else res
-            if r and r["complete"]:
-                break
-        if res:  # editor pass: re-check against the transcript, fix awkward / broken Malay
-            ed = [{"role": "system", "content": POLISH}, {"role": "user", "content": "Call characters: {}\nTranscript:\n\"\"\"{}\"\"\"\nDraft:\n{}".format(
-                _noun_hint(c), fix_typos(c.get("transcript") or "")[:2400], json.dumps({k: res[k] for k in ("slug", "title", "desc")}, ensure_ascii=False))}]
-            fixed = clean(gen(ed), c.get("source", ""), c)
-            if fixed and fixed["complete"] and opener(fixed["title"]) not in used:
-                res = fixed
-        if res:
-            if opener(res["title"]) in used:  # all retries reused an opening → drop the filler words
-                res["title"] = fit(strip_opener(res["title"].replace(SUFFIX, ""))) + SUFFIX
-            used.append(opener(res["title"]))
-        out.append(res)
+        if _grounded(c):  # nothing to ground a title in → caller's fallback
+            out[i] = _title_clip(gen, c, i, used, name in VISION_MODELS, tmp)
+            if out[i]:
+                if opener(out[i]["title"]) in used:  # all retries reused an opening → drop the filler words
+                    out[i]["title"] = fit(strip_opener(out[i]["title"].replace(SUFFIX, ""))) + SUFFIX
+                used.append(opener(out[i]["title"]))
         print("LLM {}/{}".format(i + 1, len(clips)), file=sys.stderr, flush=True)
+    # collab: the backup model rescues clips the main model failed or left flawed (one model in RAM at a time)
+    todo = [i for i, c in enumerate(clips) if _grounded(c) and not (out[i] and out[i]["complete"])]
+    if todo:
+        del gen
+        gc.collect()
+        mx.clear_cache()
+        name2, gen = _backend(skip={name})
+        if name2:
+            print("RESCUE_MODEL {} {}".format(name2.split("/")[-1], len(todo)), file=sys.stderr, flush=True)
+            for k, i in enumerate(todo):
+                prev = out[i]
+                others = [opener(o["title"]) for j, o in enumerate(out) if o and j != i]
+                r = _title_clip(gen, clips[i], i, others, name2 in VISION_MODELS, tmp)
+                if r and (not prev or r["complete"]):
+                    r["rescued_by"] = name2.split("/")[-1]
+                    out[i] = r
+                print("RESCUE {}/{}".format(k + 1, len(todo)), file=sys.stderr, flush=True)
     Path(outp).write_text(json.dumps(out, ensure_ascii=False), "utf-8")
-    import shutil
     shutil.rmtree(tmp, ignore_errors=True)
     del gen  # unload right after the batch (the process also exits → all RAM back to macOS)
     gc.collect()
     mx.clear_cache()
 
 
-def run(clips, log=lambda *a, **k: None, timeout=3600):
-    """clips: [{transcript, ocr, source, game, reason}] → [dict|None] aligned with clips, or None if MLX is unavailable/failed."""
+def run(clips, log=lambda *a, **k: None, timeout=3600, prog=None):
+    """clips: [{transcript, ocr, source, game, reason}] → [dict|None] aligned with clips, or None if MLX is unavailable/failed.
+    Only one titler runs at a time (a 2nd batch waits in the queue); prog(0..1) gets per-clip progress."""
     if not clips or not available():
         return None
-    root = Path(__file__).resolve().parent.parent
+    if not _LOCK.acquire(blocking=False):
+        t0 = time.time()
+        while not _LOCK.acquire(timeout=2):  # log() raises if the job is stopped while waiting
+            log("  ⏳ Queued: another batch is using the AI titler, waiting ({}s)…".format(int(time.time() - t0)), "queue")
+        log("  ▶ AI titler is free, starting this batch", "queue")
+    try:
+        return _run(clips, log, timeout, prog or (lambda v: None))
+    finally:
+        _LOCK.release()
+
+
+def _run(clips, log, timeout, prog):
+    root =Path(__file__).resolve().parent.parent
     with tempfile.TemporaryDirectory() as tmp:
         inp, outp = Path(tmp) / "in.json", Path(tmp) / "out.json"
         inp.write_text(json.dumps(clips, ensure_ascii=False), "utf-8")
@@ -455,8 +568,19 @@ def run(clips, log=lambda *a, **k: None, timeout=3600):
                     log("  Loaded {} (MLX, offline)".format(model))
                 elif line.startswith("WARN "):
                     log("  " + line[5:300] + " → falling back to the next model")
+                elif line == "LEARNED":
+                    log("  🧠 Using what it learned from your Gallery edits")
+                elif line.startswith("RESCUE_MODEL "):
+                    _, m2, n = line.split()
+                    log("  Collab: {} rescues {} clip(s) the main model missed".format(re.sub(r"-(Instruct|it|MLX)-.*$", "", m2), n))
+                elif line.startswith("RESCUE "):
+                    log("Rescue titler: {} clips".format(line[7:]), "llm")
+                    k, n = map(int, line[7:].split("/"))
+                    prog(0.8 + 0.2 * k / n)
                 elif line.startswith("LLM "):
                     log("{} titler (MLX, offline): {} clips".format(re.sub(r"-(Instruct|it)-.*$", "", model), line[4:]), "llm")
+                    k, n = map(int, line[4:].split("/"))
+                    prog(0.8 * k / n)
                 elif line:
                     tail = (tail + [line])[-5:]
             p.wait(timeout=timeout)

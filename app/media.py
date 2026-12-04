@@ -443,11 +443,18 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
             log("  Screen analyzer skipped: {}".format(e))
         log("Stage 3/4 · Visual scan: {}/{} clips · {}s elapsed".format(i + 1, len(moments), int(time.time() - t0)), "scan")
     situation.unload()  # free the OCR model before the render stage
+    tis, clips = [], []
+    for i, (ss, dur, score, reason) in enumerate(moments):
+        cwt = " ".join(w.word.strip() for w in words if ss <= w.start < ss + dur)
+        tis.append(malay_titler.analyze(cwt, sits[i], reason, ss, dur))
+        clips.append({"transcript": cwt, "ocr": (sits[i] or {}).get("ocr", []), "reason": reason,
+                      "source": Path(src).stem.replace("_", " "), "game": opts.get("game", "")})
+    malay_titler.refine(tis, clips, log)  # Qwen2.5-3B (MLX) loads once for all clips, then exits → zero idle RAM
     log("Stage 4/4 · Dynamic slice: rendering {} clips at their natural length".format(len(moments)))
     outputs = []
     for i, (ss, dur, score, reason) in enumerate(moments):
         sit = sits[i]
-        ti = malay_titler.analyze(" ".join(w.word.strip() for w in words if ss <= w.start < ss + dur), sit, reason, ss, dur)
+        ti = tis[i]
         if not sit and ti["slug"] == "ZAIMI_MOMEN":
             ti["slug"] = "ZAIMI_" + highlights.moment_name(i + 1, ss, dur, reason, info["duration"]).split("_", 1)[1].rsplit("_", 1)[0]
         sit = dict(sit or {}, ti=ti)

@@ -1,5 +1,11 @@
 # Changelog
 
+## v3.2 — 2026-12-04
+- **🧠 Qwen2.5-3B Local Titler (MLX, 100% offline)** — fixes mismatched clip names/titles/descriptions. New `app/llm_titler.py` runs `mlx-community/Qwen2.5-3B-Instruct-4bit` on Apple Silicon with each clip's full Whisper transcript, on-screen OCR text, video/game name and the Zaimi persona rules (aku/korang/geng, Manglish). Per clip it writes a 3-word `ZAIMI_` file slug (e.g. `01_ZAIMI_KENA_SCAM_KEDAI_00m18s.mp4`), an ALL-CAPS hook + `(Roblox Malaysia) #shorts`, and a 2-sentence Malay description + socials footer + `#roblox #robloxmalaysia #zaimi #shorts`.
+- Loads **once per slice** (after the screen scan, before rendering so file names match), in a child process that exits afterwards → zero RAM held when idle. Without MLX it falls back to the best spoken sentence. `_meta.md` now also stores the on-screen OCR text.
+- **✨ Fix / Regenerate Metadata** + **✨ Whole batch** (Live Export Gallery, Shorts): rewrites Title + Description in `_meta.md` and renames the clip, `.srt`, `_meta.md` and grabbed frames to the new slug — no re-render.
+- 🧰 Arsenal lists **Qwen2.5-3B Local Titler (MLX)** (100% Offline). `mlx-lm` added to `app/requirements.txt` (Apple Silicon only).
+
 ## v3.1 — 2026-12-04
 - **Natural Yield** (Smart Shorts Slicer): `Max clips` is now optional — `0` / empty = **Auto, all quality moments**. The whole video (after the 8 s intro card) is scanned and every complete moment with a real excitement signal (≥3σ loudness spike, keyword, or repetitive tension) is extracted: no filler clips, no overlaps, ≥4 s apart so one scene is never split. Each clip is 25.0–59.0 s, snapped to full Whisper sentences (-0.3 s / +0.4 s). Set a number to cap it (best-scoring first). Safety cap 60 clips.
 - **Zaimi Persona Blueprint** added to `/data/youtube_bible.md` (§8): Manglish aku/korang/geng voice, zero-fluff 00:00 Shorts hooks (skip the yellow-bull intro card), Long pacing, and the `#shopeemalaysia` hands-on POV demo format. Drafted from your brief — edit it in Script & Bible Studio.

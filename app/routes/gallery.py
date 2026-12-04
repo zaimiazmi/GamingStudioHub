@@ -4,7 +4,7 @@ from pathlib import Path
 
 from flask import Blueprint, abort, jsonify, request, send_file
 
-from .. import archive, media
+from .. import archive, malay_titler, media, shortmeta
 from ..config import EXPORTS_LONG, EXPORTS_SHORTS
 from ..store import err
 from .lab import start_job
@@ -106,3 +106,58 @@ def trash():
     if folder.parent == EXPORTS_SHORTS and folder.is_dir() and not any(folder.iterdir()):
         folder.rmdir()  # empty batch folder left behind
     return jsonify({"entry": entry})
+
+
+NAME = re.compile(r"^(\d{2})_(.+)_(\d{2}m\d{2}s)$")
+
+
+def clip_context(video):
+    """Rebuild the titler input of an exported Short from its _meta.md (+ .srt)."""
+    stem = video.with_suffix("")
+    md = Path(str(stem) + "_meta.md")
+    text = md.read_text("utf-8") if md.is_file() else ""
+    meta = parse_meta(md)
+    head = re.search(r"^# Clip \d+ — (.*?)(?: `\[.*\]`)?\s*$", text, re.M)
+    why = re.search(r"\*\*Why picked:\*\* (.*)$", text, re.M)
+    ocr = re.search(r"\*\*On-screen:\*\* (.*)$", text, re.M)
+    game = re.sub(r"^Nama Map:\s*|\[Game/Map Name\]", "", meta["pinned"]).strip()
+    tr = meta["transcript"].replace("_(no speech detected)_", "") or srt_text(stem.with_suffix(".srt")).replace("\n", " ")
+    return md, text, {"transcript": tr, "ocr": [x.strip() for x in ocr.group(1).split(",")] if ocr else [],
+                      "reason": why.group(1) if why else "", "source": head.group(1) if head else video.parent.name, "game": game}
+
+
+def regen(videos, log, prog):
+    """✨ Fix / Regenerate Metadata: new title, description and ZAIMI_ slug for already-rendered Shorts (no re-render)."""
+    ctx = [clip_context(v) for v in videos]
+    tis = [malay_titler.analyze(c["transcript"], {"ocr": c["ocr"]}, c["reason"], 0, 30) for _, _, c in ctx]
+    malay_titler.refine(tis, [c for _, _, c in ctx], log)
+    out = []
+    for i, (v, (md, text, _), ti) in enumerate(zip(videos, ctx, tis)):
+        if md.is_file():
+            md.write_text(shortmeta.rewrite(text, ti), "utf-8")
+        m = NAME.match(v.stem)
+        new = "{}_{}_{}".format(m.group(1), ti["slug"], m.group(3)) if m else v.stem
+        if new != v.stem and not (v.parent / (new + ".mp4")).exists():
+            old_rel = v.relative_to(EXPORTS).as_posix()
+            for p in companions(v):
+                p.rename(p.parent / (new + p.name[len(v.stem):]))
+            td = thumb_dir(old_rel)
+            if td.is_dir():
+                td.rename(thumb_dir((v.parent / (new + ".mp4")).relative_to(EXPORTS).as_posix()))
+            log("{} → {}".format(v.stem, new))
+        else:
+            log("{} · title updated".format(v.stem))
+        log("  {}".format(ti["title"]))
+        out.append(new + ".mp4")
+        prog((i + 1) / len(videos))
+    return out
+
+
+@bp.post("/regen")
+def regen_meta():
+    d = request.get_json(force=True) or {}
+    video = safe(d.get("id", ""))
+    if not video.is_file() or video.parent.parent != EXPORTS_SHORTS:
+        return err("Only Shorts have _meta.md to regenerate")
+    videos = sorted(video.parent.glob("*.mp4")) if d.get("batch") else [video]
+    return jsonify({"job": start_job("regen", lambda log, prog: regen(videos, log, prog))})

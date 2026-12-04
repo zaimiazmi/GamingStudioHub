@@ -12,3 +12,4 @@
 .ga-thumbs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.ga-thumbs img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:4px;border:1px solid var(--line)}
 .ga-job{max-height:90px}
 .ga-cnt{font-variant-numeric:tabular-nums;color:var(--ok);font-size:11px}.ga-cnt.warn{color:var(--warn)}.ga-cnt.over{color:var(--bad);font-weight:700}
+.ga-body > .row-h:last-child{flex-wrap:wrap;justify-content:flex-start}

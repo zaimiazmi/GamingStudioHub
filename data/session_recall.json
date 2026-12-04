@@ -1,5 +1,17 @@
 [
   {
+    "id": "f86c54607c1b",
+    "title": "v3.2 Qwen2.5-3B Local Titler (MLX) + ✨ Fix / Regenerate Metadata",
+    "tag": "Claude Code",
+    "date": "2026-12-04",
+    "summary": "app/llm_titler.py runs mlx-community/Qwen2.5-3B-Instruct-4bit offline in a child process (load once per batch, exit = RAM freed). Input per clip: Whisper transcript, OCR text, source/game, Zaimi persona → 3-word ZAIMI_ slug, ALL-CAPS title + (Roblox Malaysia) #shorts, 2-sentence Malay desc. malay_titler.refine() merges it; fallback = best spoken sentence. Gallery gets ✨ Fix / Regenerate Metadata + ✨ Whole batch (POST /api/gallery/regen): rewrites _meta.md Title/Description and renames clip files, no re-render.",
+    "decisions": "LLM runs between Stage 3 (screen scan) and Stage 4 (render), not after rendering, so file names already carry the LLM slug. Child process instead of in-thread MLX: avoids MLX thread/stream issues and guarantees zero idle RAM. mlx-lm installed into .venv with uv (venv has no pip). _meta.md now stores On-screen OCR for later regeneration.",
+    "next_steps": "Run ✨ Whole batch on the latest Crunch Butter Shorts folder and review title quality; tune PERSONA prompt in app/llm_titler.py if titles drift.",
+    "prompt": "Read data/session_recall.json top entry and app/llm_titler.py, then help me tune the Qwen titler prompt for my latest Shorts.",
+    "created": "2026-12-04T13:42:40",
+    "updated": "2026-12-04T13:42:40"
+  },
+  {
     "title": "v2.7 Advance Clip: Roblox X/Y follow + punch-in zoom",
     "tag": "Claude Code",
     "date": "2026-12-04",

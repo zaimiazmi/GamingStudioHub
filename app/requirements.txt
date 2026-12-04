@@ -9,3 +9,4 @@ rembg[cpu]>=2.0.60
 opencv-python-headless
 numpy
 easyocr
+mlx-lm; sys_platform == 'darwin' and platform_machine == 'arm64'

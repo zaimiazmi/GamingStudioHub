@@ -12,7 +12,7 @@ function gaCard(c, i) {
         <button type="button" class="btn ga-copy" data-copy="${k}">Copy ${label.split(" /")[0]}</button></label>`).join("")}
       ${c.thumbs.length ? `<div class="ga-thumbs">${c.thumbs.map(t => `<a href="${gaUrl(t)}" target="_blank" title="${esc(t.split("/").pop())}"><img src="${gaUrl(t)}" loading="lazy"></a>`).join("")}</div>` : ""}
       <div class="job ga-job" hidden></div>
-      <div class="row-h"><button type="button" class="btn" data-act="frames">🖼 Grab 5 Sharp Frames</button><button type="button" class="btn danger" data-act="trash">🗑 Move to Mac Trash</button></div>
+      <div class="row-h">${c.kind === "short" ? `<button type="button" class="btn" data-act="regen" title="New title, description and file name from the clip's transcript + on-screen text (Qwen2.5-3B, offline). No re-render.">✨ Fix / Regenerate Metadata</button><button type="button" class="btn" data-act="regen" data-batch="1" title="Same, for every clip in ${esc(c.folder)}">✨ Whole batch</button>` : ""}<button type="button" class="btn" data-act="frames">🖼 Grab 5 Sharp Frames</button><button type="button" class="btn danger" data-act="trash">🗑 Move to Mac Trash</button></div>
     </div></div>`;
 }
 function renderGallery() {
@@ -41,15 +41,16 @@ $("#gaGrid").onclick = async e => {
     await copy(text, cp); return toast(`${label} copied ✓`, "ok");
   }
   const b = e.target.closest("[data-act]"); if (!b) return;
-  if (b.dataset.act === "frames") {
+  if (b.dataset.act === "frames" || b.dataset.act === "regen") {
     const box = $(".ga-job", el); box.hidden = false;
+    const regen = b.dataset.act === "regen";
     b.disabled = true;
     try {
-      const r = await api("/api/gallery/frames", "POST", { id: c.id });
+      const r = regen ? await api("/api/gallery/regen", "POST", { id: c.id, batch: !!b.dataset.batch }) : await api("/api/gallery/frames", "POST", { id: c.id });
       const wait = async () => { const j = await api("/api/lab/job/" + r.job); box.textContent = (j.log || []).join("\n");
         if (j.status === "running") return setTimeout(wait, 1200);
         b.disabled = false;
-        if (j.status === "done") { toast("5 frames saved to exports/thumbnails", "ok"); loadGallery(); } else toast(j.error || "Frame grab failed", "err"); };
+        if (j.status === "done") { toast(regen ? "Metadata regenerated ✓" : "5 frames saved to exports/thumbnails", "ok"); loadGallery(); } else toast(j.error || (regen ? "Regenerate failed" : "Frame grab failed"), "err"); };
       wait();
     } catch (x) { b.disabled = false; toast(x.message, "err"); }
   } else if (b.dataset.act === "trash") {

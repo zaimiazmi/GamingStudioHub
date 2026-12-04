@@ -112,3 +112,36 @@ def analyze(transcript, sit, reason, start, duration):
     what = " ".join(x for x in [verb.lower(), " dan ".join(n.lower() for n in nlist[:2])] if x) or ((sit or {}).get("slug", "momen ini")).lower().replace("_", " ")
     s1 = "Tengok macam mana Zaimi {}{} — memang tak sangka jadi macam ni!".format(what, " bersama {}".format(char) if char else "")
     return {"slug": slug, "title": title, "desc": s1, "verb": verb, "nouns": nlist[:2], "char": char}
+
+
+def _best_sentence(transcript):
+    """Fallback: the most telling spoken sentence (keywords / exclamations, then length)."""
+    from .highlights import KEYWORDS
+    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", (transcript or "").strip()) if len(s.split()) >= 3]
+    return max(sents, key=lambda s: (sum(k in s.lower() for k in KEYWORDS) + s.count("!"), min(len(s.split()), 14)), default="")
+
+
+def refine(tis, clips, log=lambda *a, **k: None):
+    """Upgrade each analyze() result with the Qwen2.5-3B local LLM (MLX); without MLX, ground it in the best spoken sentence."""
+    from . import llm_titler
+    if llm_titler.available():
+        log("Loading Qwen2.5-3B Local Titler (MLX, 100% offline) for {} clips…".format(len(clips)))
+    res = llm_titler.run(clips, log) or [None] * len(clips)
+    used = set()
+    for ti, c, r in zip(tis, clips, res):
+        if r:
+            slug = r["slug"]
+            while slug in used:  # two clips with the same event: keep file names distinct
+                slug += "_2"
+            ti.update(r, slug=slug)
+        else:
+            best = _best_sentence(c.get("transcript"))
+            q = " ".join(best.upper().rstrip(".!?, ").split()[:8])
+            if q and not ti.get("verb") and not ti.get("nouns"):
+                ti["title"] = "“{}”!{}".format(q, llm_titler.SUFFIX)
+            if best:  # 2nd sentence = what Zaimi actually said in this clip
+                ti.update(desc="{} Dengar sendiri reaksi Zaimi: “{}”.".format(ti["desc"], " ".join(best.rstrip(".!?, ").split()[:14])), full_desc=True)
+        used.add(ti["slug"])
+    if any(res):
+        log("Local LLM titles ready: {}/{} clips · model unloaded, RAM freed".format(sum(1 for r in res if r), len(clips)))
+    return tis

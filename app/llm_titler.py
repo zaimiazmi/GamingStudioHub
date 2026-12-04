@@ -49,6 +49,9 @@ Grounding:
 - Never write money/number abbreviations (QD, QN, SX, SP, K, M) or long numbers: say "duit", "berjuta", "mahal gila", "semua duit".
 - Never write the game or video name; say "game ni" if needed.
 - Every event in title and desc must be something Zaimi actually says/does in THIS transcript. Never add enemies, steals, chases or wins he does not mention.
+- Write about the main thing he does in THIS clip (collect coins, find a ladder, spin, close pipes…), not the video's general story. The villain only appears when this clip is about it.
+- Negations matter: "tak jadi" = it failed, "tak mati" = he did not die, "tak serang" = it did not attack. Never flip them.
+- "Dia laju" / "aku laju" — check WHO he means before writing who is fast, stuck or dead.
 - Zaimi always says "aku" (never "kita", "saya"). Do not reuse wording from the examples; describe THIS clip.
 Output:
 - "slug": exactly 3 UPPERCASE plain words joined by "_" naming the event (e.g. KENA_CURI_BRAINROT).
@@ -293,9 +296,20 @@ def noun_for(c):
         or context_noun(c.get("game"), c.get("source"), c.get("transcript"))
 
 
+def _mentions(noun, c):
+    """True when this clip's speech or screen names the villain (or a translation of it: belalang for locust)."""
+    txt = " ".join([c.get("transcript") or ""] + list(c.get("ocr") or []))
+    al = _alias_re(noun)
+    return bool(re.search(r"(?i)\b" + re.escape(noun), txt) or (al and al.search(txt)))
+
+
 def _noun_hint(c):
     n = noun_for(c)
-    return n + (" (the villain Zaimi runs from / fights — always say {}, never NPC)".format(n) if n not in ("brainrot", "musuh", "NPC") else "")
+    if n in ("brainrot", "musuh", "NPC"):
+        return n
+    if _mentions(n, c):
+        return n + " (the villain Zaimi runs from / fights in this clip — always say {}, never NPC)".format(n)
+    return n + " (the video's villain, but NOT in this clip: do not put {} in the title or desc; write what Zaimi actually does here)".format(n)
 
 
 def _user(c):
@@ -369,7 +383,16 @@ def invented(text, c):
     """Story words (musuh, kejar, curi…) the clip never mentions → the model made the event up."""
     said = (c.get("transcript") or "").lower()
     low = text.lower()
-    return [w for w, pat in EVENTS.items() if re.search(r"\b" + w + r"\b", low) and not re.search(pat, said)]
+    out = [w for w, pat in EVENTS.items() if re.search(r"\b" + w + r"\b", low) and not re.search(pat, said)]
+    n = noun_for(c) if c.get("source") or c.get("villain") else ""
+    if n and n not in ("brainrot", "musuh", "NPC") and _mentions(n, {"transcript": text}) and not _mentions(n, c):
+        out.append(n)  # villain written into a clip that never mentions it
+    for w in ("jadi", "mati", "serang", "dapat", "menang", "boleh", "kena"):  # "tak jadi" said, title says "SAMPAI JADI" → meaning flipped
+        neg = r"\b(?:tak|tidak|x|takde|belum)\s+" + w + r"\b"
+        if re.search(r"(?<!tak )(?<!tidak )\b" + w + r"\b", low) and not re.search(neg, low) \
+                and re.search(neg, said) and not re.search(r"(?<!tak )(?<!tidak )(?<!x )\b" + w + r"\b", said):
+            out.append("tak " + w)
+    return out
 
 
 def spoken_names(c):

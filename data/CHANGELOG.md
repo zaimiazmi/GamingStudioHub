@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.10 — 2026-12-04 · 🎯 Titles follow THIS clip
+- The villain goes in a title only when the clip itself mentions it (or shows it). A clip about coins, a ladder or spinning gets a title about that, not "LOCUST KEJAR AKU".
+- New guard: villain written into a clip that never names it, or a flipped negation ("tak jadi" said → "SAMPAI JADI" written) = flaw → the titler retries.
+- Prompt: write the main thing done in THIS clip, keep negations, check WHO is fast / stuck / dead.
+
 ## v4.9 — 2026-12-04 · 🎮 Game name in every title
 - Every Shorts title now names the game: `PENAT GILA SPIN DALAM LOCUST PRISON RUN (Roblox Malaysia) #shorts #robloxmalaysia`. After a `!`/`?` hook it's ` — LOCUST PRISON RUN`.
 - Game = the Slicer card's Game box, else the video name without THE / (Obby) / ! / dates. Too long for 100 chars → the game name is cropped (never the hook); no room → title unchanged; already named → untouched.

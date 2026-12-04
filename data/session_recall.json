@@ -4,7 +4,7 @@
     "title": "v4.9 Game name in every Shorts title",
     "tag": "Claude Code",
     "date": "2026-12-04",
-    "summary": "llm_titler.with_game() + game_name() add 'DALAM <GAME>' (or ' — <GAME>' after !/?) to every title before (Roblox Malaysia); game name cropped to fit 100 chars. Applied in malay_titler.refine (Slicer + Gallery regen). Old Locust clips left as-is (user choice).",
+    "summary": "llm_titler.with_game() + game_name() add 'DALAM <GAME>' (or ' — <GAME>' after !/?) to every title before (Roblox Malaysia); game name cropped to fit 100 chars. Applied in malay_titler.refine (Slicer + Gallery regen). Old Locust clips left as-is (user choice). v4.10: villain only in clips that mention it (_mentions/_noun_hint), invented() flags villain-not-in-clip and flipped negations (tak jadi → JADI); prompt says write THIS clip's main action. Locust audit: clips 05, 12, 15, 17 were off-context.",
     "decisions": [
       "Apply to all titles, not only short ones",
       "Crop the game name, never the hook",
@@ -16,7 +16,7 @@
     ],
     "prompt": "Continue from v4.9: review the next Slicer batch titles (game name + villain).",
     "created": "2026-12-04T23:01:16",
-    "updated": "2026-12-04T23:01:16"
+    "updated": "2026-12-04T23:07:06"
   },
   {
     "id": "s1796395975",

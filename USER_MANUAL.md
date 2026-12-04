@@ -36,7 +36,7 @@ Two modes, switched at the top left:
    1. Transcribe (the first run of a video takes a few minutes; re-runs are instant from the cache)
    2. Find moments
    3. Read the screen
-   4. **Qwen2.5-7B** writes the file names, titles and descriptions, then renders the clips
+   4. **Gemma 4 12B** (local AI, offline; Qwen3.5 9B as backup) looks at 3 frames per clip, finds the villain (atuk, nenek, hantu…) and writes the file names, titles and descriptions, then renders the clips
 6. Results land in `exports/shorts/<video>_<date-time>/`. Each clip has 3 files:
    - `NN_ZAIMI_<EVENT>_MMmSSs.mp4`: the Short
    - `…_meta.md`: title, description, pinned comment, transcript

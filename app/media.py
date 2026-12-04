@@ -449,9 +449,10 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
         cwt = " ".join(w.word.strip() for w in words if ss <= w.start < ss + dur)
         tis.append(malay_titler.analyze(cwt, sits[i], reason, ss, dur))
         clips.append({"transcript": cwt, "ocr": (sits[i] or {}).get("ocr", []), "reason": reason,
-                      "source": Path(src).stem.replace("_", " "), "game": opts.get("game", "")})
+                      "source": Path(src).stem.replace("_", " "), "game": opts.get("game", ""),
+                      "video": str(src), "start": ss, "dur": dur})  # frames for the Gemma vision titler
     try:
-        malay_titler.refine(tis, clips, log)  # Qwen2.5-7B (MLX) loads once for all clips, then exits → zero idle RAM
+        malay_titler.refine(tis, clips, log)  # Gemma 4 / Qwen3.5 (MLX) loads once for all clips, then exits → zero idle RAM
     except Cancelled:
         raise
     except Exception as e:  # titles are never worth losing the batch over

@@ -1,4 +1,4 @@
-"""Qwen2.5-7B Local Titler (MLX, 100% offline; 3B = emergency fallback): context-grounded ZAIMI_ slug + ALL-CAPS title + 2-sentence Malay description per clip.
+"""Local Titler (MLX, 100% offline): Gemma 4 12B with clip frames (vision) → Qwen3.5 9B (vision) → Qwen2.5 (text, legacy) fallback: context-grounded ZAIMI_ slug + ALL-CAPS title + 2-sentence Malay description per clip.
 
 Runs in a child process (`python -m app.llm_titler in.json out.json`): the model loads once for the whole batch and
 all of its RAM is returned to macOS when the process exits. `run()` returns None when MLX is unavailable → caller falls back.
@@ -12,32 +12,119 @@ import sys
 import tempfile
 from pathlib import Path
 
-MODELS = ["mlx-community/Qwen2.5-7B-Instruct-4bit", "mlx-community/Qwen2.5-3B-Instruct-4bit"]  # 7B default, 3B only if 7B fails to load
+# vision models (mlx-vlm), tried in order; a model that isn't fully downloaded is skipped (never downloads mid-batch)
+VISION_MODELS = ["mlx-community/gemma-4-12B-it-4bit",   # Google Gemma 4 12B (Apr 2026): best Malay + sees the clip's frames
+                 "mlx-community/Qwen3.5-9B-MLX-4bit"]   # Qwen3.5 9B (2026): vision backup
+VISION_MODEL = VISION_MODELS[0]
+MODELS = ["mlx-community/Qwen2.5-7B-Instruct-4bit", "mlx-community/Qwen2.5-3B-Instruct-4bit"]  # legacy text-only fallback (only if still on disk)
 SUFFIX = " (Roblox Malaysia) #shorts #robloxmalaysia"
 PERSONA = """You write YouTube Shorts metadata for ZAIMI, a Malaysian Roblox YouTuber (channel "Roblox Malaysia").
-Voice: casual Malaysian Manglish (Bahasa Melayu Malaysia + English gaming words), FIRST PERSON: Zaimi says "aku", calls viewers "korang" / "geng". Hype, funny, zero fluff.
+Sound like Zaimi texting his geng right after the moment happened, NOT like a translation or a news report: short, natural, emotional, funny.
 Language (strict):
-- Write ONLY Bahasa Melayu Malaysia as spoken by Malaysian gamers: aku, korang, geng, tak, nak, dah, boleh, gila, padu, mantap, best, rupanya, macam mana, kat, je, lah.
-- NEVER use Indonesian words: bisa, banget, nggak, gak, kalo, gue, gua, kamu, aja, udah, mau, pengen, ternyata, gimana, keren, seru, bikin, uang, mobil, temen.
-- Every word must be a real, correctly spelled Malay or English word. Never make up or misspell words; if unsure, use a simple common word.
-Rules:
-- The Whisper transcript is the truth. Pick the main thing that happens or that Zaimi reacts to in it, and use the exact items, places and names he says.
-- Never invent anything that is not in the transcript or on-screen text.
-- The "Video" line is only the file name: never copy the video/file name (or its numbers) into slug, title or desc.
-- "slug": exactly 3 UPPERCASE words joined by "_" naming that event, taken from words in the transcript.
-- "title": ONE punchy ALL-CAPS Malay/Manglish hook sentence with spaces (no underscores), max 55 characters, about that event. No hashtags, never empty.
-  Frame it with the pillar that fits the transcript (never force one that doesn't):
-  * Stealing & rare unboxing: "AKU CURI ...", "AKU DAPAT LUCKY BLOCK SECRET/DIVINE/GODLY ...", "AKU BELI ... PALING MAHAL!"
-  * 1v1 rivalry & challenge: "AKU VS ...", "SIAPA AKAN ...?"
-  * Panic survival & chase: "LARI! JANGAN KENA ...", "SERAM! ... KEJAR AKU ..."
-  * Otherwise a first-person "AKU ..." hook about the real moment (money, upgrade, fail, win).
-- "desc": exactly 2 complete Malay sentences in first person ("Aku ...", "korang ..."): sentence 1 = what happened in this clip, sentence 2 = Zaimi's reaction or a question to korang.
+- ONLY Bahasa Melayu Malaysia as Malaysian gamers really talk (Manglish ok): aku, korang, geng, weh, tak, nak, dah, gila, padu, rugi, habis, rupanya, kat, je, lah, terus, punya.
+- NEVER Indonesian: bisa, banget, nggak, gak, kalo, gue, kamu, aja, udah, mau, ternyata, gimana, keren, seru, bikin.
+- Every word must be a real, correctly spelled Malay or English word. If you are not sure of a word, use a simpler one.
+Grounding:
+- The Whisper transcript is the truth about WHAT happened. Find the one moment Zaimi reacts to (loss, steal, rare drop, upgrade, chase, fail, win) and write about that.
+- On-screen text (OCR) is noisy machine reading full of typos: use it only to understand (e.g. Rebirth, Upgrade, Sell buttons), NEVER copy odd OCR words.
+- Never write character, pet, unit or NPC names (they get misspelled). Call them by the word given in "Call characters".
+- When "Call characters" is a real role (atuk, nenek, hantu, cikgu, ayah, mak, polis, badut, zombi, pembunuh…), that is the villain Zaimi runs from or fights: ALWAYS call him/her by that word ("ATUK NI KEJAR AKU", "LARI DARI NENEK"), never "NPC" or "musuh". "NPC" is only for shopkeepers/quest givers in tycoon/simulator games.
+- Never write money/number abbreviations (QD, QN, SX, SP, K, M) or long numbers: say "duit", "berjuta", "mahal gila", "semua duit".
+- Never write the game or video name; say "game ni" if needed.
+- Every event in title and desc must be something Zaimi actually says/does in THIS transcript. Never add enemies, steals, chases or wins he does not mention.
+- Zaimi always says "aku" (never "kita", "saya"). Do not reuse wording from the examples; describe THIS clip.
+Output:
+- "slug": exactly 3 UPPERCASE plain words joined by "_" naming the event (e.g. KENA_CURI_BRAINROT).
+- "title": ONE ALL-CAPS hook in santai Malaysian Malay, max 45 characters, no hashtags. The first 3 words must grab a scroller in 3 seconds (put the emotion or the result first, in Zaimi's own words from the clip). Never use an opening listed under "Already used openings".
+- Match Zaimi's real mood: "baloi / best / nice / padu / let's go" = win or happy; "rugi / habis / sedih / gone" = loss. Never call a win a loss.
+  Pillars when they fit: stealing & rare drops ("AKU CURI...", "DAPAT BRAINROT SECRET..."), rivalry ("AKU VS...", "SIAPA AKAN..."), panic ("LARI! ... KEJAR AKU"), money/upgrade pain ("RUGI GILA...", "HABIS SEMUA DUIT...").
+- "desc": exactly 2 short, santai first-person Malay sentences that make people want to watch till the end. Sentence 1 = what happened, told casually ("Aku baru je...", "Tengah syok..."). Sentence 2 = Zaimi's honest reaction OR a light question/ajakan to korang (vary it, not always "Korang rasa...").
 Reply with ONE JSON object only: {"slug": "...", "title": "...", "desc": "..."}"""
-# one worked example (deliberately unrelated to any real clip) so the model copies the format, not the content
-SHOT = ("Video: Obby Tower\nGame/Map: Tower of Hell\nOn-screen text (OCR): Stage 12\n"
-        "What Zaimi says in this clip (Whisper):\n\"\"\"Okay geng stage dua belas. Lompat sini... eh eh EH! Jatuh! Weh aku dah dekat gila dengan top!\"\"\"",
-        '{"slug": "JATUH_STAGE_12", "title": "AKU JATUH DEKAT STAGE 12, DAH NAK SAMPAI TOP!", '
-        '"desc": "Aku dah nak sampai top Tower of Hell tapi terlepas lompat kat stage 12. Korang rasa aku patut try lagi tak?"}')
+# worked examples (deliberately unrelated to any real clip) so the model copies the tone + format, not the content
+SHOTS = [
+    ("Game/Map: Steal a Pet Simulator\nCall characters: brainrot\nOn-screen text (OCR): Sell, Rebirth, Upgrade, Gcd1y Bonbardilo\n"
+     "What Zaimi says in this clip (Whisper):\n\"\"\"Weh weh weh dia ambil Bombardiro aku! Woi tu aku punya! Aku baru beli tadi dua ratus QD... habis lah\"\"\"",
+     '{"slug": "KENA_CURI_BRAINROT", "title": "WEH! BRAINROT MAHAL AKU KENA CURI DEPAN MATA!", '
+     '"desc": "Brainrot paling mahal yang aku beli tadi kena curi depan mata aku sendiri. Sakit hati gila geng, korang pernah kena macam ni?"}'),
+    ("Game/Map: Night Hunt\nCall characters: musuh\nOn-screen text (OCR): Hlde, Stamlna 20\n"
+     "What Zaimi says in this clip (Whisper):\n\"\"\"Diam diam... dia dekat dah. Eh dia nampak aku! Lari lari lari! Pintu mana pintu!\"\"\"",
+     '{"slug": "LARI_KENA_KEJAR", "title": "LARI! MUSUH NI KEJAR AKU SAMPAI TAK JUMPA PINTU", '
+     '"desc": "Aku tengah menyorok elok-elok, last-last musuh tu nampak aku dan terus kejar. Jantung aku nak tercabut, tengok sampai habis geng!"}'),
+]
+POLISH = """You are the editor of a Malaysian Roblox YouTube channel (Zaimi). Fix this Shorts draft so it sounds like a real Malaysian gamer wrote it.
+- Keep only what really happens in the transcript; remove or change anything not supported by it.
+- Natural Bahasa Melayu Malaysia / Manglish, first person "aku", correct spelling, no broken or Indonesian words (deh, harus, tidak, kita, dihabisi).
+- Title: ONE clear ALL-CAPS santai hook, max 45 characters, first 3 words grab attention in 3 seconds, must make sense on its own and match Zaimi's real mood (win vs loss). Desc: exactly 2 short, natural sentences.
+- Characters stay as the word given in "Call characters" (atuk / nenek / hantu / brainrot / musuh…); a real role word is never changed to NPC. No names, no money abbreviations, no long numbers, no game name.
+Reply with ONE JSON object only: {"slug": "...", "title": "...", "desc": "..."}"""
+# general word for characters, by game context (keyword in game/video name or transcript → word)
+CONTEXT = [("brainrot", "brainrot"), (r"granny|piggy|doors|slender|scp|horror|seram|hantu|backrooms|night|escape|killer|survive|hunt", "musuh"),
+           (r"tycoon|simulator|shop|kedai|restaurant|cafe|obby|tower|story|quest", "NPC")]
+# names that must never reach a title (they get misspelled): extend freely
+NAMES = ["tung tung sahur", "tung tung", "tralalero tralala", "tralalero", "bombardiro crocodilo", "bombardiro", "crocodilo", "lirili larila",
+         "brr brr patapim", "patapim", "cappuccino assassino", "ballerina cappuccina", "chimpanzini bananini", "bananini", "bambini", "cavalo",
+         "trippi troppi", "la vaca", "garamararam", "sukuna", "alparizi", "mr giggle", "light head", "slenderman", "sigma boy", "ikan paus", "granny"]
+_NAME_RE = re.compile(r"(?<![\w-])(" + "|".join(sorted(map(re.escape, NAMES), key=len, reverse=True)) + r"|\w+(?:ini|ino|ina|ilo|ello|ella|ala|ara)\s+\w+(?:ini|ino|ina|ilo|ello|ella|ala|ara))(?![\w-])", re.I)
+UNITS = r"QD|QN|SX|SP|OC|DC|UD|DD|TD|QT|K|M|B|T"  # idle-game money suffixes
+SAFE_SHORT = {"VS", "GG", "XP", "OP", "NPC", "PVP", "MVP", "HP", "PC", "TV", "NPCS"}
+_ABBR_RE = re.compile(r"(?<![\w-])(?:\d[\d.,]*\s*)?([B-DF-HJ-NP-TV-XZ]{1,3})(?![\w-])", re.I)
+_UNIT_RE = re.compile(r"(?<![\w-])\d[\d.,]*\s*(?:" + UNITS + r")(?![\w-])|(?<![\w-])\d{3,}[\d.,]*(?![\w-])|(?<![\w-])(?:" + UNITS.replace("|K|M|B|T", "") + r")(?![\w-])")
+
+
+# who Zaimi runs from / fights, read from the video name, his own words and on-screen text → plain Malay role word
+VILLAINS = [(r"grand ?pa|grandfather|granddad|grandad|atuk|tok wan|datuk", "atuk"), (r"granny|grandma|grandmother|nenek|opah", "nenek"),
+            (r"pontianak", "pontianak"), (r"pocong", "pocong"), (r"toyol", "toyol"), (r"ghost|hantu|spirit|phantom", "hantu"),
+            (r"zombie|zombi", "zombi"), (r"clown|badut", "badut"), (r"killer|murderer|psycho|pembunuh", "pembunuh"),
+            (r"teacher|cikgu|baldi|principal", "cikgu"), (r"police|cop\b|polis", "polis"), (r"locust|belalang", "belalang"), (r"guard|warden|prison|penjara|jail", "pengawal penjara"),
+            (r"\bdad\b|daddy|papa|father|ayah|abah", "ayah"), (r"\bmom\b|mommy|mama|mother|\bmak\b|ibu", "mak"), (r"baby|bayi", "baby"),
+            (r"doctor|doktor|nurse", "doktor"), (r"monster|raksasa|beast", "raksasa"), (r"robot|\bbot\b|mech", "robot"),
+            (r"alien", "alien"), (r"shark|jerung", "jerung"), (r"dinosaur|dino\b|t-rex", "dinosaur"), (r"witch|ahli sihir|bomoh", "ahli sihir"),
+            (r"vampire", "vampire"), (r"bully|samseng|gangster", "samseng"), (r"boss\b", "boss")]
+ROLE_WORDS = {w for _, v in VILLAINS for w in v.split()} | {"musuh", "npc", "brainrot"}
+
+
+def villain(*texts):
+    """Main character Zaimi is up against: video/game name wins, then his own words, then on-screen text. '' if none."""
+    for t in texts:
+        low = (t or "").lower()
+        hits = [(len(re.findall(r"\b(?:" + pat + r")", low)), w) for pat, w in VILLAINS]
+        best = max(hits, key=lambda h: h[0])
+        if best[0]:
+            return best[1]
+    return ""
+
+
+def context_noun(*texts):
+    low = " ".join(t or "" for t in texts).lower()
+    return next((w for pat, w in CONTEXT if re.search(pat, low)), "musuh")
+
+
+def generalize(text, noun, ocr_only=()):
+    """Swap character names / OCR-only words for the context noun and drop money abbreviations → (text, n_fixes)."""
+    n = [0]
+
+    def rep(m):
+        n[0] += 1
+        w = m.group(0)
+        caps = (text or "").upper() == (text or "")  # ALL-CAPS title vs normal sentence ("NPC" is caps either way)
+        return noun.upper() if caps else noun.capitalize() if w[0].isupper() and (len(w) > 3 or noun in ("NPC",)) else noun
+
+    t = _NAME_RE.sub(rep, text or "")
+    for w in ocr_only:  # garbled OCR words copied into the text
+        t, k = re.subn(r"(?<![\w-])" + re.escape(w) + r"(?![\w-])", lambda m: rep(m), t, flags=re.I)
+    def abbr(m):
+        if m.group(1).upper() in SAFE_SHORT or (m.group(1).islower() and m.group(0) == m.group(1)):  # keep VS/NPC and normal lowercase words
+            return m.group(0)
+        n[0] += 1
+        return ""
+    t = _ABBR_RE.sub(abbr, t)
+    t, k = _UNIT_RE.subn("", t)  # "30 OC", "4 QN", "300" → gone; "1 KALI" stays (say duit / berjuta instead)
+    n[0] += k
+    if noun not in ("brainrot", "musuh", "NPC"):  # villain video: the model's generic NPC / MUSUH is really the atuk / nenek / hantu
+        t = re.sub(r"(?<![\w-])(?:npc|musuh)(?![\w-])", rep, t, flags=re.I)
+    t = re.sub(r"(?i)\b(" + re.escape(noun) + r")(\s+" + re.escape(noun) + r")+\b", r"\1", t)  # "BRAINROT BRAINROT" → one
+    t = re.sub(r"\s+([,.!?])", r"\1", re.sub(r"\s{2,}", " ", t)).strip(" ,-—")
+    return t, n[0]
 
 
 # post-filter: Indonesian → Malaysian Malay + known broken words (whole words, case-insensitive)
@@ -46,8 +133,26 @@ INDO = {"bisa": "boleh", "banget": "gila", "nggak": "tak", "ngga": "tak", "engga
         "keren": "padu", "seru": "best", "bikin": "buat", "uang": "duit", "mobil": "kereta", "temen": "kawan", "beneran": "betul-betul", "sih": "", "dong": "lah",
         # broken words seen from the small model
         "upgrafan": "upgrade", "upgrad": "upgrade", "dropik": "drop", "sikan": "", "yakni": "yakin", "asinkan": "simpan", "lavi": "speed", "takaidaknya": "tak sangka", "sekurangnya": "cukup duit", "coba": "cuba", "sajah": "je", "kasih": "bagi", "gede": "besar",
-        "dapet": "dapat", "liat": "tengok", "lihatin": "tengok", "ngapain": "buat apa", "pake": "pakai", "emang": "memang", "kayak": "macam"}
+        "dapet": "dapat", "liat": "tengok", "lihatin": "tengok", "ngapain": "buat apa", "pake": "pakai", "emang": "memang", "kayak": "macam", "deh": "", "harus": "kena", "dihabisi": "habis", "sanga": "sangka", "mencari": "cari", "tidak": "tak", "saya": "aku",
+        "bagaimana": "macam mana", "mengapa": "kenapa", "sedikit": "sikit", "sahaja": "je", "hendak": "nak", "sudah": "dah", "belum pernah": "tak pernah"}
 _INDO_RE = re.compile(r"(?<![\w-])(" + "|".join(sorted(map(re.escape, INDO), key=len, reverse=True)) + r")(?![\w-])", re.I)
+
+
+def _typos():
+    """Whisper typo fixes from data/malay_slang_map.json (sabatlah → sabarlah, botang → butang…), same map as the subtitles."""
+    try:
+        d = json.loads((Path(__file__).resolve().parent.parent / "data" / "malay_slang_map.json").read_text("utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {k.lower(): v for k, v in d.items() if not k.startswith("_") and isinstance(v, str) and k.lower() != v.lower()}
+
+
+def fix_typos(text, m=None):
+    m = _typos() if m is None else m
+    if not m or not text:
+        return text or ""
+    rx = re.compile(r"(?<![\w-])(" + "|".join(sorted(map(re.escape, m), key=len, reverse=True)) + r")(?![\w-])", re.I)
+    return rx.sub(lambda x: m[x.group(0).lower()].upper() if x.group(0).isupper() else m[x.group(0).lower()], text)
 
 
 def malaysian(text):
@@ -55,9 +160,22 @@ def malaysian(text):
     def sub(m):
         w, r = m.group(0), INDO[m.group(0).lower()]
         return r.upper() if w.isupper() and len(w) > 1 else r.capitalize() if w[0].isupper() else r
-    return re.sub(r"\s{2,}", " ", _INDO_RE.sub(sub, text or "")).strip()
+    return re.sub(r"\s{2,}", " ", _INDO_RE.sub(sub, fix_typos(text or ""))).strip()
 
 
+# words a hook may use even when Zaimi doesn't say them; anything else must come from the transcript or the vocab bank
+COMMON = set("""aku korang geng weh wey woi tak nak dah dapat gila padu mantap best rugi habis semua duit mahal murah sangka tak sangka siapa lari kejar
+kena curi beli jual upgrade rebirth menang kalah mati selamat rare paling baru je lah kan ni tu ini itu yang dan tapi untuk dengan dari sampai sekali
+lagi terus last last-last terlalu sangat betul memang rupanya macam mana apa kenapa boleh kat dekat atas bawah depan belakang mata aku punya sakit hati
+seronok happy sedih panik takut seram jantung baloi berbaloi berjuta banyak sikit kaya miskin bos musuh npc brainrot hantu orang pemain player afk
+claim collect drop spawn event secret divine godly mythic legendary epic cosmic immortal omnipotent jom tengok sampai hujung pernah nasib baik power
+bukan masa minit saat jam lama cepat lambat laju perlahan tinggi rendah besar kecil penuh kosong buat jadi ada takde tiada cuba try first kali vs
+rasa tahu nampak dengar cakap kata fikir percaya harap suka benci mahu perlu kena masih belum sudah pernah selalu kadang tengah sedang akan baru tadi
+nanti esok semalam hari ni sini sana situ mana-mana semua setiap satu dua tiga beberapa ramai sorang sendiri kawan member game map kawasan rumah
+balik pulang masuk keluar naik turun jalan pergi datang tunggu cari jumpa ambil letak guna pakai tekan main mula start stop dapatkan hilang jatuh
+pecah ketuk tangkap simpan tukar ganti hasil untung modal harga mahal-mahal tapi sebab kalau bila lepas sebelum selepas sambil supaya jadi akhirnya
+pun juga je jer kot kut eh haa hah ha wah wow fuh adoi aduh alamak hmm okay ok nice yes ye ya tidak bukan betul salah susah senang mudah jauh dekat
+upgrade level max maximum boost speed damage luck tukar worth it so fail win lucky noob pro sus legend gg korang pun dia diorang kau hang kami komen like subscribe share tengok sampai habis kali ni""".split())
 _proc = None  # running child process (killed by Stop & Free RAM)
 
 
@@ -74,10 +192,21 @@ def available():
     return sys.platform == "darwin" and importlib.util.find_spec("mlx_lm") is not None
 
 
+def noun_for(c):
+    """Villain role word (atuk, nenek, hantu…) when the video has one, else brainrot / musuh / NPC by game type."""
+    return villain(" ".join(filter(None, (c.get("game"), c.get("source")))), c.get("transcript"), " ".join(c.get("ocr") or [])) \
+        or context_noun(c.get("game"), c.get("source"), c.get("transcript"))
+
+
+def _noun_hint(c):
+    n = noun_for(c)
+    return n + (" (the villain Zaimi runs from / fights — always say {}, never NPC)".format(n) if n not in ("brainrot", "musuh", "NPC") else "")
+
+
 def _user(c):
-    return ("Video: {source}\nGame/Map: {game}\nOn-screen text (OCR): {ocr}\nWhat Zaimi says in this clip (Whisper):\n\"\"\"{tr}\"\"\"").format(
-        source=c.get("source") or "-", game=c.get("game") or "-", 
-        ocr=", ".join(c.get("ocr") or []) or "-", tr=(c.get("transcript") or "(no speech)")[:2400])
+    return ("Game/Map: {game}\nCall characters: {noun}\nOn-screen text (OCR): {ocr}\nWhat Zaimi says in this clip (Whisper):\n\"\"\"{tr}\"\"\"").format(
+        game=c.get("game") or c.get("source") or "-", noun=_noun_hint(c),
+        ocr=", ".join(c.get("ocr") or []) or "-", tr=fix_typos(c.get("transcript") or "(no speech)")[:2400])
 
 
 def _words(s, n=None):
@@ -85,7 +214,64 @@ def _words(s, n=None):
     return w[:n] if n else w
 
 
-def clean(raw, source=""):
+def odd_words(text, c):
+    """Words that are neither common hook words, nor spoken in the clip, nor in the vocab bank → probably made up / misspelled."""
+    try:
+        from .malay_titler import load
+        bank = {w.lower() for cat in load().get("categories", {}).values() for x in cat.get("words", []) for w in re.findall(r"[a-z]+", x.lower())}
+    except Exception:
+        bank = set()
+    said = set(re.findall(r"[a-z]+", fix_typos(c.get("transcript") or "").lower()))
+    return [w for w in re.findall(r"[a-z]+", text.lower()) if len(w) > 2 and w not in COMMON | ROLE_WORDS | said | bank]
+
+
+EVENTS = {"musuh": "musuh|enemy|bunuh|kill|kejar|lari", "kejar": "kejar|chase|lari|run", "curi": "curi|steal|ambil", "hacker": "hacker|hack",
+          "lari": "lari|run|jom|cepat", "mati": "mati|die|dead|bunuh", "menang": "menang|win|let's go|yes", "kalah": "kalah|lose|lost"}
+
+
+def invented(text, c):
+    """Story words (musuh, kejar, curi…) the clip never mentions → the model made the event up."""
+    said = (c.get("transcript") or "").lower()
+    low = text.lower()
+    return [w for w, pat in EVENTS.items() if re.search(r"\b" + w + r"\b", low) and not re.search(pat, said)]
+
+
+def spoken_names(c):
+    """Capitalised words mid-sentence in the transcript that aren't normal words → character names (Whisper spells them its own way)."""
+    tr, out = c.get("transcript") or "", set()
+    for m in re.finditer(r"(?<=[a-z,]\s)([A-Z][a-z]{3,})", tr):
+        w = m.group(1).lower()
+        if w not in RARE_OK and w not in ROLE_WORDS and odd_words(w, {}):  # not a common word nor in the vocab bank
+            out.add(m.group(1))
+    return out
+
+
+RARE_OK = {"divine", "immortal", "omnipotent", "secret", "godly", "mythic", "legendary", "cosmic", "supreme", "galaxy", "diamond", "event", "infinite",
+           "elite", "rebirth", "upgrade", "roblox", "brainrot", "brainrots"}
+FILLER = {"HAH", "HAA", "HA", "NI", "WEH", "WEY", "OKAY", "OK", "ALRIGHT", "LET", "LETS", "GO", "EH", "WOW", "BOOM"}
+BIGNUM = r"(?i)\b\d[\d.,]*\s*(trillion|trilliun|triliun|billion|million|juta|ribu|ratus)\b|\b(trillion|trilliun|triliun|billion|million)\b"
+
+
+def strip_opener(title):
+    """Drop leading filler words (HAH NI!, ALRIGHT. LET'S GO!) when the rest still makes a hook."""
+    w = title.split()
+    i = 0
+    while i < len(w) and re.sub(r"[^A-Z]", "", w[i]) in FILLER:
+        i += 1
+    return " ".join(w[i:]) if len(w) - i >= 3 else title
+
+
+def opener(title):
+    return " ".join(re.sub(r"[^A-Z ]", " ", title.replace(SUFFIX, "")).split()[:2])
+
+
+def _copies_example(title):
+    tw = set(re.findall(r"\w+", title.lower()))
+    return any(len(tw & set(re.findall(r"\w+", (d["title"] + " " + d["desc"]).lower()))) >= max(5, len(tw) * 0.6)
+               for d in (json.loads(a) for _, a in SHOTS))
+
+
+def clean(raw, source="", c=None):
     """Parse + sanitise one model reply → {slug, title, desc} or None."""
     m = re.search(r"\{.*\}", raw or "", re.S)
     if not m:
@@ -99,21 +285,95 @@ def clean(raw, source=""):
     src = set(_words(source))
     if src and set(slug) <= src:  # slug just repeats the video name → take the event words from the title instead
         slug = [w for w in _words(malaysian(str(d.get("title") or ""))) if w not in src and w not in ("AKU", "DAN", "TAPI", "DAH", "NAK", "TAK")][:3] or slug
+    c = c or {}
+    noun, tr = noun_for(c), (c.get("transcript") or "").lower()
+    ocr_only = {w for x in c.get("ocr") or [] for w in re.findall(r"[A-Za-z]{4,}", x) if w.lower() not in tr and w.lower() not in ROLE_WORDS and not villain(w)} | spoken_names(c)
     title = malaysian(re.sub(r"\s*\(ROBLOX MALAYSIA\).*$|#\w+", "", str(d.get("title") or "").upper().replace("_", " "), flags=re.I)).strip(" -—")
-    sents = [s.strip() for s in re.split(r"(?<=[.!?])\s+", malaysian(str(d.get("desc") or ""))) if s.strip()]
-    if len(slug) < 2 or len(title.split()) < 3 or not sents:  # never a bare "(Roblox Malaysia)" placeholder
+    title, f1 = generalize(re.sub(BIGNUM, "BERJUTA", re.sub(r"\bKITA\b", "AKU", title)), noun, ocr_only)
+    odd = odd_words(title, c)
+    title = " ".join(w for w in title.split() if not any(o == re.sub(r"[^a-z]", "", w.lower()) for o in odd))  # drop made-up words
+    f1 += len(odd) + 3 * _copies_example(title) + len(invented(title, c))
+    desc, f2 = generalize(re.sub(r"\b([Kk])ita\b", lambda m: "Aku" if m.group(1) == "K" else "aku", malaysian(str(d.get("desc") or ""))), noun, ocr_only)
+    slug = _words(generalize(" ".join(slug), noun, ocr_only)[0], 3) or slug
+    desc = re.sub(BIGNUM, "berjuta", desc)
+    f2 += len(invented(desc, c))
+    sents = [s.strip()[0].upper() + s.strip()[1:] for s in re.split(r"(?<=[.!?])\s+", desc) if s.strip()]
+    f2 += max(0, len(odd_words(desc, c)) - 1) + len(_UNIT_RE.findall(desc))  # allow one unknown word in a casual sentence
+    if len(slug) < 2 or len(title.split()) < 3 or not sents or _copies_example(title) or _copies_example(sents[0]):  # never a bare "(Roblox Malaysia)" placeholder
         return None
     return {"slug": "ZAIMI_" + "_".join(slug), "title": fit(title) + SUFFIX, "desc": " ".join(sents[:2]), "llm": True, "full_desc": True,
-            "complete": len(sents) >= 2}
+            "complete": len(sents) >= 2 and not (f1 + f2)}  # a guard fix → retry once more for a cleaner reply
 
 
-def _worker(inp, outp):
-    """Child process: load once → generate every clip → write JSON → exit (RAM freed)."""
+def _cached(repo):
+    """True when the model is fully on disk (never download in the middle of a batch)."""
+    try:
+        from huggingface_hub import snapshot_download
+        snapshot_download(repo, local_files_only=True)
+        return True
+    except Exception:
+        return False
+
+
+def _ff(name):
+    import shutil
+    return shutil.which(name) or next((p for p in ("/opt/homebrew/bin/" + name, "/usr/local/bin/" + name) if Path(p).exists()), None)
+
+
+def _frames(c, tmp, i, n=3):
+    """n stills from the clip (20/50/80%) for the vision model → [jpg paths]; [] if no video / ffmpeg."""
+    video, ff = c.get("video"), _ff("ffmpeg")
+    if not video or not ff or not Path(video).exists():
+        return []
+    start, dur = float(c.get("start") or 0), c.get("dur")
+    if not dur:
+        try:
+            dur = float(subprocess.run([_ff("ffprobe") or "ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", video],
+                                       capture_output=True, text=True, timeout=30).stdout.strip())
+        except (ValueError, OSError, subprocess.SubprocessError):
+            return []
+    out = []
+    for k, f in enumerate((0.2, 0.5, 0.8)[:n]):
+        jpg = Path(tmp) / "c{}_{}.jpg".format(i, k)
+        subprocess.run([ff, "-v", "error", "-y", "-ss", "{:.2f}".format(start + dur * f), "-i", video, "-frames:v", "1",
+                        "-vf", "scale='min(768,iw)':-2", "-q:v", "3", str(jpg)], capture_output=True, timeout=60)
+        if jpg.exists():
+            out.append(str(jpg))
+    return out
+
+
+VISION_NOTE = ("\nAttached: {n} screenshots from this clip. Look at them to see WHO chases or fights Zaimi and what is happening "
+               "(an old man = atuk, old woman = nenek, ghost = hantu, teacher = cikgu, police = polis, clown = badut, zombie = zombi). "
+               "If \"Call characters\" is musuh/NPC but the screenshots clearly show one of those, use that Malay word instead. "
+               "The transcript is still the truth about what happened; never describe something you cannot see or hear.")
+
+
+def _backend():
+    """Load the best local model: Gemma 4 12B → Qwen3.5 9B (vision, mlx-vlm) → Qwen2.5 legacy (mlx-lm, if on disk). Returns (name, gen(msgs, images) → str, free())."""
+    for vname in (VISION_MODELS if importlib.util.find_spec("mlx_vlm") else []):
+        if not _cached(vname):
+            continue
+        try:
+            from mlx_vlm import generate as vgen, load as vload
+            model, proc = vload(vname)
+
+            def gen(msgs, images=()):
+                ms = [{"role": m["role"], "content": ([{"type": "image"} for _ in images] if j == len(msgs) - 1 else [])
+                       + [{"type": "text", "text": m["content"]}]} for j, m in enumerate(msgs)]
+                try:  # Qwen3.5 thinks out loud by default → off (titles need no reasoning, and it is 3x faster)
+                    prompt = proc.apply_chat_template(ms, add_generation_prompt=True, tokenize=False, enable_thinking=False)
+                except TypeError:
+                    prompt = proc.apply_chat_template(ms, add_generation_prompt=True, tokenize=False)
+                r = vgen(model, proc, prompt, image=list(images) or None, max_tokens=240, temperature=0.3, verbose=False)
+                return re.sub(r"(?s)<think>.*?</think>", "", getattr(r, "text", r))
+            return vname, gen, lambda: None
+        except Exception as e:  # not enough RAM / bad download → next model
+            print("WARN {} failed: {}".format(vname, e), file=sys.stderr, flush=True)
     from mlx_lm import generate, load
     from mlx_lm.sample_utils import make_sampler
-    clips = json.loads(Path(inp).read_text("utf-8"))
-    import mlx.core as mx
     for name in MODELS:
+        if not _cached(name):  # removed from disk → never re-download mid-batch
+            continue
         try:
             model, tok = load(name)
             break
@@ -121,32 +381,61 @@ def _worker(inp, outp):
             print("WARN {} failed: {}".format(name, e), file=sys.stderr, flush=True)
     else:
         raise SystemExit("no local model could be loaded")
+    sampler = make_sampler(temp=0.3)
+
+    def gen(msgs, images=()):
+        return generate(model, tok, prompt=tok.apply_chat_template(msgs, add_generation_prompt=True, tokenize=False),
+                        max_tokens=240, sampler=sampler, verbose=False)
+    return name, gen, lambda: None
+
+
+def _worker(inp, outp):
+    """Child process: load once → generate every clip → write JSON → exit (RAM freed)."""
+    clips = json.loads(Path(inp).read_text("utf-8"))
+    import mlx.core as mx
+    name, gen, _ = _backend()
+    vision = name in VISION_MODELS
     print("MODEL " + name.split("/")[-1], file=sys.stderr, flush=True)
-    sampler = make_sampler(temp=0.2)
-    out = []
+    out, used = [], []
+    tmp = tempfile.mkdtemp(prefix="titler_frames_")
     for i, c in enumerate(clips):
         if len((c.get("transcript") or "").split()) < 4 and not c.get("ocr"):  # nothing to ground a title in → caller's fallback
             out.append(None)
             print("LLM {}/{}".format(i + 1, len(clips)), file=sys.stderr, flush=True)
             continue
-        msgs = [{"role": "system", "content": PERSONA}, {"role": "user", "content": SHOT[0]}, {"role": "assistant", "content": SHOT[1]},
-                {"role": "user", "content": _user(c)}]
-        prompt = tok.apply_chat_template(msgs, add_generation_prompt=True, tokenize=False)
+        imgs = _frames(c, tmp, i) if vision else []
+        msgs = [{"role": "system", "content": PERSONA}] + [m for u, a in SHOTS for m in ({"role": "user", "content": u}, {"role": "assistant", "content": a})]
+        msgs.append({"role": "user", "content": _user(c) + (VISION_NOTE.format(n=len(imgs)) if imgs else "")
+                     + ("\nAlready used openings: " + ", ".join(used[-8:]) if used else "")})
         res = None
         for _ in range(3):  # retry until valid JSON with a full 2-sentence description
-            r = clean(generate(model, tok, prompt=prompt, max_tokens=240, sampler=sampler, verbose=False), c.get("source", ""))
-            res = r or res
+            r = clean(gen(msgs, imgs), c.get("source", ""), c)
+            if r and opener(r["title"]) in used:
+                r["complete"] = False
+            res = r if r and (not res or r["complete"] or not res["complete"]) else res
             if r and r["complete"]:
                 break
+        if res:  # editor pass: re-check against the transcript, fix awkward / broken Malay
+            ed = [{"role": "system", "content": POLISH}, {"role": "user", "content": "Call characters: {}\nTranscript:\n\"\"\"{}\"\"\"\nDraft:\n{}".format(
+                _noun_hint(c), fix_typos(c.get("transcript") or "")[:2400], json.dumps({k: res[k] for k in ("slug", "title", "desc")}, ensure_ascii=False))}]
+            fixed = clean(gen(ed), c.get("source", ""), c)
+            if fixed and fixed["complete"] and opener(fixed["title"]) not in used:
+                res = fixed
+        if res:
+            if opener(res["title"]) in used:  # all retries reused an opening → drop the filler words
+                res["title"] = fit(strip_opener(res["title"].replace(SUFFIX, ""))) + SUFFIX
+            used.append(opener(res["title"]))
         out.append(res)
         print("LLM {}/{}".format(i + 1, len(clips)), file=sys.stderr, flush=True)
     Path(outp).write_text(json.dumps(out, ensure_ascii=False), "utf-8")
-    del model, tok  # unload right after the batch (the process also exits → all RAM back to macOS)
+    import shutil
+    shutil.rmtree(tmp, ignore_errors=True)
+    del gen  # unload right after the batch (the process also exits → all RAM back to macOS)
     gc.collect()
     mx.clear_cache()
 
 
-def run(clips, log=lambda *a, **k: None, timeout=1800):
+def run(clips, log=lambda *a, **k: None, timeout=3600):
     """clips: [{transcript, ocr, source, game, reason}] → [dict|None] aligned with clips, or None if MLX is unavailable/failed."""
     if not clips or not available():
         return None
@@ -165,9 +454,9 @@ def run(clips, log=lambda *a, **k: None, timeout=1800):
                     model = line[6:]
                     log("  Loaded {} (MLX, offline)".format(model))
                 elif line.startswith("WARN "):
-                    log("  " + line[5:300] + " → falling back to 3B")
+                    log("  " + line[5:300] + " → falling back to the next model")
                 elif line.startswith("LLM "):
-                    log("{} titler (MLX, offline): {} clips".format(model.split("-Instruct")[0], line[4:]), "llm")
+                    log("{} titler (MLX, offline): {} clips".format(re.sub(r"-(Instruct|it)-.*$", "", model), line[4:]), "llm")
                 elif line:
                     tail = (tail + [line])[-5:]
             p.wait(timeout=timeout)

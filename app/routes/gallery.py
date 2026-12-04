@@ -123,7 +123,8 @@ def clip_context(video):
     game = re.sub(r"^Nama Map:\s*|\[Game/Map Name\]", "", meta["pinned"]).strip()
     tr = meta["transcript"].replace("_(no speech detected)_", "") or srt_text(stem.with_suffix(".srt")).replace("\n", " ")
     return md, text, {"transcript": tr, "ocr": [x.strip() for x in ocr.group(1).split(",")] if ocr else [],
-                      "reason": why.group(1) if why else "", "source": head.group(1) if head else video.parent.name, "game": game}
+                      "reason": why.group(1) if why else "", "source": head.group(1) if head else video.parent.name, "game": game,
+                      "video": str(video)}
 
 
 def regen(videos, log, prog):

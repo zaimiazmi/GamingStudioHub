@@ -1,5 +1,20 @@
 # Changelog
 
+## v4.3 — 2026-12-04 · Gemma 4 Vision Titler + Arsenal Live Status
+- **🧠 New local AI:** titles are written by **Google Gemma 4 12B** (Apr 2026) that *looks at 3 frames of every clip* plus the transcript and on-screen text. **Qwen3.5 9B** (also vision) is the backup. Old Qwen2.5 is only used if still on disk, and a model is never downloaded in the middle of a batch.
+- **🧰 Arsenal shows everything live:** Codebase Memory (files, functions, API routes, last code change), **Local AI Titler** (which model a batch will use right now), **Local AI Models on this Mac** (each model's size, ✅ ready / ⏳ downloading, total GB) and the **Whisper Typo Fix & Slang Map**.
+
+## v4.2 — 2026-12-04 · Villain-Aware Titles + Typo Fixes
+- **Villain detection:** the titler reads the video name, Zaimi's own words and on-screen text to find who he runs from or fights — **atuk, nenek, hantu, cikgu, ayah, mak, polis, badut, zombi, pembunuh, pengawal penjara…** — and uses that word ("LARI! ATUK NI KEJAR AKU"). A generic NPC/musuh in a villain video is swapped for it. NPC is now only for shop/quest characters.
+- **Bug fixed:** "Atuk" said in the clip was treated as a misspelled character name and turned into NPC. Role words are now protected.
+- **Typo fixes:** Whisper typos (sabatlah → sabarlah, botang → butang, jasuh → jatuh, nompat → lompat, skrup → skru, Zami → Zaimi, cucun → cucu…) added to the slang map (Studio → Bibles); the same map now also cleans titles, descriptions and the transcript the titler reads. Formal words → santai (bagaimana → macam mana, sahaja → je, hendak → nak).
+
+## v4.1 — 2026-12-04 · Human Shorts Titles
+- **Santai BM + 3-second hook:** new titler prompt writes titles like Zaimi texting his geng (≤45 chars, emotion/result first, mood-matched: *baloi* = win, *rugi* = loss) and 2 casual sentences that make people watch till the end. Openers never repeat within a batch.
+- **Character names generalized:** brainrot/pet/NPC names (Tung Tung Sahur, Bombardiro, Bambini…) become **brainrot**, **musuh** or **NPC** by game context, so titles never drift from the original spelling. Also applied to transcript-fallback titles.
+- **Follows the video:** a second editor pass re-checks each draft against the transcript; made-up words, garbled OCR words, money abbreviations (QD, QN, SX, OC…) and long numbers are removed; invented events (musuh, kejar, curi…) the clip never mentions are rejected; "kita" → "aku"; drafts copying the prompt examples are rejected.
+- Names Whisper spells its own way (capitalised mid-sentence, not a normal word, e.g. "Smufo Gato") are generalized too; "2.9 TRILLION" → "BERJUTA"; a repeated filler opener (HAH NI!, ALRIGHT. LET'S GO!) is dropped.
+
 ## v4.0 — 2026-12-04 · Production Ready
 - **📘 USER_MANUAL.md** (Creator Quick-Start & Troubleshooting): daily Shorts, Gallery publishing, Long-Form CapCut drafts, Daily Toolbox, safe cleanup, troubleshooting table. Open it from **What's New** or **🧰 Arsenal → 📘 User Manual**.
 - **Batches never crash mid-run:** a clip that fails to render (bad frame, odd audio) is skipped with a ⚠️ line and the rest finish. A titler error falls back to transcript titles. Long-Form skips unreadable or audio-less files (and in Mode B, bad drafts) instead of stopping. Empty/too-short audio no longer crashes highlight scoring.

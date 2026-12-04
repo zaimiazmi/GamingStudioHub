@@ -125,7 +125,7 @@ def refine(tis, clips, log=lambda *a, **k: None):
     """Upgrade each analyze() result with the Qwen2.5-3B local LLM (MLX); without MLX, ground it in the best spoken sentence."""
     from . import llm_titler
     if llm_titler.available():
-        log("Loading Qwen2.5-7B Local Titler (MLX, 100% offline) for {} clips…".format(len(clips)))
+        log("Loading Local Titler (Gemma 4 vision → Qwen3.5 fallback, MLX, 100% offline) for {} clips…".format(len(clips)))
     res = llm_titler.run(clips, log) or [None] * len(clips)
     used = set()
     for ti, c, r in zip(tis, clips, res):
@@ -141,6 +141,8 @@ def refine(tis, clips, log=lambda *a, **k: None):
                 ti["title"] = "“{}”!{}".format(q, llm_titler.SUFFIX)
             if best:  # 2nd sentence = what Zaimi actually said in this clip
                 ti.update(desc="{} Dengar sendiri reaksi Zaimi: “{}”.".format(ti["desc"], " ".join(best.rstrip(".!?, ").split()[:14])), full_desc=True)
+            noun = llm_titler.noun_for(c)  # character names → brainrot / musuh / NPC (they get misspelled)
+            ti.update(title=llm_titler.generalize(ti["title"], noun)[0], desc=llm_titler.generalize(ti["desc"], noun)[0])
         used.add(ti["slug"])
     if any(res):
         log("Local LLM titles ready: {}/{} clips · model unloaded, RAM freed".format(sum(1 for r in res if r), len(clips)))

@@ -14,6 +14,64 @@ bp = Blueprint("arsenal", __name__, url_prefix="/api")
 HOME = Path.home()
 
 
+HF_HUB = HOME / ".cache" / "huggingface" / "hub"
+MODEL_ROLES = {"gemma-4-12B-it-4bit": "Titler #1 (vision)", "Qwen3.5-9B-MLX-4bit": "Titler #2 (vision)",
+               "Qwen2.5-7B-Instruct-4bit": "Titler legacy", "Qwen2.5-3B-Instruct-4bit": "Titler legacy", "gemma-3-12b-it-4bit": "old, not used",
+               "faster-whisper-large-v3-turbo": "Whisper (default)"}
+
+
+def code_memory_stats():
+    """Live numbers from the codebase-memory index (same code the MCP runs) → 'N files · S symbols · R routes · updated …'."""
+    try:
+        import importlib.util as iu
+        spec = iu.spec_from_file_location("local_code_memory", ROOT / "tools" / "local_code_memory.py")
+        mod = iu.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        idx = mod.index()
+        newest = max((p.stat().st_mtime for p, _ in mod.files()), default=0)
+        from datetime import datetime
+        return " Live: {} files · {} functions · {} API routes · last code change {}.".format(
+            len(idx["files"]), len(idx["symbols"]), len(idx["routes"]), datetime.fromtimestamp(newest).strftime("%d %b %H:%M") if newest else "-")
+    except Exception as e:  # never break the Arsenal
+        return " (index unavailable: {})".format(str(e)[:80])
+
+
+def local_models():
+    """[(repo short name, GB on disk, complete?)] for every model in the Hugging Face cache."""
+    from .. import llm_titler
+    out = []
+    for d in sorted(HF_HUB.glob("models--*")):
+        repo = d.name[len("models--"):].replace("--", "/")
+        size = sum(f.stat().st_size for f in d.rglob("*") if f.is_file() and not f.is_symlink())
+        if size < 50 * 1024 * 1024:  # empty stubs (e.g. whisper tiny refs)
+            continue
+        llm = repo in llm_titler.VISION_MODELS + llm_titler.MODELS or "gemma" in repo.lower() or "qwen" in repo.lower()
+        out.append((repo.split("/")[-1], size / 1e9, llm_titler._cached(repo) if llm else True))  # Whisper repos skip optional files
+    return out
+
+
+def models_detail():
+    ms = local_models()
+    if not ms:
+        return "No local AI models downloaded yet."
+    rows = ["{} {} — {:.1f} GB · {}".format("✅" if ok else "⏳ downloading/incomplete,", n, gb, MODEL_ROLES.get(n, "other"))
+            for n, gb, ok in ms]
+    return "100% Offline, in ~/.cache/huggingface. " + " | ".join(rows) + " | Total {:.1f} GB.".format(sum(gb for _, gb, _ in ms))
+
+
+def titler_status():
+    """(ok, detail) for the Local AI Titler: which model a batch will load right now."""
+    from .. import llm_titler
+    vlm = importlib.util.find_spec("mlx_vlm") is not None
+    chain = [(m, vlm and llm_titler._cached(m)) for m in llm_titler.VISION_MODELS] + [(m, llm_titler._cached(m)) for m in llm_titler.MODELS]
+    active = next((m.split("/")[-1] for m, ok in chain if ok), None)
+    order = " → ".join("{}{}".format(m.split("/")[-1], "" if ok else " (not on disk)") for m, ok in chain)
+    return bool(active), ("100% Offline. Now using: {}. Order: {}. Looks at 3 frames per clip (vision models), reads the Whisper transcript + on-screen OCR, "
+                          "finds the villain (atuk, nenek, hantu, cikgu…) instead of NPC, fixes Whisper typos from the slang map, and writes the ZAIMI_ slug, "
+                          "ALL-CAPS title and 2-sentence Malay description. Loads once per batch in a child process, exits after → zero idle RAM. "
+                          "Gallery: ✨ Fix / Regenerate Metadata.").format(active or "none — falls back to transcript titles", order)
+
+
 def mcp_servers():
     try:
         d = json.loads((HOME / ".claude.json").read_text("utf-8"))
@@ -69,7 +127,7 @@ def arsenal():
              "Local VectCutAPI on :9001. Builds CapCut drafts, never exports.",
              "Use the capcut MCP to build a new CapCut draft from my latest Long-Form rough cut. Back up any existing draft first."),
         item("Codebase Memory MCP", "MCP server", "codebase-memory" in mcp and (ROOT / "tools" / "local_code_memory.py").is_file(),
-             "tools/local_code_memory.py (stdlib + ast): files, functions, Flask routes, /api calls. No re-reading files.",
+             "tools/local_code_memory.py (stdlib + ast): files, functions, Flask routes, /api calls. Claude maps the code here first instead of re-reading files (saves tokens)." + code_memory_stats(),
              "Use the codebase-memory MCP (overview, list_routes, find_symbol, file_outline) to map GamingStudioHub before answering."),
         item("FFmpeg" + (" " + ffv if ffv and ffv != "installed" else ""), "Engine", t["ffmpeg"] and t["ffprobe"],
              "Cuts, 9:16 reframing, burned-in safe-zone subtitles" + (" (libass ✓)" if t["libass"] else ""),
@@ -92,9 +150,14 @@ def arsenal():
         item("Situational Screen Analyzer", "Engine", importlib.util.find_spec("easyocr") is not None and importlib.util.find_spec("cv2") is not None,
              "100% Offline. app/situation.py: EasyOCR reads on-screen Roblox text (prices, \"You Died\", Glass, Stage…) from 2 frames per clip, fused with your Whisper transcript → situation slugs like EXPENSIVE_PURCHASE or FALLING_GLASS for file names and _meta.md titles.",
              "Slice Shorts from my newest video with Smart Highlights on, then show me the situation names it picked."),
-        item("Qwen2.5-7B Local Titler (MLX)", "Engine", importlib.util.find_spec("mlx_lm") is not None,
-             "100% Offline. app/llm_titler.py: mlx-community/Qwen2.5-7B-Instruct-4bit (3B = emergency fallback) with strict Malaysian Malay rules + Indonesian-word filter (bisa→boleh, banget→gila, nggak→tak) reads each clip's Whisper transcript + on-screen OCR + video/game name and writes the ZAIMI_ 3-word file slug, ALL-CAPS title and 2-sentence Malay description. Loads once per batch in a child process, exits after → zero idle RAM. Falls back to transcript sentences without MLX. Gallery: ✨ Fix / Regenerate Metadata.",
+        item("Local AI Titler (Gemma 4 → Qwen3.5, MLX)", "Engine", *titler_status(),
              "In the Live Export Gallery, click ✨ Whole batch on my latest Shorts folder to regenerate titles, descriptions and file names offline."),
+        item("Local AI Models on this Mac", "Engine", any(ok for _, _, ok in local_models()), models_detail(),
+             "List my local AI models in ~/.cache/huggingface with sizes, and move any old unused ones to the Mac Trash (show me the list first)."),
+        item("Whisper Typo Fix & Slang Map", "Workspace", (DATA / "malay_slang_map.json").is_file(),
+             "data/malay_slang_map.json ({} fixes, e.g. sabatlah → sabarlah, botang → butang). Cleans subtitles, titles, descriptions and the transcript the titler reads. Edit in Script & Bible Studio → Bibles.".format(
+                 max(0, len(json.loads((DATA / "malay_slang_map.json").read_text("utf-8"))) - 1) if (DATA / "malay_slang_map.json").is_file() else 0),
+             "Add these Whisper typos to my slang map, then regenerate the latest Shorts metadata: "),
         item("Zaimi Vocab & Persona Bank (500 Corpus)", "Workspace", (DATA / "malay_vocab_bank.json").is_file(),
              "100% Offline. data/malay_vocab_bank.json: your YouTube Studio vocabulary in 6 categories + 27 ALL-CAPS title templates + the Zaimi Persona Blueprint (youtube_bible.md §8). Feeds Whisper's initial_prompt, ZAIMI_ file slugs and _meta.md titles. Browse/add/generate in Script & Bible Studio.",
              "Open Script & Bible Studio → Zaimi Vocab & Title Bank and generate 5 title ideas for a Roblox Malaysia Short."),

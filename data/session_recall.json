@@ -1,5 +1,64 @@
 [
   {
+    "id": "cc-20261204-gemma4-arsenal",
+    "title": "v4.3 Gemma 4 Vision Titler + Arsenal Live Status",
+    "tag": "Claude Code",
+    "date": "2026-12-04",
+    "summary": "llm_titler: mlx-vlm Gemma 4 12B → Qwen3.5 9B (3 frames/clip), legacy Qwen2.5 only if cached, no mid-batch downloads. Arsenal: live codebase-memory stats, active titler model, local models on disk, slang map.",
+    "decisions": [
+      "One model at a time (18 GB RAM)",
+      "Old models go to Mac Trash after new ones pass the test",
+      "Token saving: codebase-memory first (memory/token-saving.md)"
+    ],
+    "next_steps": [
+      "Finish Gemma 4 + Qwen3.5 downloads, dry-run both on Grandpa clips",
+      "Move Qwen2.5-7B/3B + partial Gemma 3 to Mac Trash (user approved)",
+      "Regenerate Grandpa metadata"
+    ],
+    "prompt": "Test the Gemma 4 / Qwen3.5 titler (scratchpad test_titler.py idea: run llm_titler._worker on 5 Grandpa clips), then trash old models.",
+    "created": "2026-12-04T20:21:23",
+    "updated": "2026-12-04T20:21:23"
+  },
+  {
+    "id": "cc-20261204-villain-titles",
+    "title": "v4.2 Villain-Aware Titles + Typo Fixes",
+    "tag": "Claude Code",
+    "date": "2026-12-04",
+    "summary": "llm_titler.villain() maps video name/transcript/OCR to a Malay role word (atuk, nenek, hantu…) used instead of NPC; fixed 'Atuk' being generalized to NPC; Whisper typo map applied to subtitles + titles + titler input.",
+    "decisions": [
+      "Villain role word beats brainrot/musuh/NPC when found",
+      "NPC only for shop/quest characters",
+      "Typos live in data/malay_slang_map.json (one map for subs + titles)"
+    ],
+    "next_steps": [
+      "Regenerate RUN FROM GRANDPA metadata via Gallery ✨ Fix / Regenerate",
+      "Optional: vision model (Qwen2.5-VL) for real frame understanding — needs user OK to install",
+      "Re-slice to fix burned/old .srt typos"
+    ],
+    "prompt": "Continue tuning GamingStudioHub Shorts titler (app/llm_titler.py): villain detection + typo map v4.2.",
+    "created": "2026-12-04T19:59:26",
+    "updated": "2026-12-04T19:59:26"
+  },
+  {
+    "id": "cc-20261204-human-titles",
+    "title": "v4.1 Human Shorts Titles",
+    "tag": "Claude Code",
+    "date": "2026-12-04",
+    "summary": "Rewrote llm_titler prompt for santai BM 3-sec hooks; character names → brainrot/musuh/NPC; editor pass + guards for made-up words, OCR junk, money abbreviations, invented events, repeated openers.",
+    "decisions": [
+      "Character names never in titles; generalize by game context",
+      "Every event must be in the transcript",
+      "Openers unique per batch"
+    ],
+    "next_steps": [
+      "Regenerate Crunch Butter metadata via Gallery ✨ Fix / Regenerate",
+      "Consider Qwen2.5-14B-4bit if 7B Malay still awkward"
+    ],
+    "prompt": "Continue tuning app/llm_titler.py Shorts titles (v4.1). Check latest Gallery titles for awkward BM.",
+    "created": "2026-12-04T16:09:37",
+    "updated": "2026-12-04T16:09:37"
+  },
+  {
     "id": "1ff43a883de9",
     "title": "v4.0 Production Ready: hardening + USER_MANUAL.md",
     "tag": "Claude Code",

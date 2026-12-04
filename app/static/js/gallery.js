@@ -12,7 +12,7 @@ function gaCard(c, i) {
         <button type="button" class="btn ga-copy" data-copy="${k}">Copy ${label.split(" /")[0]}</button></label>`).join("")}
       ${c.thumbs.length ? `<div class="ga-thumbs">${c.thumbs.map(t => `<a href="${gaUrl(t)}" target="_blank" title="${esc(t.split("/").pop())}"><img src="${gaUrl(t)}" loading="lazy"></a>`).join("")}</div>` : ""}
       <div class="job ga-job" hidden></div>
-      <div class="row-h">${c.kind === "short" ? `<button type="button" class="btn" data-act="regen" title="New title, description and file name from the clip's transcript + on-screen text (Qwen2.5-3B, offline). No re-render.">✨ Fix / Regenerate Metadata</button><button type="button" class="btn" data-act="regen" data-batch="1" title="Same, for every clip in ${esc(c.folder)}">✨ Whole batch</button>` : ""}<button type="button" class="btn" data-act="frames">🖼 Grab 5 Sharp Frames</button><button type="button" class="btn danger" data-act="trash">🗑 Move to Mac Trash</button></div>
+      <div class="row-h">${c.kind === "short" ? `<button type="button" class="btn" data-act="regen" title="New title, description and file name from the clip's transcript + on-screen text (Gemma 4 → Qwen3.5 local AI, sees the frames, offline). No re-render.">✨ Fix / Regenerate Metadata</button><button type="button" class="btn" data-act="regen" data-batch="1" title="Same, for every clip in ${esc(c.folder)}">✨ Whole batch</button>` : ""}<button type="button" class="btn" data-act="frames">🖼 Grab 5 Sharp Frames</button><button type="button" class="btn danger" data-act="trash">🗑 Move to Mac Trash</button></div>
     </div></div>`;
 }
 function renderGallery() {

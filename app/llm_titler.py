@@ -17,6 +17,17 @@ from pathlib import Path
 _LOCK = threading.Lock()  # one titler (one big model in RAM) at a time; other batches queue
 HEADROOM_GB = 1.5         # keep this much RAM for macOS + Safari when a model loads
 _SIZES = {}
+LITE = False
+GPU_CAP_GB = 9            # Lite Mode: MLX may not hold more than this (M3 Pro 18 GB → GPU max ~12.9 GB)
+
+
+def lite():
+    """⚡ Lite Mode (Studio Settings → lite_mode, default on): GPU cap, no 2nd model, 2 frames @512px, low priority."""
+    try:
+        from .config import settings
+        return str(settings().get("lite_mode", 1)).strip().lower() not in ("0", "false", "off", "no", "")
+    except Exception:
+        return True
 
 # vision models (mlx-vlm), tried in order; a model that isn't fully downloaded is skipped (never downloads mid-batch)
 VISION_MODELS = ["mlx-community/gemma-4-12B-it-4bit",   # Google Gemma 4 12B (Apr 2026): best Malay + sees the clip's frames
@@ -382,7 +393,7 @@ def _ff(name):
     return shutil.which(name) or next((p for p in ("/opt/homebrew/bin/" + name, "/usr/local/bin/" + name) if Path(p).exists()), None)
 
 
-def _frames(c, tmp, i, n=3):
+def _frames(c, tmp, i, n=3, px=768):
     """n stills from the clip (20/50/80%) for the vision model → [jpg paths]; [] if no video / ffmpeg."""
     video, ff = c.get("video"), _ff("ffmpeg")
     if not video or not ff or not Path(video).exists():
@@ -398,7 +409,7 @@ def _frames(c, tmp, i, n=3):
     for k, f in enumerate((0.2, 0.5, 0.8)[:n]):
         jpg = Path(tmp) / "c{}_{}.jpg".format(i, k)
         subprocess.run([ff, "-v", "error", "-y", "-ss", "{:.2f}".format(start + dur * f), "-i", video, "-frames:v", "1",
-                        "-vf", "scale='min(768,iw)':-2", "-q:v", "3", str(jpg)], capture_output=True, timeout=60)
+                        "-vf", "scale='min({},iw)':-2".format(px), "-q:v", "3", str(jpg)], capture_output=True, timeout=60)
         if jpg.exists():
             out.append(str(jpg))
     return out
@@ -452,7 +463,7 @@ def _backend(skip=()):
 
 def _title_clip(gen, c, i, used, vision, tmp):
     """One clip → cleaned {slug, title, desc, complete} or None (3 tries + editor pass)."""
-    imgs = _frames(c, tmp, i) if vision else []
+    imgs = (_frames(c, tmp, i, 2, 512) if LITE else _frames(c, tmp, i)) if vision else []
     msgs = [{"role": "system", "content": PERSONA + LEARNED}] + [m for u, a in SHOTS for m in ({"role": "user", "content": u}, {"role": "assistant", "content": a})]
     msgs.append({"role": "user", "content": _user(c) + (VISION_NOTE.format(n=len(imgs)) if imgs else "")
                  + ("\nAlready used openings: " + ", ".join(used[-8:]) if used else "")})
@@ -489,7 +500,11 @@ def _worker(inp, outp):
         if f:  # don't hoard freed GPU buffers between clips (RAM stays flat)
             f(512 * 2 ** 20)
             break
-    global LEARNED
+    global LEARNED, LITE
+    LITE = lite()
+    if LITE and hasattr(mx, "set_memory_limit"):  # hard-ish GPU ceiling: MLX waits/frees instead of pushing macOS into the red
+        mx.set_memory_limit(int(GPU_CAP_GB * 1e9))
+        print("LITE", file=sys.stderr, flush=True)
     try:
         from .title_memory import prompt_block
         LEARNED = prompt_block()
@@ -513,11 +528,14 @@ def _worker(inp, outp):
         print("LLM {}/{}".format(i + 1, len(clips)), file=sys.stderr, flush=True)
     # collab: the backup model rescues clips the main model failed or left flawed (one model in RAM at a time)
     todo = [i for i, c in enumerate(clips) if _grounded(c) and not (out[i] and out[i]["complete"])]
-    if todo:
+    if todo and LITE:  # Lite: the same model retries (no 2nd 6 GB load/unload: that GPU churn is what panicked macOS)
+        name2 = name
+    elif todo:
         del gen
         gc.collect()
         mx.clear_cache()
         name2, gen = _backend(skip={name})
+    if todo:
         if name2:
             print("RESCUE_MODEL {} {}".format(name2.split("/")[-1], len(todo)), file=sys.stderr, flush=True)
             for k, i in enumerate(todo):
@@ -559,7 +577,9 @@ def _run(clips, log, timeout, prog):
         inp, outp = Path(tmp) / "in.json", Path(tmp) / "out.json"
         inp.write_text(json.dumps(clips, ensure_ascii=False), "utf-8")
         global _proc
-        p = _proc = subprocess.Popen([sys.executable, "-m", "app.llm_titler", str(inp), str(outp)], cwd=root,
+        tp = "/usr/sbin/taskpolicy"  # Lite: utility QoS → macOS, WindowServer and Safari get the GPU/CPU first
+        pre = [tp, "-c", "utility"] if lite() and Path(tp).exists() else []
+        p = _proc = subprocess.Popen(pre + [sys.executable, "-m", "app.llm_titler", str(inp), str(outp)], cwd=root,
                              stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
         tail, model = [], "Qwen2.5"
         try:
@@ -570,6 +590,8 @@ def _run(clips, log, timeout, prog):
                     log("  Loaded {} (MLX, offline)".format(model))
                 elif line.startswith("WARN "):
                     log("  " + line[5:300] + " → falling back to the next model")
+                elif line == "LITE":
+                    log("  ⚡ Lite Mode: GPU capped at {} GB, low priority, 2 frames/clip".format(GPU_CAP_GB))
                 elif line == "LEARNED":
                     log("  🧠 Using what it learned from your Gallery edits")
                 elif line.startswith("RESCUE_MODEL "):

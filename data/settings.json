@@ -10,5 +10,6 @@
   "shorts_sfx_volume": 0.35,
   "whisper_model": "base",
   "video_crf": 20,
-  "youtube_loudnorm": 1
+  "youtube_loudnorm": 1,
+  "lite_mode": 1
 }

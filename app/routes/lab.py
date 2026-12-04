@@ -20,6 +20,19 @@ def valid_source(raw):
     return p if p.is_file() and p.suffix.lower() in VIDEO_EXT else None
 
 
+def _utility_qos():
+    """⚡ Lite Mode: run this job thread (Whisper, OCR, tracker + the ffmpeg it spawns) at utility QoS + nice,
+    so macOS, WindowServer and Safari stay smooth while a batch runs."""
+    from ..llm_titler import lite
+    if not lite():
+        return
+    try:
+        import ctypes
+        ctypes.CDLL("/usr/lib/libSystem.dylib").pthread_set_qos_class_self_np(0x11, 0)  # QOS_CLASS_UTILITY
+    except Exception:
+        pass
+
+
 def start_job(kind, fn):
     jid = new_id()
     if not any(j["status"] == "running" for j in JOBS.values()):
@@ -39,6 +52,7 @@ def start_job(kind, fn):
             job["log"].append(m)
 
     def target():
+        _utility_qos()
         try:
             job["outputs"] = fn(log, lambda v: (job.get("cancel") and (_ for _ in ()).throw(media.Cancelled("Stopped by user")), job.update(progress=v)))
             job["status"], job["progress"] = "done", 1

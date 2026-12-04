@@ -70,6 +70,7 @@ Keep root clean: only `CLAUDE.md`, `USER_MANUAL.md` (creator guide, served at `/
 ## Resilience (v4.0)
 - Slicer: each clip renders in `media._render_clip()`; a failure is logged (⚠️ skipped) and the batch continues; titler errors fall back to `malay_titler.analyze()` titles. Long-Form skips unreadable / audio-less files.
 - RAM: `start_job` `finally` → `media.free_ram()` (Whisper + EasyOCR + gc); the local AI titler is a child process (unload + `gc.collect()` + `mx.clear_cache()`, then exit); 🛑 Stop also calls `llm_titler.kill()`.
+- ⚡ Lite Mode (`lite_mode` setting, default 1): titler `mx.set_memory_limit` 9 GB, Gemma rescues itself (no 2nd model), 2 frames @512px, `taskpolicy -c utility`; Hub `os.nice(5)`; job threads utility QoS (`lab._utility_qos`).
 - Titles: Malaysian Malay only (`INDO` swap map in `llm_titler.py`), no Shopee tags on gaming content, full title ≤ 100 chars (`fit()`).
 
 ## Memory & skills

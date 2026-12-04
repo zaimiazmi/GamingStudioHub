@@ -1,5 +1,13 @@
 # Changelog
 
+## v4.7 — 2026-12-04 · ⚡ Lite Mode (Mac-safe)
+- **⚡ Lite Mode** (Studio Settings → `lite_mode`, on by default) after the macOS GPU panic:
+  - **GPU cap 9 GB** for the AI titler (M3 Pro 18 GB, GPU max 12.9 GB).
+  - **No second model:** Gemma 4 retries its own weak clips instead of loading Qwen3.5 (no 6 GB unload/reload churn).
+  - **Lighter vision:** 2 frames per clip at 512px (was 3 at 768px).
+  - **Low priority:** titler at utility QoS, Hub + ffmpeg niced, job threads (Whisper, OCR, tracker) at utility QoS, so macOS and Safari stay smooth. Batches are a bit slower.
+- Tested: 3-clip batch → peak ~9 GB, Mac never under 34% free, titles OK.
+
 ## v4.6 — 2026-12-04 · Lighter Safari + Slicer Progress
 - **Gallery uses far less Safari RAM:** only clips near the screen load their video (was all 60+ at once, ~1.3 GB in Safari "Graphics and Media"). Scroll and they load; off-screen ones are freed.
 - **Slicer frees Whisper (~1.5 GB) before Gemma loads**, so the titler has more room.

@@ -1,5 +1,24 @@
 [
   {
+    "id": "cc-20261204-lite-mode",
+    "title": "v4.6–4.7 Lighter Safari + ⚡ Lite Mode",
+    "tag": "Claude Code",
+    "date": "2026-12-04",
+    "summary": "Kernel panic 21:12 = IOGPUMemory underflow (GPU memory churn). v4.6: Gallery lazy videos (IntersectionObserver), Whisper freed before titler, slicer stage progress. v4.7 Lite Mode (settings lite_mode=1): mx.set_memory_limit 9 GB, same-model rescue (no Qwen load), 2 frames @512px, titler via taskpolicy -c utility, Hub os.nice(5), job threads QOS_CLASS_UTILITY.",
+    "decisions": [
+      "Lite Mode default on for 18 GB Mac",
+      "Rescue reuses Gemma in Lite",
+      "Slower batches accepted for stability"
+    ],
+    "next_steps": [
+      "Run Locust slicer again (transcript cached)",
+      "Optional: smaller Gemma 4 model download if still heavy"
+    ],
+    "prompt": "Continue from v4.7 Lite Mode in GamingStudioHub.",
+    "created": "2026-12-04T22:09:04",
+    "updated": "2026-12-04T22:09:04"
+  },
+  {
     "id": "cc-20261204-ram-safe-titler",
     "title": "v4.5 RAM-Safe AI Titler + Job Tray",
     "tag": "Claude Code",

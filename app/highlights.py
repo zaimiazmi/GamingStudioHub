@@ -76,7 +76,7 @@ def _repetition(words, n, sc, notes):
             j += 1
         if j - i >= 3:
             b = min(int(toks[i][1] / HOP), n - 1)
-            sc[b] += 4.0 + (j - i - 3)
+            sc[b] += 5.0 + (j - i - 3)
             notes[b] = "repetitive tension: '{}' x{}".format(toks[i][0], j - i)
         i = max(j, i + 1)
 
@@ -119,14 +119,22 @@ def vibe_scores(vibe, db, words, scenes):
     return sc, notes
 
 
-def _candidates(vibe, sc, notes, duration, length):
+QUALITY_MIN, REL_MIN, AUTO_MAX, AUTO_GAP = 4.0, 0.40, 60, 3.0  # Natural Yield: min peak score, min share of best, safety cap, min gap between clips
+
+
+def _candidates(vibe, sc, notes, duration, length, min_peak=0.0, loud=None):
     out = []
     for b in np.nonzero(sc)[0]:
         start = max(0.0, min(b * HOP - LEAD_IN, duration - length))
         lo, hi = int(start / HOP), int((start + length) / HOP)
         seg = sc[lo:hi]
-        if seg.size == 0:
+        if seg.size == 0 or seg.max() < min_peak:
             continue
+        if loud is not None:  # Natural Yield: needs a real excitement signal (loud spike >=3 sigma, keyword or repetition), not just noise
+            sig = loud[lo:hi].max() >= 3.0 if loud[lo:hi].size else False
+            sig = sig or any(("keyword" in notes.get(k, "") or "repetitive" in notes.get(k, "")) for k in range(lo, hi))
+            if not sig:
+                continue
         top = lo + int(seg.argmax())
         reason = "[{}] {} at {:02d}:{:02d}".format(VIBES[vibe][0], notes.get(top, "peak"), *divmod(int(top * HOP), 60))
         out.append((float(seg.sum() + 2 * seg.max()), start, reason))
@@ -182,12 +190,17 @@ def pick_moments(db, words, duration, count, length, vibe="mix", scenes=None, se
     Returns [(start, dur, score, reason)] where reason starts with the [VIBE TAG]."""
     length = min(MAX_LEN, duration)  # probe window for scoring only: the real clip length comes from the story arc
     vibes = list(VIBES) if vibe not in VIBES else [vibe]
+    auto = not count  # Natural Yield: every complete quality moment, no fixed clip count
     pools = []
     for v in vibes:
         sc, notes = vibe_scores(v, db, words, scenes)
         top = sc.max() if sc.size and sc.max() > 0 else 1.0
-        pools.append([(s / top if len(vibes) > 1 else s, st, r) for s, st, r in _candidates(v, sc, notes, duration, length)])
-    chosen, idx, limit = [], [0] * len(pools), count or 5
+        cand = _candidates(v, sc, notes, duration, length, QUALITY_MIN if auto else 0.0, _spikes(db)[0] if auto else None)
+        if auto and cand:
+            cand = [c for c in cand if c[0] >= REL_MIN * cand[0][0]]
+        pools.append([(s / top if len(vibes) > 1 else s, st, r) for s, st, r in cand])
+    chosen, idx, limit = [], [0] * len(pools), (AUTO_MAX if auto else count)
+    gap = AUTO_GAP if auto else 0.0
     while len(chosen) < limit and any(i < len(p) for i, p in zip(idx, pools)):
         for k, pool in enumerate(pools):  # round-robin = diverse mix
             while idx[k] < len(pool):
@@ -195,13 +208,13 @@ def pick_moments(db, words, duration, count, length, vibe="mix", scenes=None, se
                 idx[k] += 1
                 a = arc(start + LEAD_IN, segs, words, duration)
                 st, ln = a if a else (max(0.0, min(start, duration - MIN_SNAP)), min(MIN_SNAP, duration))  # no speech: short action window
-                if all(st >= s + l or st + ln <= s for _, s, l, _ in chosen):
+                if all(st >= s + l + gap or st + ln + gap <= s for _, s, l, _ in chosen):
                     chosen.append((score, st, ln, reason))
                     break
             if len(chosen) >= limit:
                 break
     if not chosen and vibe in VIBES:  # nothing matched this vibe -> fall back to the all-rounder mix
-        return pick_moments(db, words, duration, count, length, "mix", scenes, segs)
+        return pick_moments(db, words, duration, count, length, "mix", scenes, segs) if vibe != "mix" else []
     return [(s, d, sc_, r) for sc_, s, d, r in sorted(chosen, reverse=True)]
 
 

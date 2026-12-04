@@ -390,7 +390,7 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
     t = tools()
     info = probe(src)
     clip_len = max(25.0, min(float(opts.get("clip_seconds") or 58), float(cfg.get("shorts_max_seconds", 59)), 58.0))
-    count = int(opts.get("count") or 0) or 5
+    count = int(opts.get("count") or 0)  # 0 = Auto: all quality moments (Natural Yield)
     subs = bool(opts.get("subtitles")) and t["whisper"] and t["libass"] and info["audio"]  # burn-in only when "With Safe-Zone Subtitles"
     prompt = ", ".join(x for x in (opts.get("context"), Path(src).stem.replace("_", " ")) if x)
     framing = opts.get("framing") or "crop"
@@ -427,7 +427,7 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
     else:
         log("Sequential slicing (smart detector off or no audio).")
         moments = [(i * clip_len, min(clip_len, info["duration"] - i * clip_len), 0, "sequential")
-                   for i in range(count) if info["duration"] - i * clip_len >= 3]
+                   for i in range(count or 5) if info["duration"] - i * clip_len >= 3]
     if not moments:
         raise RuntimeError("No highlight moments found — try a video with more audio dynamics.")
     moments = sorted(moments, key=lambda m: m[0])  # chronological: clips follow the video's real timeline

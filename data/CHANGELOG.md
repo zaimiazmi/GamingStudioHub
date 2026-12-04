@@ -1,6 +1,7 @@
 # Changelog
 
 ## v3.1 — 2026-12-04
+- **Natural Yield** (Smart Shorts Slicer): `Max clips` is now optional — `0` / empty = **Auto, all quality moments**. The whole video (after the 8 s intro card) is scanned and every complete moment with a real excitement signal (≥3σ loudness spike, keyword, or repetitive tension) is extracted: no filler clips, no overlaps, ≥4 s apart so one scene is never split. Each clip is 25.0–59.0 s, snapped to full Whisper sentences (-0.3 s / +0.4 s). Set a number to cap it (best-scoring first). Safety cap 60 clips.
 - **Zaimi Persona Blueprint** added to `/data/youtube_bible.md` (§8): Manglish aku/korang/geng voice, zero-fluff 00:00 Shorts hooks (skip the yellow-bull intro card), Long pacing, and the `#shopeemalaysia` hands-on POV demo format. Drafted from your brief — edit it in Script & Bible Studio.
 - **YouTube: Affiliate** preset + Prompt Vault template rewritten for the POV gadget demo (`Hari ni aku nak tunjuk kat korang...`, fast unboxing/test cuts, `#SetupGaming #shopeemalaysia`). Workspace stays "Coming Soon".
 - **Repetitive Tension Detector** (`highlights.py`): ≥3 repeated words in a row (`lari lari lari`, `sabar sabar sabar`) add a bonus highlight score; the first 8 s (animated intro card) is never picked.

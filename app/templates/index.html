@@ -67,7 +67,7 @@
         <div class="file-pick"><input id="shSource" placeholder="/path/to/source.mp4 (or pick from the archive queue)"><button class="btn" data-pick="shSource">Browse…</button></div>
         <div class="row">
           <label>Game<input id="shGame"></label>
-          <label>Top clips<input id="shCount" type="number" min="1" value="5"></label>
+          <label title="0 / empty = Auto: extract every complete quality moment (25–59 s each)">Max clips (0 = Auto)<input id="shCount" type="number" min="0" value="0" placeholder="Auto"></label>
         </div>
         <div class="row">
           <label>Framing<select id="shFraming"><option value="crop" selected>Full Zoom 9:16</option><option value="blur">Blurred Background Fit</option></select></label>

@@ -6,12 +6,27 @@ async function loadLab() {
   $("#toolStatus").innerHTML = pill(t.ffmpeg, "FFmpeg") + pill(t.ffprobe, "FFprobe") + pill(t.libass, "Subtitles (libass)") + pill(t.whisper, "faster-whisper") + pill(t.sfx.length, `SFX files (${t.sfx.length})`);
   $("#shSfx").innerHTML = `<option value="auto">Auto (rotate all)</option>` + t.sfx.map(s => `<option>${esc(s)}</option>`).join("");
 }
+const fmtClock = t => { t = Math.max(0, Math.floor(t)); return String(Math.floor(t / 60)).padStart(2, "0") + ":" + String(t % 60).padStart(2, "0"); };
+async function stopAndFree(btn) {
+  if (btn) btn.disabled = true;
+  try {
+    const r = await api("/api/lab/stop", "POST", {});
+    toast(`🛑 Stopped ${r.jobs} job(s), killed ${r.ffmpeg} ffmpeg, unloaded ${r.models} model(s) · RAM ${r.before_mb} → ${r.after_mb} MB (freed ${r.freed_mb} MB)`);
+  } catch (x) { toast(x.message, "err"); }
+  if (btn) btn.disabled = false;
+}
+document.addEventListener("click", e => { const b = e.target.closest(".stop-ram"); if (b) stopAndFree(b); });
+const jobTicks = new WeakMap();
 async function pollJob(jid, box) {
   const j = await api("/api/lab/job/" + jid);
-  box.innerHTML = `<div class="progress"><div style="width:${Math.round((j.progress || 0) * 100)}%"></div></div>` + (j.log || []).map(esc).join("\n") +
-    (j.status === "done" ? `\n<span class="done">✓ Done → ${(j.outputs || []).map(esc).join(", ")}</span>` : j.status === "error" ? `\n<span class="bad">✗ ${esc(j.error)}</span>` : "");
+  const running = j.status === "running", base = j.elapsed || 0, t0 = performance.now();
+  clearInterval(jobTicks.get(box));
+  const badge = `<div class="job-status"><span class="pill ${running ? "" : j.status === "done" ? "ok" : "no"}">${running ? "⏳ running" : j.status === "done" ? "✓ done" : j.status === "cancelled" ? "🛑 stopped" : "✗ error"}</span> <span class="job-clock">${fmtClock(base)}</span>${running ? ` <button class="btn danger stop-ram" title="Cancel jobs, kill ffmpeg, unload models">🛑 Stop &amp; Free RAM</button>` : ""}</div>`;
+  box.innerHTML = badge + `<div class="progress"><div style="width:${Math.round((j.progress || 0) * 100)}%"></div></div>` + (j.log || []).map(esc).join("\n") +
+    (j.status === "done" ? `\n<span class="done">✓ Done → ${(j.outputs || []).map(esc).join(", ")}</span>` : j.status === "error" || j.status === "cancelled" ? `\n<span class="bad">${j.status === "cancelled" ? "🛑" : "✗"} ${esc(j.error)}</span>` : "");
   box.scrollTop = box.scrollHeight;
-  if (j.status === "running") setTimeout(() => pollJob(jid, box), 1500);
+  if (running) jobTicks.set(box, setInterval(() => { const c = box.querySelector(".job-clock"); if (c) c.textContent = fmtClock(base + (performance.now() - t0) / 1000); }, 1000));
+  if (running) setTimeout(() => pollJob(jid, box), 1500);
   else if (j.status === "done" && typeof loadGallery === "function") loadGallery();
 }
 async function runJob(url, body, box, btn) {

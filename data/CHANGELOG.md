@@ -1,5 +1,10 @@
 # Changelog
 
+## v2.8 — 2026-12-04
+- **Live job progress** in the Smart Shorts Slicer: transcription now rewrites one live log line every 2 s (`Transcribing: 45% (08:30 / 18:45) · 34s elapsed`) instead of going silent.
+- **🛑 Stop & Free RAM** (red button in the top bar and beside every running job): cancels active jobs, kills ffmpeg/ffprobe children, unloads cached Whisper models, runs `gc.collect()` + malloc pressure relief, and reports RAM before → after. The Whisper model is also unloaded automatically when the last job finishes.
+- Every Lab job shows a status badge with a ticking `mm:ss` clock (synced to the server's elapsed time), so nothing looks frozen.
+
 ## v2.7 — 2026-12-04
 - **🎥 Advance Clip camera** for the Smart Shorts Slicer (`app/tracker.py`, OpenCV + FFmpeg, 100% offline). New **Clip Camera Mode** dropdown:
   - `Standard Center Lock (Fast)`: the existing fixed centre crop at your Scale %.

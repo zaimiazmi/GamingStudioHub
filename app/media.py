@@ -7,6 +7,8 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
+import time
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -158,6 +160,68 @@ def rough_cut(src, out, cfg, log):
 
 # ---------- Shorts: batch slicer ----------
 _models = {}
+CANCEL = threading.Event()  # set by "Stop & Free RAM"; long loops raise Cancelled
+
+
+class Cancelled(Exception):
+    pass
+
+
+def rss_mb():
+    """RSS (MB) of this process + all descendants (ffmpeg etc.)."""
+    try:
+        rows = subprocess.run(["ps", "-axo", "pid=,ppid=,rss="], capture_output=True, text=True).stdout.split("\n")
+        kids, rss = {}, {}
+        for r in rows:
+            f = r.split()
+            if len(f) == 3:
+                kids.setdefault(int(f[1]), []).append(int(f[0]))
+                rss[int(f[0])] = int(f[2])
+        todo, tot = [os.getpid()], 0
+        while todo:
+            p = todo.pop()
+            tot += rss.get(p, 0)
+            todo += kids.get(p, [])
+        return tot / 1024.0
+    except Exception:
+        return 0.0
+
+
+def free_ram():
+    """Unload cached Whisper models, gc, and ask macOS malloc to hand pages back."""
+    import gc
+    n = len(_models)
+    _models.clear()
+    gc.collect()
+    try:
+        import ctypes
+        ctypes.CDLL("libSystem.dylib").malloc_zone_pressure_relief(None, 0)
+    except Exception:
+        pass
+    return n
+
+
+def kill_children():
+    """SIGKILL every ffmpeg/ffprobe descendant of this process; returns count."""
+    import signal
+    rows = subprocess.run(["ps", "-axo", "pid=,ppid=,comm="], capture_output=True, text=True).stdout.split("\n")
+    kids, name = {}, {}
+    for r in rows:
+        f = r.split(None, 2)
+        if len(f) == 3:
+            kids.setdefault(int(f[1]), []).append(int(f[0]))
+            name[int(f[0])] = os.path.basename(f[2])
+    todo, n = [os.getpid()], 0
+    while todo:
+        for c in kids.get(todo.pop(), []):
+            todo.append(c)
+            if name.get(c) in ("ffmpeg", "ffprobe"):
+                try:
+                    os.kill(c, signal.SIGKILL)
+                    n += 1
+                except OSError:
+                    pass
+    return n
 WHISPER_MODELS = ("large-v3-turbo", "base")
 # Malaysian gaming vocabulary primes Whisper toward Zaimi's slang and names (BM + Roblox English).
 ZAIMI_PROMPT = ("Zaimi, gbz, korang, aku, alamak, lari, habis, menyesal, weh, takde, Ikan Paus, "
@@ -202,7 +266,12 @@ def fix_slang(words, pairs=None):
     return out
 
 
-def transcribe(audio, model_name, prompt=None, language=None):
+def _mmss(t):
+    t = int(max(t, 0))
+    return "{:02d}:{:02d}".format(t // 60, t % 60)
+
+
+def transcribe(audio, model_name, prompt=None, language=None, log=None):
     """audio: float32 16k mono array (decoded by ffmpeg — faster-whisper's own PyAV open() breaks on newer av).
     language: "ms" locks Bahasa Melayu; None = auto-detect (BM/EN mixed). Words pass through the slang map."""
     from faster_whisper import WhisperModel
@@ -211,9 +280,29 @@ def transcribe(audio, model_name, prompt=None, language=None):
     segments, info = _models[model_name].transcribe(audio, word_timestamps=True, language=language or None, vad_filter=True,
                                                      initial_prompt=" ".join(x for x in (ZAIMI_PROMPT, prompt) if x))
     words, segs = [], []
-    for seg in segments:
-        segs.append((seg.start, seg.end))
-        words.extend(seg.words or [])
+    total = max(len(audio) / 16000.0, 0.001)
+    t0, reached, stop = time.time(), [0.0], threading.Event()
+
+    def report():  # live line, rewritten in place every 2s (also between segments, so it never looks frozen)
+        if log:
+            log("Transcribing: {}% ({} / {}) · {}s elapsed".format(min(int(reached[0] / total * 100), 99), _mmss(reached[0]), _mmss(total), int(time.time() - t0)), "transcribe")
+
+    def ticker():
+        while not stop.wait(2):
+            report()
+    report()
+    threading.Thread(target=ticker, daemon=True).start()
+    try:
+        for seg in segments:
+            segs.append((seg.start, seg.end))
+            words.extend(seg.words or [])
+            reached[0] = seg.end
+            if CANCEL.is_set():
+                raise Cancelled("Stopped by user")
+    finally:
+        stop.set()
+    if log:
+        log("Transcribing: 100% ({0} / {0}) · {1}s elapsed".format(_mmss(total), int(time.time() - t0)), "transcribe")
     return fix_slang(words), segs, getattr(info, "language", language)
 
 
@@ -294,7 +383,7 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
         lang = "ms" if opts.get("language") == "ms" else None
         log("Transcribing full video ({}, {})…{}".format(model, "Malay (ms)" if lang else "Auto-Detect BM/EN",
                                                         " First use downloads the model (~1.6 GB) once." if model == "large-v3-turbo" and model not in _models else ""))
-        words, segs, detected = transcribe(audio, model, prompt, lang)
+        words, segs, detected = transcribe(audio, model, prompt, lang, log)
         log("Transcript: {} words, {} sentences{}".format(len(words), len(segs), "" if lang else " (detected: {})".format(detected)))
     if smart:
         vibe = opts.get("vibe") or "mix"

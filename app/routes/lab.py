@@ -2,6 +2,7 @@
 import re
 import subprocess
 import threading
+import time
 from pathlib import Path
 
 from flask import Blueprint, jsonify, request
@@ -21,17 +22,53 @@ def valid_source(raw):
 
 def start_job(kind, fn):
     jid = new_id()
-    job = {"id": jid, "kind": kind, "status": "running", "log": [], "progress": 0, "outputs": [], "error": None}
+    if not any(j["status"] == "running" for j in JOBS.values()):
+        media.CANCEL.clear()
+    job = {"id": jid, "kind": kind, "status": "running", "log": [], "progress": 0, "outputs": [], "error": None, "started": time.time(), "ended": None}
     JOBS[jid] = job
+    live = {}
+
+    def log(m, key=None):
+        if job.get("cancel"):
+            raise media.Cancelled("Stopped by user")  # key = rewrite that line in place (live progress) instead of appending
+        if key in live:
+            job["log"][live[key]] = m
+        else:
+            if key:
+                live[key] = len(job["log"])
+            job["log"].append(m)
 
     def target():
         try:
-            job["outputs"] = fn(lambda m: job["log"].append(m), lambda v: job.update(progress=v))
+            job["outputs"] = fn(log, lambda v: (job.get("cancel") and (_ for _ in ()).throw(media.Cancelled("Stopped by user")), job.update(progress=v)))
             job["status"], job["progress"] = "done", 1
         except Exception as e:  # surfaced to the UI
-            job["status"], job["error"] = "error", str(e)
+            job["status"], job["error"] = ("cancelled" if job.get("cancel") else "error"), str(e)
+        finally:
+            job["ended"] = time.time()
+            if not any(j["status"] == "running" and j is not job for j in JOBS.values()):
+                media.free_ram()  # idle → drop cached Whisper model + gc
     threading.Thread(target=target, daemon=True).start()
     return jid
+
+
+@bp.post("/stop")
+def stop_all():
+    before = media.rss_mb()
+    media.CANCEL.set()
+    cancelled = 0
+    for j in JOBS.values():
+        if j["status"] == "running":
+            j["cancel"] = True
+            cancelled += 1
+    killed = media.kill_children()
+    time.sleep(1.5)  # let worker threads unwind
+    models = media.free_ram()
+    if not any(j["status"] == "running" for j in JOBS.values()):
+        media.CANCEL.clear()
+    after = media.rss_mb()
+    return jsonify({"jobs": cancelled, "ffmpeg": killed, "models": models, "before_mb": round(before), "after_mb": round(after),
+                    "freed_mb": max(0, round(before - after))})
 
 
 def done(src, status, outputs):
@@ -46,7 +83,10 @@ def get_tools():
 
 @bp.get("/job/<jid>")
 def job(jid):
-    return jsonify(JOBS.get(jid) or {"status": "error", "error": "Unknown job"})
+    j = JOBS.get(jid)
+    if not j:
+        return jsonify({"status": "error", "error": "Unknown job"})
+    return jsonify(dict(j, elapsed=(j["ended"] or time.time()) - j["started"]))
 
 
 @bp.post("/rough-cut")

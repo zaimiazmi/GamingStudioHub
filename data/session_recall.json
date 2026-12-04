@@ -1,5 +1,17 @@
 [
   {
+    "title": "v2.7 Advance Clip: Roblox X/Y follow + punch-in zoom",
+    "tag": "Claude Code",
+    "date": "2026-12-04",
+    "summary": "app/tracker.py (OpenCV + FFmpeg): action-following 9:16 camera locked around the centred Roblox avatar with punch-in zooms on audio/visual peaks. Slicer Clip Camera Mode: Standard Center Lock / Advance MP4 / Advance CapCut draft with position_x, position_y and scale keyframes.",
+    "decisions": "Numbered v2.7 (user asked for v2.4, already used). Pan limit = min(25% width, half-window − avatar margin), so ~±11% at 316% and ~±7.5% while punched in. Advance modes lift base zoom to 316% (no borders). CapCut mode writes drafts only (no MP4, no loudnorm).",
+    "next_steps": "Try Advance MP4 on a real Roblox recording; tune PAN_GAIN / thresholds in tracker.py if it leans too much or too little.",
+    "prompt": "",
+    "id": "4c8a3e4e",
+    "created": "2026-12-04T11:21:35",
+    "updated": "2026-12-04T11:21:35"
+  },
+  {
     "title": "v2.6 Malay/Manglish Whisper accuracy",
     "tag": "Claude Code",
     "date": "2026-12-04",

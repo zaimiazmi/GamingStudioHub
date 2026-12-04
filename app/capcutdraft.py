@@ -64,8 +64,26 @@ class Draft:
         call("/add_text", draft_id=self.id, text=text, start=start, end=end, transform_y=y, fixed_width=width,
              track_name=track, width=self.w, height=self.h, font_color="#FFFFFF", font_size=10.0, bold=True)
 
+    def keyframes(self, kfs, track="Video", batch=300):
+        """kfs: [(property_type, timeline_seconds, value_str)] e.g. position_x / position_y / uniform_scale."""
+        for i in range(0, len(kfs), batch):
+            c = kfs[i:i + batch]
+            call("/add_video_keyframe", draft_id=self.id, track_name=track, property_types=[k[0] for k in c],
+                 times=[k[1] for k in c], values=[k[2] for k in c])
+
     def save(self):
         existing = capcut_path() / self.name
         if existing.is_dir():
             backup(existing)  # CLAUDE.md rule: copy to /backups/capcut before overwriting
         return call("/save_draft", draft_id=self.id, draft_folder=str(capcut_path()), project_name=self.name)
+
+
+def short_draft(name, src, start, dur, kfs, log):
+    """9:16 (1080x1920) CapCut draft for one Short: source clip with its own audio + Advance Clip keyframes. Never exports."""
+    ensure_server(log)
+    d = Draft(name, 1080, 1920)
+    call("/add_video", draft_id=d.id, video_url=str(src), start=start, end=start + dur, target_start=0,
+         width=1080, height=1920, track_name="Video", volume=1.0)
+    d.keyframes(kfs)
+    d.save()
+    return name

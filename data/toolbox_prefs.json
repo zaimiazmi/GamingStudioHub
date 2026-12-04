@@ -1,6 +1,8 @@
 {
   "pinned": [],
   "recent": [
+    "studio:archive",
+    "studio:gallery",
     "studio:slice",
     "studio:longform",
     "tab:prompts",
@@ -8,17 +10,21 @@
   ],
   "counts": {
     "studio:longform": 2,
-    "studio:slice": 2,
+    "studio:slice": 3,
     "tab:brain": 1,
-    "tab:prompts": 1
+    "tab:prompts": 1,
+    "studio:archive": 6,
+    "studio:gallery": 5
   },
   "last_params": {},
   "by_type": {},
   "last_used": {
     "studio:longform": "2026-12-04T11:02:08",
-    "studio:slice": "2026-12-04T11:04:14",
+    "studio:slice": "2026-12-04T11:11:28",
     "tab:brain": "2026-12-04T11:01:16",
-    "tab:prompts": "2026-12-04T11:01:37"
+    "tab:prompts": "2026-12-04T11:01:37",
+    "studio:archive": "2026-12-04T11:15:19",
+    "studio:gallery": "2026-12-04T11:15:13"
   },
   "hours": {
     "studio:longform": {
@@ -26,16 +32,22 @@
       "11": 1
     },
     "studio:slice": {
-      "11": 2
+      "11": 3
     },
     "tab:brain": {
       "11": 1
     },
     "tab:prompts": {
       "11": 1
+    },
+    "studio:archive": {
+      "11": 6
+    },
+    "studio:gallery": {
+      "11": 5
     }
   },
   "modes": {
-    "studio": 6
+    "studio": 18
   }
 }

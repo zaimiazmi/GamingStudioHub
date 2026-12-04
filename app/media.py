@@ -273,6 +273,12 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
     subs = bool(opts.get("subtitles")) and t["whisper"] and t["libass"] and info["audio"]  # burn-in only when "With Safe-Zone Subtitles"
     prompt = ", ".join(x for x in (opts.get("context"), Path(src).stem.replace("_", " ")) if x)
     framing = opts.get("framing") or "crop"
+    camera = opts.get("camera") if opts.get("camera") in ("track", "capcut") else "center"
+    if camera != "center":  # Advance Clip: Roblox avatar-locked X/Y follow + punch-in zoom (tracker.py)
+        from . import capcutdraft, tracker
+        vw, vh, vfps = tracker.video_info(which("ffprobe"), src)
+        log("Advance Clip camera: {} ({}x{} @ {:.0f} fps)".format(
+            "X/Y follow + punch zoom → MP4" if camera == "track" else "CapCut draft with X/Y + zoom keyframes", vw, vh, vfps))
     sfx = opts.get("sfx") or "auto"
     pool = [] if sfx == "none" else [SFX / sfx] if sfx != "auto" else [SFX / n for n in t["sfx"]]
     lufs = "," + LOUDNORM if opts.get("loudnorm", True) else ""
@@ -308,6 +314,12 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
     for i, (ss, dur, score, reason) in enumerate(moments):
         name = "clip_{:02d}".format(i + 1)
         log("[{}/{}] {} @ {:.0f}s ({:.0f}s) — {}".format(i + 1, len(moments), name, ss, dur, reason))
+        track = None
+        if camera != "center":
+            track = tracker.analyze(which("ffmpeg"), src, ss, dur, vw, vh, opts.get("zoom"), audio if info["audio"] else None)
+            log("  Tracking: {} punch-in(s){} · base {:.0f}% · pan ±{:.0f}%".format(
+                len(track["peaks"]), " at " + ", ".join("{:.1f}s".format(t) for t, _ in track["peaks"]) if track["peaks"] else "",
+                track["base"], max(abs(track["cx"] - 0.5).max(), 0) * 100))
         with tempfile.TemporaryDirectory() as tmp:
             fc, vout, transcript = vertical(framing, opts.get("zoom")), "[v0]", ""
             cw = [w for w in words if ss <= w.start < ss + dur]
@@ -319,6 +331,20 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
                     write_ass(shifted, Path(tmp) / "subs.ass")
                     fc += ";[v0]subtitles=subs.ass[v1]"
                     vout = "[v1]"
+            if camera == "capcut":  # no MP4: a 9:16 CapCut draft with keyframes you can tweak by hand
+                dname = "{}_{}".format(Path(src).stem, name)
+                capcutdraft.short_draft(dname, src, ss, dur, tracker.keyframes(track, vw, vh), log)
+                log("  CapCut draft saved: " + dname)
+                md = outdir / (name + "_meta.md")
+                md.write_text(meta_fn(i + 1, ss, dur, transcript, reason), "utf-8")
+                outputs += ["CapCut: " + dname, md.name] + ([name + ".srt"] if cw else [])
+                progress((i + 1) / len(moments))
+                continue
+            tv = None
+            if camera == "track":
+                tv = Path(tmp) / "track.mp4"
+                tracker.render(which("ffmpeg"), src, ss, dur, vw, vh, vfps, track, tv, cfg.get("video_crf", 20) - 4)
+                fc = "[TV:v]setsar=1[v0]" + fc[fc.index("[v0]") + 4:]
             cmd = [which("ffmpeg"), "-y", "-hide_banner", "-ss", str(ss), "-t", str(dur), "-i", str(src)]
             fx = pool[i % len(pool)] if pool else None
             amap = "0:a?" if info["audio"] else None
@@ -331,6 +357,9 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
             elif info["audio"] and lufs:
                 fc += ";[0:a]" + LOUDNORM + "[aout]"
                 amap = "[aout]"
+            if tv:
+                fc = fc.replace("[TV:v]", "[{}:v]".format(cmd.count("-i")))
+                cmd += ["-i", str(tv)]
             cmd += ["-filter_complex", fc, "-map", vout]
             if amap:
                 cmd += ["-map", amap, "-c:a", "aac", "-b:a", "192k", "-ar", "48000"]

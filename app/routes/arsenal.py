@@ -1,4 +1,5 @@
 """Arsenal & Active Stack: live, offline status of MCP servers, engines, skills and dashboard tabs."""
+import importlib.util
 import json
 import re
 import subprocess
@@ -85,6 +86,9 @@ def arsenal():
              "Use the audio-master-lufs skill to check my latest export hits -14 LUFS."),
         item("archive-housekeeper", "Skill", skill("archive-housekeeper"), "Safe cleanup: Removed by Claude folder → macOS Trash, logged, never permanent.",
              "Use the archive-housekeeper skill to list old exports I can move to Trash. Show me the list first."),
+        item("OpenCV Roblox Action Tracker", "Engine", importlib.util.find_spec("cv2") is not None and t["ffmpeg"],
+             "100% Offline. app/tracker.py: avatar-locked X/Y follow (±25% max, avatar never cropped, 2-stage EMA) + punch-in zoom to 385–410% on audio/visual peaks. MP4 or CapCut keyframes.",
+             "Slice Shorts from my newest video with Clip Camera Mode = Advance Clip: Roblox X/Y Follow + Punch Zoom (MP4)."),
         item("Daily Toolbox ({} Tools)".format(n_srv + CLIENT_TOOLS), "Workspace", not missing and t["ffmpeg"],
              "{} offline file tools (Pillow, pillow-heif, pypdf, PyMuPDF, rembg, FFmpeg) + {} instant browser tools. Universal dropzone, ⌘K, pins, usage-based Quick Actions.{}".format(
                  n_srv, CLIENT_TOOLS, " Missing: " + ", ".join(missing) if missing else ""),

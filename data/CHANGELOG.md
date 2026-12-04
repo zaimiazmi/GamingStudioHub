@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.7 — 2026-12-04
+- **🎥 Advance Clip camera** for the Smart Shorts Slicer (`app/tracker.py`, OpenCV + FFmpeg, 100% offline). New **Clip Camera Mode** dropdown:
+  - `Standard Center Lock (Fast)`: the existing fixed centre crop at your Scale %.
+  - `Advance Clip: Roblox X/Y Follow + Punch Zoom (MP4)`: the camera glides toward on-screen action (Roblox camera turns are cancelled out; top bar, chat and hotbar ignored). Pan is capped at ±25% of the frame width and tightened so your avatar is never cropped out. Two-stage EMA smoothing removes jitter.
+  - **Punch-in zoom:** on peaks (audio energy + visual action) the scale eases from base to 385–410% for 1.5–3 s, then back.
+  - `Advance Clip: CapCut Draft with X/Y & Zoom Keyframes`: a 9:16 CapCut draft per clip with `position_x`, `position_y` and `scale` keyframes every 0.5 s plus each punch-in, ready to tweak. `.srt` and `_meta.md` are still written.
+- Base zoom is lifted to the no-border minimum (316% for 16:9) in Advance modes, so there are zero black borders.
+- Installed `opencv-python-headless` into `.venv`; 🧰 Arsenal lists **OpenCV Roblox Action Tracker** (100% Offline).
+
 ## v2.6 — 2026-12-04
 - **Smarter Malay / Manglish transcription** in the Smart Shorts Slicer:
   - **Language:** `Auto-Detect (BM/EN)` (default) or `Malay (ms)`.

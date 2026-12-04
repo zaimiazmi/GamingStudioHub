@@ -5,7 +5,7 @@ const gaUrl = rel => "/api/gallery/file/" + rel.split("/").map(encodeURIComponen
 function gaCard(c, i) {
   const val = k => k === "captions" ? c.captions : c.meta[k];
   return `<div class="ga-card ${c.kind}" data-i="${i}">
-    <video class="ga-video" src="${gaUrl(c.id)}#t=0.1" controls preload="metadata" playsinline></video>
+    <video class="ga-video" data-src="${gaUrl(c.id)}#t=0.1" controls preload="metadata" playsinline></video>
     <div class="ga-body">
       <div class="row-h"><b class="ga-name" title="${esc(c.id)}">${esc(c.folder)}/${esc(c.name)}</b><span class="chip">${c.kind === "short" ? "9:16 Short" : "16:9 Long"} · ${fmtBytes(c.size)}</span></div>
       ${GA_FIELDS.map(([k, label, rows]) => `<label>${label}${k === "title" ? ` <span class="ga-cnt">${[...(val(k) || "")].length}/100</span>` : ""}<textarea data-f="${k}" rows="${rows}" placeholder="${c.kind === "long" ? "No _meta.md for rough-cuts. Type or paste here." : ""}">${esc(val(k))}</textarea>
@@ -29,7 +29,13 @@ function renderGallery() {
   $("#gaFilter").innerHTML = [["all", "All"], ["short", "Shorts"], ["long", "Long"]].map(([k, l]) => `<button data-f="${k}" class="${GA.filter === k ? "active" : ""}">${l}</button>`).join("");
   const list = GA.cards.map((c, i) => [c, i]).filter(([c]) => GA.filter === "all" || c.kind === GA.filter);
   $("#gaGrid").innerHTML = list.map(([c, i]) => gaCard(c, i)).join("") || `<p class="muted small">No exports yet. Slice Shorts or run a Rough-Cut and they appear here.</p>`;
+  $("#gaGrid").querySelectorAll(".ga-video").forEach(v => GA_IO.observe(v));
 }
+// Only videos near the screen hold a decoder: 60+ <video> at once cost Safari 1+ GB of RAM
+const GA_IO = new IntersectionObserver(es => es.forEach(({ target: v, isIntersecting: on }) => {
+  if (on && !v.getAttribute("src")) v.src = v.dataset.src;
+  else if (!on && v.getAttribute("src") && v.paused) { v.removeAttribute("src"); v.load(); }  // free the decoder
+}), { rootMargin: "600px 0px" });
 async function loadGallery() { try { GA.cards = await api("/api/gallery"); renderGallery(); } catch (x) { toast(x.message, "err"); } }
 $("#gaRefresh").onclick = loadGallery;
 $("#gaGrid").oninput = e => {

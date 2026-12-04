@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.6 — 2026-12-04 · Lighter Safari + Slicer Progress
+- **Gallery uses far less Safari RAM:** only clips near the screen load their video (was all 60+ at once, ~1.3 GB in Safari "Graphics and Media"). Scroll and they load; off-screen ones are freed.
+- **Slicer frees Whisper (~1.5 GB) before Gemma loads**, so the titler has more room.
+- **Slicer progress bar moves the whole way:** transcribe → scan 40–45% → AI titles 45–65% → render 65–100% (tray + Lab).
+
 ## v4.5 — 2026-12-04 · RAM-Safe AI Titler + ⚙️ Live Job Tray
 - **No more Mac crash from 2 batches:** only **one AI titler runs at a time**. Press ✨ Whole batch on a second folder and it waits in a queue ("⏳ Queued…") instead of loading a second 8 GB model.
 - **Low RAM guard:** before Gemma 4 / Qwen3.5 load, the Hub checks free RAM (same number as Activity Monitor). Not enough → it uses the smaller model, then transcript titles, and logs why. MLX no longer keeps old GPU buffers between clips.

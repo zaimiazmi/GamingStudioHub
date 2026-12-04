@@ -1,13 +1,13 @@
 {
   "pinned": [],
   "recent": [
+    "tab:lab",
+    "studio:archive",
+    "studio:slice",
     "studio:gallery",
     "tab:brain",
     "tab:pipeline",
-    "studio:archive",
-    "studio:slice",
     "tab:notebook",
-    "tab:lab",
     "studio:recall",
     "tab:prompts",
     "tab:vault",
@@ -16,14 +16,14 @@
   ],
   "counts": {
     "studio:longform": 2,
-    "studio:slice": 17,
+    "studio:slice": 18,
     "tab:brain": 4,
     "tab:prompts": 3,
-    "studio:archive": 27,
+    "studio:archive": 32,
     "studio:gallery": 18,
     "tab:vault": 2,
     "tab:pipeline": 3,
-    "tab:lab": 5,
+    "tab:lab": 6,
     "studio:new": 1,
     "tab:studio": 4,
     "tab:notebook": 3,
@@ -33,14 +33,14 @@
   "by_type": {},
   "last_used": {
     "studio:longform": "2026-12-04T11:02:08",
-    "studio:slice": "2026-12-04T18:33:12",
+    "studio:slice": "2026-12-04T21:49:59",
     "tab:brain": "2026-12-04T20:27:52",
     "tab:prompts": "2026-12-04T14:30:10",
-    "studio:archive": "2026-12-04T18:53:09",
+    "studio:archive": "2026-12-04T21:50:20",
     "studio:gallery": "2026-12-04T21:13:58",
     "tab:vault": "2026-12-04T14:30:09",
     "tab:pipeline": "2026-12-04T20:22:36",
-    "tab:lab": "2026-12-04T17:27:13",
+    "tab:lab": "2026-12-04T21:59:28",
     "studio:new": "2026-12-04T11:54:15",
     "tab:studio": "2026-12-04T14:30:08",
     "tab:notebook": "2026-12-04T17:33:59",
@@ -58,7 +58,8 @@
       "14": 1,
       "15": 1,
       "17": 1,
-      "18": 2
+      "18": 2,
+      "21": 1
     },
     "tab:brain": {
       "11": 1,
@@ -76,7 +77,8 @@
       "13": 1,
       "15": 8,
       "17": 2,
-      "18": 5
+      "18": 5,
+      "21": 5
     },
     "studio:gallery": {
       "11": 5,
@@ -99,7 +101,8 @@
       "11": 2,
       "12": 1,
       "14": 1,
-      "17": 1
+      "17": 1,
+      "21": 1
     },
     "studio:new": {
       "11": 1
@@ -120,6 +123,6 @@
     }
   },
   "modes": {
-    "studio": 93
+    "studio": 100
   }
 }

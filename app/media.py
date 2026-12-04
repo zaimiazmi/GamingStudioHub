@@ -452,6 +452,7 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
     moments = sorted(moments, key=lambda m: m[0])  # chronological: clips follow the video's real timeline
     log("Stage 2/4 · Identified {} story moments (timeline order): {}".format(
         len(moments), ", ".join("{:02d}m{:02d}s +{:.1f}s".format(int(m[0]) // 60, int(m[0]) % 60, m[1]) for m in moments)))
+    progress(0.40)
     sits, t0 = [], time.time()  # Stage 3: scan screens for ALL moments before any rendering starts
     for i, (ss, dur, score, reason) in enumerate(moments):
         cwt = " ".join(w.word.strip() for w in words if ss <= w.start < ss + dur)
@@ -461,7 +462,10 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
             sits.append(None)
             log("  Screen analyzer skipped: {}".format(e))
         log("Stage 3/4 · Visual scan: {}/{} clips · {}s elapsed".format(i + 1, len(moments), int(time.time() - t0)), "scan")
+        progress(0.40 + 0.05 * (i + 1) / len(moments))  # bar: transcribe ≈ 0–40%, scan 40–45%, titler 45–65%, render 65–100%
     situation.unload()  # free the OCR model before the render stage
+    _models.clear()  # words are done → drop Whisper (~1.5 GB) before Gemma loads
+    __import__("gc").collect()
     tis, clips = [], []
     for i, (ss, dur, score, reason) in enumerate(moments):
         cwt = " ".join(w.word.strip() for w in words if ss <= w.start < ss + dur)
@@ -470,7 +474,7 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
                       "source": Path(src).stem.replace("_", " "), "game": opts.get("game", ""),
                       "video": str(src), "start": ss, "dur": dur})  # frames for the Gemma vision titler
     try:
-        malay_titler.refine(tis, clips, log)  # Gemma 4 / Qwen3.5 (MLX) loads once for all clips, then exits → zero idle RAM
+        malay_titler.refine(tis, clips, log, lambda v: progress(0.45 + 0.2 * v))  # Gemma 4 / Qwen3.5 (MLX) loads once for all clips, then exits → zero idle RAM
     except Cancelled:
         raise
     except Exception as e:  # titles are never worth losing the batch over
@@ -486,7 +490,7 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
         except Exception as e:  # one broken clip (corrupt frames, odd audio) never stops the batch
             failed.append(i + 1)
             log("  ⚠️ Clip {:02d} skipped: {}".format(i + 1, str(e).strip().splitlines()[-1][:200] if str(e).strip() else type(e).__name__))
-        progress((i + 1) / len(moments))
+        progress(0.65 + 0.35 * (i + 1) / len(moments))
     if failed:
         log("Done with {} skipped clip(s): {}".format(len(failed), ", ".join("{:02d}".format(n) for n in failed)))
     if not outputs:

@@ -3,7 +3,7 @@
 ## v2.9 — 2026-12-04
 - **4-stage Smart Shorts pipeline** (`Transcribe → Identify → Visual Scan → Dynamic Slice`, 100% offline), each stage logged live:
   - **Stage 1:** full Whisper transcript is cached in `/data/transcript_cache/` (key = filename + size + mtime + model + language + slang map), so re-renders skip Whisper.
-  - **Stage 2:** no fixed target length. Each clip starts at the setup sentence (-0.3 s) before the hook and grows sentence by sentence to the first natural pause after the payoff: min 15 s, hard max 58.8 s, never cut mid-sentence. The Clip Length setting now only applies to the non-smart sequential mode.
+  - **Stage 2:** no fixed target length. Each clip starts at the setup sentence (-0.3 s) before the hook and grows sentence by sentence to the first natural pause after the payoff: min 15 s, hard max 58.8 s, never cut mid-sentence. The manual **Clip length (s)** field is removed; the sequential (smart-off) mode uses a fixed 58 s.
   - **Stage 3:** all moments are screen-scanned (3 frames each, EasyOCR + motion) before any rendering; the OCR model is unloaded before Stage 4.
   - **Stage 4:** each clip renders at its natural duration.
 - 🧰 Arsenal also lists the self-written `skill-creator` skill (`/.claude/skills/skill-creator/SKILL.md`).

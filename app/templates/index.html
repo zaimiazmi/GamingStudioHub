@@ -243,14 +243,16 @@
 </form></dialog>
 
 <dialog id="newsModal"><h3>What's New <span class="ver" id="newsVer"></span></h3><div id="newsBody" class="md"></div><h4 class="sub">Latest commits</h4><div id="newsCommits" class="commits"></div>
+  <div class="actions"><button type="button" class="btn" data-manual>📘 User Manual</button><div class="spacer"></div><button type="button" class="btn" data-close>Close</button></div></dialog>
+<dialog id="manualModal"><h3>📘 Creator Quick-Start &amp; Troubleshooting</h3><div id="manualBody" class="md"></div>
   <div class="actions"><div class="spacer"></div><button type="button" class="btn" data-close>Close</button></div></dialog>
 
-<dialog id="arsenalModal"><h3>🧰 Arsenal &amp; Active Stack</h3><div id="arsenalBody"></div><div class="actions"><button class="btn" data-close>Close</button></div></dialog>
+<dialog id="arsenalModal"><h3>🧰 Arsenal &amp; Active Stack</h3><div id="arsenalBody"></div><div class="actions"><button type="button" class="btn" data-manual>📘 User Manual</button><div class="spacer"></div><button class="btn" data-close>Close</button></div></dialog>
 <dialog id="searchModal"><input id="searchInput" placeholder="Search projects, scripts, notes, prompts…" autocomplete="off"><div id="searchResults"></div></dialog>
 <dialog id="toolModal"><div id="toolBody"></div></dialog>
 <div id="toast"></div>
 
-{% for f in ['core','toast','header','health','kanban','drawer','lab','archive','markdown','studio','notebook','vault','prompts','search','changelog','brain','arsenal','gallery','qr','toolbox-tools','toolbox','recall','vocab','main'] %}
+{% for f in ['core','toast','header','health','kanban','drawer','lab','archive','markdown','studio','notebook','vault','prompts','search','changelog','brain','arsenal','gallery','qr','toolbox-tools','toolbox','recall','vocab','manual','main'] %}
 <script src="{{ url_for('static', filename='js/' + f + '.js') }}"></script>
 {% endfor %}
 </body>

@@ -56,9 +56,3 @@ def plain_name(name):
     """Basename only, no hidden files — keeps original characters (for CapCut names)."""
     name = (name or "").replace("\\", "/").split("/")[-1]
     return name if name and not name.startswith(".") else None
-
-
-def plain_name(name):
-    """Basename only, no hidden files (keeps original characters, for CapCut names)."""
-    name = (name or "").replace("\\", "/").split("/")[-1]
-    return name if name and not name.startswith(".") else None

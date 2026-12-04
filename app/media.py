@@ -213,7 +213,8 @@ def kill_children():
         if len(f) == 3:
             kids.setdefault(int(f[1]), []).append(int(f[0]))
             name[int(f[0])] = os.path.basename(f[2])
-    todo, n = [os.getpid()], 0
+    from . import llm_titler
+    todo, n = [os.getpid()], llm_titler.kill()  # Qwen titler child first (frees its model RAM at once)
     while todo:
         for c in kids.get(todo.pop(), []):
             todo.append(c)
@@ -396,7 +397,7 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
     framing = opts.get("framing") or "crop"
     camera = opts.get("camera") if opts.get("camera") in ("track", "capcut") else "center"
     if camera != "center":  # Advance Clip: Roblox avatar-locked X/Y follow + punch-in zoom (tracker.py)
-        from . import capcutdraft, tracker
+        from . import tracker
         vw, vh, vfps = tracker.video_info(which("ffprobe"), src)
         log("Advance Clip camera: {} ({}x{} @ {:.0f} fps)".format(
             "X/Y follow + punch zoom → MP4" if camera == "track" else "CapCut draft with X/Y + zoom keyframes", vw, vh, vfps))
@@ -449,12 +450,38 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
         tis.append(malay_titler.analyze(cwt, sits[i], reason, ss, dur))
         clips.append({"transcript": cwt, "ocr": (sits[i] or {}).get("ocr", []), "reason": reason,
                       "source": Path(src).stem.replace("_", " "), "game": opts.get("game", "")})
-    malay_titler.refine(tis, clips, log)  # Qwen2.5-3B (MLX) loads once for all clips, then exits → zero idle RAM
+    try:
+        malay_titler.refine(tis, clips, log)  # Qwen2.5-7B (MLX) loads once for all clips, then exits → zero idle RAM
+    except Cancelled:
+        raise
+    except Exception as e:  # titles are never worth losing the batch over
+        log("  Titler skipped ({}), using transcript titles".format(e))
     log("Stage 4/4 · Dynamic slice: rendering {} clips at their natural length".format(len(moments)))
-    outputs = []
+    outputs, failed = [], []
     for i, (ss, dur, score, reason) in enumerate(moments):
-        sit = sits[i]
-        ti = tis[i]
+        try:
+            outputs += _render_clip(i, ss, dur, reason, sits[i], tis[i], len(moments), src, outdir, opts, cfg, meta_fn, log, words, info,
+                                    camera, framing, subs, pool, lufs, (vw, vh, vfps) if camera != "center" else None, audio if info["audio"] else None)
+        except Cancelled:
+            raise
+        except Exception as e:  # one broken clip (corrupt frames, odd audio) never stops the batch
+            failed.append(i + 1)
+            log("  ⚠️ Clip {:02d} skipped: {}".format(i + 1, str(e).strip().splitlines()[-1][:200] if str(e).strip() else type(e).__name__))
+        progress((i + 1) / len(moments))
+    if failed:
+        log("Done with {} skipped clip(s): {}".format(len(failed), ", ".join("{:02d}".format(n) for n in failed)))
+    if not outputs:
+        raise RuntimeError("Every clip failed to render — see the log above.")
+    return outputs
+
+
+def _render_clip(i, ss, dur, reason, sit, ti, total, src, outdir, opts, cfg, meta_fn, log, words, info, camera, framing, subs, pool, lufs, vinfo, audio):
+    """Render one Short (+ _meta.md / .srt) → list of output names."""
+    from . import capcutdraft, tracker
+    if vinfo:
+        vw, vh, vfps = vinfo
+    outputs = []
+    if True:
         if not sit and ti["slug"] == "ZAIMI_MOMEN":
             ti["slug"] = "ZAIMI_" + highlights.moment_name(i + 1, ss, dur, reason, info["duration"]).split("_", 1)[1].rsplit("_", 1)[0]
         sit = dict(sit or {}, ti=ti)
@@ -462,10 +489,10 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
         if sit.get("slug"):
             log("  Situation: {} ← screen: {} · speech: {}".format(sit["slug"], ", ".join(sit["ocr"][:5]) or ("(no text read)" if sit["ocr_ok"] else "(OCR unavailable)"),
                                                               ", ".join(sit["evidence"]) or "—"))
-        log("[{}/{}] {} @ {:.0f}s ({:.0f}s) — {}".format(i + 1, len(moments), name, ss, dur, reason))
+        log("[{}/{}] {} @ {:.0f}s ({:.0f}s) — {}".format(i + 1, total, name, ss, dur, reason))
         track = None
         if camera != "center":
-            track = tracker.analyze(which("ffmpeg"), src, ss, dur, vw, vh, opts.get("zoom"), audio if info["audio"] else None)
+            track = tracker.analyze(which("ffmpeg"), src, ss, dur, vw, vh, opts.get("zoom"), audio)
             log("  Tracking: {} punch-in(s){} · base {:.0f}% · pan ±{:.0f}%".format(
                 len(track["peaks"]), " at " + ", ".join("{:.1f}s".format(t) for t, _ in track["peaks"]) if track["peaks"] else "",
                 track["base"], max(abs(track["cx"] - 0.5).max(), 0) * 100))
@@ -486,9 +513,7 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
                 log("  CapCut draft saved: " + dname)
                 md = outdir / (name + "_meta.md")
                 md.write_text(meta_fn(i + 1, ss, dur, transcript, reason, sit), "utf-8")
-                outputs += ["CapCut: " + dname, md.name] + ([name + ".srt"] if cw else [])
-                progress((i + 1) / len(moments))
-                continue
+                return ["CapCut: " + dname, md.name] + ([name + ".srt"] if cw else [])
             tv = None
             if camera == "track":
                 tv = Path(tmp) / "track.mp4"
@@ -519,5 +544,4 @@ def slice_shorts(src, outdir, opts, cfg, meta_fn, log, progress):
         md = outdir / (name + "_meta.md")
         md.write_text(meta_fn(i + 1, ss, dur, transcript, reason, sit), "utf-8")
         outputs += [out.name, md.name] + ([name + ".srt"] if cw else [])
-        progress((i + 1) / len(moments))
     return outputs

@@ -188,6 +188,8 @@ def arc(hook, segs, words, duration):
 def pick_moments(db, words, duration, count, length, vibe="mix", scenes=None, segs=None):
     """Top non-overlapping windows; each starts LEAD_IN s before its hook. 'mix' rotates across all vibes.
     Returns [(start, dur, score, reason)] where reason starts with the [VIBE TAG]."""
+    if db is None or len(db) < 16 or duration < 5:  # no / too-short audio: nothing to score (caller falls back cleanly)
+        return []
     length = min(MAX_LEN, duration)  # probe window for scoring only: the real clip length comes from the story arc
     vibes = list(VIBES) if vibe not in VIBES else [vibe]
     auto = not count  # Natural Yield: every complete quality moment, no fixed clip count

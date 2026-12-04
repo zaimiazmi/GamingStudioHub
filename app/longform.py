@@ -46,10 +46,15 @@ def build_group(name, files, opts, cfg, log):
     (ep / "audio").mkdir(parents=True, exist_ok=True)
     clips, t, intro = [], 0.0, float(opts.get("intro_seconds") or 20)
     for n, src in enumerate(files):
-        info = media.probe(src)
-        streams = media.audio_streams(src)
+        try:
+            info = media.probe(src)
+            streams = media.audio_streams(src)
+        except Exception as e:  # corrupt / unreadable file: skip it, keep the episode going
+            log("  ⚠️ {} skipped (can't read it: {})".format(src.name, str(e).strip()[-160:]))
+            continue
         if not streams:
-            raise RuntimeError("{} has no audio tracks".format(src.name))
+            log("  ⚠️ {} skipped (no audio tracks)".format(src.name))
+            continue
         log("{} — {} audio track(s): {}".format(src.name, len(streams), ", ".join(track_name(s["index"]) for s in streams)))
         wavs = split_audio(src, streams, ep / "audio")
         trim = intro if opts.get("trim_intro") and n == 0 else 0
@@ -83,6 +88,15 @@ def run(folder, opts, cfg, log, progress):
     log("{} raw file(s) → {} draft(s)".format(len(files), len(groups)))
     drafts = []
     for i, (name, fs) in enumerate(groups):
-        drafts.append(build_group(name, fs, opts, cfg, log))
+        try:
+            drafts.append(build_group(name, fs, opts, cfg, log))
+        except media.Cancelled:
+            raise
+        except Exception as e:  # Mode B: one bad file never stops the other drafts
+            if len(groups) == 1:
+                raise
+            log("⚠️ Draft '{}' skipped: {}".format(name, str(e).strip()[-200:]))
         progress((i + 1) / len(groups))
+    if not drafts:
+        raise RuntimeError("No draft could be built — see the log above.")
     return drafts

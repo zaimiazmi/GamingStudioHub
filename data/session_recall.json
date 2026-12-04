@@ -1,5 +1,17 @@
 [
   {
+    "id": "1ff43a883de9",
+    "title": "v4.0 Production Ready: hardening + USER_MANUAL.md",
+    "tag": "Claude Code",
+    "date": "2026-12-04",
+    "summary": "Slicer renders each clip in media._render_clip inside try/except (skip + log, batch continues); titler errors fall back. Long-Form skips unreadable/no-audio files. Stop & Free RAM kills the Qwen child (llm_titler.kill). Titler: no file-name slugs, ≤100-char titles via fit(), more Indonesian→BM swaps, no-speech clips use fallback. USER_MANUAL.md at repo root, served by /api/manual, opened from What's New and Arsenal (manual.js).",
+    "decisions": "USER_MANUAL.md lives in the repo root on the user's request (root allow-list in CLAUDE.md updated). Whisper/OCR were already freed in start_job's finally; the LLM runs in a child process so its RAM is always returned on exit.",
+    "next_steps": "Use the Hub daily; if a title has a new odd or Indonesian word, add it to INDO in app/llm_titler.py.",
+    "prompt": "Read USER_MANUAL.md and the top entry of data/session_recall.json, then help me with today's Shorts.",
+    "created": "2026-12-04T14:32:19",
+    "updated": "2026-12-04T14:32:19"
+  },
+  {
     "id": "1023b0dfa166",
     "title": "v3.3 Qwen2.5-7B titler, strict BM rules, zero Shopee tags",
     "tag": "Claude Code",

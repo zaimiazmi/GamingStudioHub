@@ -1,5 +1,12 @@
 # Changelog
 
+## v4.0 — 2026-12-04 · Production Ready
+- **📘 USER_MANUAL.md** (Creator Quick-Start & Troubleshooting): daily Shorts, Gallery publishing, Long-Form CapCut drafts, Daily Toolbox, safe cleanup, troubleshooting table. Open it from **What's New** or **🧰 Arsenal → 📘 User Manual**.
+- **Batches never crash mid-run:** a clip that fails to render (bad frame, odd audio) is skipped with a ⚠️ line and the rest finish. A titler error falls back to transcript titles. Long-Form skips unreadable or audio-less files (and in Mode B, bad drafts) instead of stopping. Empty/too-short audio no longer crashes highlight scoring.
+- **Memory:** 🛑 Stop & Free RAM now also kills a running Qwen titler process. Whisper + EasyOCR are unloaded after every job (`finally`). The titler child process unloads, runs `gc.collect()` + `mx.clear_cache()` and exits.
+- **Titler accuracy:** never copies the video file name into slug/title/desc. Clips with no speech and no screen text use the transcript fallback instead of guessing. More Indonesian words are auto-replaced (`coba→cuba`, `kayak→macam`, `emang→memang`, `liat→tengok`…). Titles are trimmed at a word boundary so the full title (with `(Roblox Malaysia) #shorts #robloxmalaysia`) stays ≤ 100 characters.
+- `data/transcript_cache/` is git-ignored. Removed a duplicate `plain_name()` in `store.py`. Full pyflakes/compile pass and UI audit (7 tabs, both modes, modals, Gallery, no console errors, all `/api` calls routed).
+
 ## v3.3 — 2026-12-04
 - **🧠 Local titler upgraded to Qwen2.5-7B-Instruct-4bit** (`mlx-lm`, 100% offline). 3B stays only as emergency fallback if 7B can't load. Still loads once per batch in a child process, then unloads (`del` + `gc.collect()` + `mx.clear_cache()`) and exits → near-zero idle RAM.
 - **Strict Malaysian Malay (BM) rules:** system prompt demands BM Malaysia / Manglish (`aku`, `korang`, `geng`, `padu`, `mantap`) and bans Indonesian; post-filter swaps `bisa→boleh`, `banget→gila`, `nggak/gak→tak`, `kalo→kalau`, `gue→aku`, `udah→dah`, `mau→nak`… and fixes known broken words (`upgrafan`, `dropik`, `sikan`). Up to 3 retries until the description has 2 full sentences.

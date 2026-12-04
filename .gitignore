@@ -7,3 +7,4 @@ __pycache__/
 /raw/
 /tools/*
 !/tools/local_code_memory.py
+/data/transcript_cache/

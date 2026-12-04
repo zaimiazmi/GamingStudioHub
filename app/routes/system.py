@@ -122,3 +122,12 @@ def changelog():
     code, log = git("log", "-5", "--pretty=format:%h\x1f%ad\x1f%s", "--date=short")
     commits = [dict(zip(("hash", "date", "subject"), l.split("\x1f"))) for l in log.splitlines()] if code == 0 else []
     return jsonify({"version": m.group(1) if m else "v1.0", "markdown": text, "commits": commits})
+
+
+@bp.get("/manual")
+def manual():
+    """USER_MANUAL.md (repo root) for the 📘 User Manual modal."""
+    try:
+        return jsonify({"markdown": (ROOT / "USER_MANUAL.md").read_text("utf-8")})
+    except OSError:
+        return jsonify({"markdown": "# User Manual\n\n_USER_MANUAL.md not found in the GamingStudioHub folder._"})

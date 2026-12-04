@@ -22,7 +22,7 @@ STOP and ask (1–2 short bullets) before:
 | `/assets/sfx` | SFX for Shorts |
 | `/exports/long`, `/exports/shorts` | Rendered output |
 | `/backups` | Timestamped backups (`/backups/capcut`, `/backups/scripts`) |
-Keep root clean: only `CLAUDE.md`, `.gitignore`, `Launch_Dashboard.command`.
+Keep root clean: only `CLAUDE.md`, `USER_MANUAL.md` (creator guide, served at `/api/manual`), `.gitignore`, `Launch_Dashboard.command`.
 
 ## Modularity
 - One feature per CSS/JS file; one blueprint per backend area. Edit the smallest section possible.
@@ -59,12 +59,17 @@ Keep root clean: only `CLAUDE.md`, `.gitignore`, `Launch_Dashboard.command`.
 | `routes/recall.py` | Chat & Session Recall (`/api/recall`): sessions in `/data/session_recall.json`; `/resume/<id>` prompt, `/context?id=&download=1` = CLAUDE.md + learnings + latest changelog + session. |
 | `routes/arsenal.py` | `/api/arsenal`: live status of MCP servers (`~/.claude.json`, `.mcp.json`), FFmpeg, Faster-Whisper, skills, tabs + trigger prompts. |
 
-## Dashboard (v2.5, 2 modes)
+## Dashboard (v4.0, 2 modes)
 - Header mode switch (`toolbox.js`, `body[data-mode]`, localStorage `mode`): **🎬 Creator Studio** (7 tabs) / **🧰 Daily Toolbox** (`#toolboxView`).
 - Daily Toolbox: server tools + client tools (`toolbox-tools.js`, QR encoder `qr.js`), dropzone/⌘V, ⌘K tool search, runner dialog `#toolModal`, ⚡ Quick Actions strip (`#quickBar`, both modes, scored by count/recency/hour). Styles `toolbox.css`.
 - Tabs: Pipeline, Automation Lab, Script & Bible Studio, Moodboard, CapCut Vault, Prompt Vault, Second Brain (`brain.js`, `brain.css`; Chat & Session Recall panel = `recall.js`, `recall.css`).
 - Automation Lab = 4 cards: Long-Form Draft Builder, Smart Shorts Slicer, Archive Batch Queue, Live Export Gallery & Publish Kit (`static/js/lab.js`, `archive.js`, `gallery.js`).
-- Top bar: mode switch, health badges (`health.js`), What's New + version badge (`changelog.js`), 💬 Recall, 🧰 Arsenal modal (`arsenal.js`).
+- Top bar: mode switch, health badges (`health.js`), What's New + version badge (`changelog.js`), 💬 Recall, 🧰 Arsenal modal (`arsenal.js`). Both modals have **📘 User Manual** (`manual.js`, `#manualModal`).
+
+## Resilience (v4.0)
+- Slicer: each clip renders in `media._render_clip()`; a failure is logged (⚠️ skipped) and the batch continues; titler errors fall back to `malay_titler.analyze()` titles. Long-Form skips unreadable / audio-less files.
+- RAM: `start_job` `finally` → `media.free_ram()` (Whisper + EasyOCR + gc); the Qwen titler is a child process (unload + `gc.collect()` + `mx.clear_cache()`, then exit); 🛑 Stop also calls `llm_titler.kill()`.
+- Titles: Malaysian Malay only (`INDO` swap map in `llm_titler.py`), no Shopee tags on gaming content, full title ≤ 100 chars (`fit()`).
 
 ## Memory & skills
 - Start of session: read `/data/learnings.md` (channel rules from Second Brain) instead of re-reading the bible.

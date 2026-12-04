@@ -1,0 +1,298 @@
+"""📐 Template Draft Builder: Zaimi's own CapCut draft (intro, BGM, Subscribe stickers…) as a template for a new raw video.
+
+The template draft is READ-ONLY: its folder is copied to a NEW draft, then the copy's timeline is rewritten:
+- main video track → the raw video cut to its dialogue (tracks.speech_segments on the auto-identified Mic/Mix stream),
+- BGM track → the template's song looped to the new length (same volume),
+- sticker tracks → the template's stickers repeated at the template's rhythm (every ~3.5 min),
+- intro tracks (logo, intro sound) → untouched.
+Never exports; Zaimi reviews the draft in CapCut.
+"""
+import copy
+import json
+import re
+import shutil
+import time
+import uuid
+from pathlib import Path
+
+from . import media, tracks
+from .capcutdraft import backup
+from .config import EXPORTS_LONG, capcut_path
+from .store import stamp
+
+US = 1_000_000
+
+
+def _uid():
+    return str(uuid.uuid4()).upper()
+
+
+def templates():
+    """CapCut drafts that can serve as a template: 16:9, with a long video segment."""
+    out = []
+    root = capcut_path()
+    for d in sorted(root.iterdir(), key=lambda p: -p.stat().st_mtime) if root.is_dir() else []:
+        f = d / "draft_info.json"
+        if d.is_dir() and f.is_file() and not re.search(r" - edit \d{8}-\d{6}$", d.name):  # skip drafts the Hub made
+            try:
+                j = json.loads(f.read_text("utf-8"))
+            except (ValueError, OSError):
+                continue  # encrypted / broken draft
+            if (j.get("canvas_config") or {}).get("ratio") == "16:9" and j.get("tracks"):
+                out.append(d.name)
+    return out
+
+
+def _index(mats):
+    return {m["id"]: (k, m) for k, lst in mats.items() if isinstance(lst, list) for m in lst if isinstance(m, dict) and "id" in m}
+
+
+def _clone(seg, mats, idx, own_material=False):
+    """Copy a segment with fresh ids for itself and its extra materials (speed, canvas…) so CapCut sees separate clips."""
+    s = copy.deepcopy(seg)
+    s["id"] = _uid()
+    refs = []
+    for r in s.get("extra_material_refs", []):
+        if r in idx:
+            kind, m = idx[r]
+            m2 = copy.deepcopy(m)
+            m2["id"] = _uid()
+            mats[kind].append(m2)
+            refs.append(m2["id"])
+        else:
+            refs.append(r)
+    s["extra_material_refs"] = refs
+    if own_material and s.get("material_id") in idx:
+        kind, m = idx[s["material_id"]]
+        m2 = copy.deepcopy(m)
+        m2["id"] = _uid()
+        mats[kind].append(m2)
+        s["material_id"] = m2["id"]
+    return s
+
+
+def _tr(start, dur):
+    return {"start": int(round(start * US)), "duration": int(round(dur * US))}
+
+
+def tighten(src, segs, target, log=lambda *a, **k: None):
+    """Keep only the best moments until the video is ~target seconds: dialogue is grouped into ~30-60s blocks, each block
+    scored like the Shorts highlight detector (panic / funny / epic / story keywords, loud spikes, fast talk), then the top
+    blocks are kept in timeline order. First and last block (opening + ending) always stay."""
+    import numpy as np
+    from . import highlights
+    total = sum(e - s for s, e in segs)
+    if not target or total <= target * 1.05:
+        return segs
+    log("Tight cut: {:.0f} min → ~{:.0f} min, picking the best moments…".format(total / 60, target / 60))
+    audio = highlights.load_audio(src, media.which("ffmpeg"))
+    db = highlights.energy_db(audio)
+    words, _, _ = media.transcribe_cached(src, audio, "large-v3-turbo", media.ZAIMI_PROMPT, None, log)
+    del audio
+    sc = np.zeros(len(db))
+    for v in highlights.VIBES:
+        x = highlights.vibe_scores(v, db, words, None)[0]
+        sc += x / (x.max() or 1.0)
+    blocks, cur = [], []
+    for s, e in segs:  # ~30-60s blocks, never splitting a dialogue segment
+        cur.append((s, e))
+        if sum(b - a for a, b in cur) >= 30 or (len(segs) and (s, e) == segs[-1]):
+            blocks.append(cur)
+            cur = []
+    if cur:
+        blocks.append(cur)
+
+    def score(b):
+        lo, hi = int(b[0][0] / highlights.HOP), int(b[-1][1] / highlights.HOP) + 1
+        n = sum(1 for w in words if b[0][0] <= w.start < b[-1][1])
+        return float(sc[lo:hi].mean() if hi > lo else 0) + 0.1 * n / max(b[-1][1] - b[0][0], 1)
+
+    keep = {0, len(blocks) - 1}
+    for i in sorted(range(len(blocks)), key=lambda i: -score(blocks[i])):
+        if sum(sum(e - s for s, e in blocks[k]) for k in keep) >= target:
+            break
+        keep.add(i)
+    out = [x for i in sorted(keep) for x in blocks[i]]
+    log("  kept {} of {} blocks → {:.1f} min".format(len(keep), len(blocks), sum(e - s for s, e in out) / 60))
+    media.free_ram()
+    return out
+
+
+def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.0, target_min=12, gap=1.5, pad=0.25, mic_db=9.0):
+    """New CapCut draft from `template` (draft folder name) with `src` cut to its dialogue, then to ~target_min minutes
+    of best moments (0 = keep all dialogue). Returns the new draft name."""
+    root = capcut_path()
+    tdir = root / template
+    tj = json.loads((tdir / "draft_info.json").read_text("utf-8"))
+    src = Path(src)
+    info = media.probe(src)
+    name = name or "{} - edit {}".format(re.sub(r"[^\w\- !()]", "", src.stem)[:50].strip(), stamp())
+    adir = EXPORTS_LONG / re.sub(r"[^\w\-]", "_", name) / "audio"  # extracted tracks live here (CapCut links to them)
+    log("Analysing every audio track of {} (full waveform)…".format(src.name))
+    rows, cut = tracks.analyze(src, info["duration"], log, outdir=adir)
+    if not cut:
+        raise RuntimeError("No dialogue track found (no Mic or Mix stream) — can't cut this video by speech.")
+    log("Cutting on Track {} ({}): pauses > {}s removed…".format(cut["index"] + 1, cut["label"], gap))
+    segs = tracks.speech_segments(src, cut["index"], info["duration"], gap=gap, pad=pad)
+    kept = sum(e - s for s, e in segs)
+    log("  keeping {:.0f}s of {:.0f}s ({:.0%}) in {} clips".format(kept, info["duration"], kept / max(info["duration"], 1), len(segs)))
+    if not segs:
+        raise RuntimeError("Nothing left after the dialogue cut.")
+    segs = tighten(src, segs, (target_min or 0) * 60, log)
+
+    d = copy.deepcopy(tj)
+    mats = d["materials"]
+    idx = _index(mats)
+    vids = [t for t in d["tracks"] if t["type"] == "video" and t["segments"]]
+    main = max(vids, key=lambda t: max(s["target_timerange"]["duration"] for s in t["segments"]))  # the raw gameplay track
+    seg0 = max(main["segments"], key=lambda s: s["target_timerange"]["duration"])
+    vm = idx[seg0["material_id"]][1]
+    vm.update(path=str(src), material_name=src.name, duration=int(info["duration"] * US),
+              width=info.get("width") or vm.get("width"), height=info.get("height") or vm.get("height"))
+    at = seg0["target_timerange"]["start"] / US  # keep the template's intro gap
+    new = []
+    for s, e in segs:
+        c = _clone(seg0, mats, idx)
+        c["source_timerange"], c["target_timerange"] = _tr(s, e - s), _tr(at, e - s)
+        new.append(c)
+        at += e - s
+    main["segments"] = new
+    for c in new:
+        c["volume"] = 0.0  # the video's built-in audio is muted: every track has its own audio track below
+
+    # one CapCut audio track per real stream (Mic / Game / Discord / Mix), cut at the same timestamps as the video
+    stream_tracks = set()
+    auds0 = [t for t in d["tracks"] if t["type"] == "audio" and t["segments"]]
+    if auds0:
+        proto_track = max(auds0, key=lambda t: len(t["segments"]))
+        proto_seg = proto_track["segments"][0]
+        proto_mat = idx[proto_seg["material_id"]][1]
+        has_mic = any(r["role"] == "mic" for r in rows)
+        order = {"mic": 0, "mix": 1, "discord": 2, "game": 3}
+        for r in sorted((r for r in rows if r.get("wav")), key=lambda r: order.get(r["role"], 9)):
+            if r["role"] == "mix" and has_mic:
+                continue  # a clean mic exists: the mix would double the voice
+            vol = 0.0 if r["role"] == "game" and not has_mic else 1.0  # mix already carries the game: game track starts muted
+            if r["role"] in ("mic", "mix"):
+                vol = 10 ** (float(mic_db or 0) / 20)  # Zaimi's voice boost (+9 dB = x2.82, CapCut's volume is linear)
+            m = copy.deepcopy(proto_mat)
+            m.update(id=_uid(), local_material_id=str(uuid.uuid4()), unique_id="", music_id=str(uuid.uuid4()), path=r["wav"],
+                     name=Path(r["wav"]).name, duration=int(info["duration"] * US), type="extract_music", category_name="local")
+            mats["audios"].append(m)
+            idx[m["id"]] = ("audios", m)
+            tr = copy.deepcopy(proto_track)
+            tr.update(id=_uid(), name=r["role"].capitalize(), is_default_name=False, segments=[])
+            pos = seg0["target_timerange"]["start"] / US
+            for s_, e_ in segs:
+                c = _clone(proto_seg, mats, idx)
+                c.update(material_id=m["id"], volume=vol)
+                c["source_timerange"], c["target_timerange"] = _tr(s_, e_ - s_), _tr(pos, e_ - s_)
+                tr["segments"].append(c)
+                pos += e_ - s_
+            d["tracks"].append(tr)
+            stream_tracks.add(tr["id"])
+            log("Audio track '{}': Track {} ({}){}".format(tr["name"], r["index"] + 1, r["label"], " · muted (inside the mix)" if vol == 0 else " · {:+.0f} dB".format(mic_db) if r["role"] in ("mic", "mix") and mic_db else ""))
+    end = at
+    log("Main video: {} clips, {:.0f}s ({}m{:02d}s)".format(len(new), end, int(end) // 60, int(end) % 60))
+
+    # BGM: the audio track with the most segments (template's looped song) → loop over the new length
+    auds = [t for t in d["tracks"] if t["type"] == "audio" and t["segments"] and t["id"] not in stream_tracks]
+    bgm = max(auds, key=lambda t: (len(t["segments"]), sum(s["target_timerange"]["duration"] for s in t["segments"])), default=None)
+    if bgm and len(bgm["segments"]) > 1:
+        b0 = bgm["segments"][0]
+        song = idx[b0["material_id"]][1]
+        length = song.get("duration", 0) / US or b0["source_timerange"]["duration"] / US
+        t, out = b0["target_timerange"]["start"] / US, []
+        while t < end - 0.5:
+            dur = min(length, end - t)
+            c = _clone(b0, mats, idx)
+            c["source_timerange"], c["target_timerange"] = _tr(0, dur), _tr(t, dur)
+            out.append(c)
+            t += dur
+        bgm["segments"] = out
+        log("BGM: {} looped {}x (volume {:.0%})".format(song.get("name", "song"), len(out), b0.get("volume", 1)))
+
+    # stickers: the busiest sticker track repeats every ~3.5 min; other sticker tracks keep what still fits
+    stk = [t for t in d["tracks"] if t["type"] == "sticker" and t["segments"]]
+    if stk:
+        rep = max(stk, key=lambda t: len(t["segments"]))
+        s0 = rep["segments"][0]
+        starts = sorted(s["target_timerange"]["start"] / US for s in rep["segments"])
+        gaps = [b - a for a, b in zip(starts, starts[1:])]
+        every = sum(gaps) / len(gaps) if gaps else sticker_every
+        t, out = starts[0], []
+        while t + s0["target_timerange"]["duration"] / US < end - 5:
+            c = _clone(s0, mats, idx, own_material=True)
+            c["target_timerange"] = _tr(t, s0["target_timerange"]["duration"] / US)
+            out.append(c)
+            t += every
+        rep["segments"] = out
+        taken = [c["target_timerange"]["start"] / US for c in out]
+        for tr in stk:
+            if tr is not rep:  # keep what still fits and isn't within 60s of a repeated sticker (no double Subscribe)
+                tr["segments"] = [s for s in tr["segments"] if (s["target_timerange"]["start"] + s["target_timerange"]["duration"]) / US < end
+                                  and all(abs(s["target_timerange"]["start"] / US - x) > 60 for x in taken)]
+        log("Subscribe stickers: {} (every {:.0f}s)".format(len(out), every))
+
+    d["duration"] = int(end * US)
+    d["tracks"] = [t for t in d["tracks"] if t["segments"] or t is main]
+
+    ndir = root / name
+    if ndir.exists():
+        backup(ndir)  # CLAUDE.md: back up before overwriting
+        shutil.rmtree(ndir)
+    shutil.copytree(tdir, ndir, ignore=shutil.ignore_patterns("*.bak", "*.tmp", "patch", "template*.tmp"))
+    localize_audio(d, ndir, adir)
+    text = json.dumps(d, ensure_ascii=False, separators=(",", ":"))
+    for f in [ndir / "draft_info.json"] + list((ndir / "Timelines").glob("*/draft_info.json")):
+        f.write_text(text, "utf-8")
+    now = int(time.time() * US)
+    meta_f = ndir / "draft_meta_info.json"
+    meta = json.loads(meta_f.read_text("utf-8"))
+    meta.update(draft_id=_uid(), draft_name=name, draft_fold_path=str(ndir), draft_root_path=str(root),
+                tm_draft_create=now, tm_draft_modified=now, tm_duration=int(end * US))
+    meta_f.write_text(json.dumps(meta, ensure_ascii=False), "utf-8")
+    _register(root, ndir, meta, end)
+    log("✓ New CapCut draft: '{}' (template '{}' untouched). Reopen CapCut to see it.".format(name, template))
+    return name
+
+
+def localize_audio(d, ndir, adir):
+    """CapCut is a sandboxed app: it can't open files in ~/Documents. Move the extracted track WAVs into the draft's own
+    folder (Resources/hub_audio) and point the draft at them."""
+    dest = Path(ndir) / "Resources" / "hub_audio"
+    for m in d["materials"].get("audios", []):
+        p = Path(m.get("path") or "")
+        if adir and str(p).startswith(str(adir)) or "/exports/long/" in str(p):
+            dest.mkdir(parents=True, exist_ok=True)
+            if p.is_file():
+                shutil.move(str(p), dest / p.name)
+            if (dest / p.name).is_file():
+                m["path"] = str(dest / p.name)
+    if adir and Path(adir).is_dir() and not any(Path(adir).iterdir()):
+        Path(adir).rmdir()
+        try:
+            Path(adir).parent.rmdir()
+        except OSError:
+            pass
+
+
+def _register(root, ndir, meta, end):
+    """Add the new draft to CapCut's home list (root_meta_info.json), backed up first."""
+    f = root / "root_meta_info.json"
+    if not f.is_file():
+        return
+    from .config import ROOT
+    bk = ROOT / "backups" / "capcut" / "root_meta_info__{}.json".format(stamp())
+    bk.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copy2(f, bk)
+    j = json.loads(f.read_text("utf-8"))
+    store = j.setdefault("all_draft_store", [])
+    base = copy.deepcopy(next((x for x in store if x.get("draft_fold_path")), {}))
+    base.update(draft_id=meta["draft_id"], draft_name=meta["draft_name"], draft_fold_path=str(ndir), draft_root_path=str(root),
+                draft_json_file=str(ndir / "draft_info.json"), draft_cover=str(ndir / "draft_cover.jpg"),
+                tm_draft_create=meta["tm_draft_create"], tm_draft_modified=meta["tm_draft_modified"], tm_duration=int(end * US),
+                tm_draft_removed=0)
+    store.insert(0, base)
+    j["draft_ids"] = j.get("draft_ids", len(store)) + 1
+    f.write_text(json.dumps(j, ensure_ascii=False), "utf-8")

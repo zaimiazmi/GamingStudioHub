@@ -1,5 +1,18 @@
 # Changelog
 
+## v4.12 — 2026-12-04 · 📥 AIO Inbox
+- **📥 AIO Inbox** (Long-Form card): pick a folder (Desktop or external drive) + ☑ Auto-build. Every NEW video dropped there becomes a CapCut draft from your **AIO Draft** template (track ID, dialogue cut, Target min, Voice +9 dB, intro, BGM, stickers).
+- Videos already in the folder are left alone (🔨 Build now / Rebuild per video). New files wait until copying finished; one build at a time, only while the Lab is idle; drive unplugged → it just waits. Source videos never touched. State in `/data/aio_inbox.json`.
+
+## v4.11 — 2026-12-04 · 📐 Template Draft Builder (Long-Form)
+- **📐 Template** on the Long-Form card: pick one of your own CapCut drafts (intro logo, BGM, Subscribe stickers). Its folder is copied to a NEW draft and the copy is rebuilt for the new video. The template is never edited; CapCut's draft list is backed up to `/backups/capcut` first. Nothing is exported.
+- **Every audio track extracted + identified from its full waveform** (`app/tracks.py`): Mic / Mix (voice + game) / Game / Discord / Empty / copy of another track. No more "Track 0 = mic" guess.
+- **Separate audio tracks in the draft:** the video's built-in audio is muted; Mic, Game, Discord (or Mix) each get their own CapCut audio track (WAVs in `exports/long/<draft>/audio/`), cut at the same timestamps. With only a Mix, the Game track starts muted (the mix already has it).
+- **Dialogue cut** with voice detection on the Mic (or Mix) track, so it works even when game audio never goes quiet. Pause length is set on the card.
+- **Target (min)**: keeps only the best moments (highlight scoring + Whisper keywords) until the video is ~that long. The opening and ending always stay.
+- **Voice boost** (default **+9 dB**) on your Mic / Mix track.
+- BGM is looped over the new length at the template's volume; Subscribe stickers repeat at the template's rhythm.
+
 ## v4.10 — 2026-12-04 · 🎯 Titles follow THIS clip
 - The villain goes in a title only when the clip itself mentions it (or shows it). A clip about coins, a ladder or spinning gets a title about that, not "LOCUST KEJAR AKU".
 - New guard: villain written into a clip that never names it, or a flipped negation ("tak jadi" said → "SAMPAI JADI" written) = flaw → the titler retries.

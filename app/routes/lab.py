@@ -154,12 +154,59 @@ def longform_draft():
     d = request.get_json(force=True) or {}
     folder = Path((d.get("folder") or "").strip()).expanduser()
     t = media.tools()
-    if not folder.is_dir():
+    if not (folder.is_dir() or (d.get("template") and folder.is_file())):
         return err("Pick a valid raw folder")
     if not (t["ffmpeg"] and t["ffprobe"]):
         return err("FFmpeg is not installed yet.")
     cfg = settings()
+    if d.get("template"):  # 📐 Template mode: one new draft per raw file, built from Zaimi's own CapCut draft
+        return jsonify({"job": start_job("longform", lambda log, prog: _template_run(folder, d, log, prog))})
     return jsonify({"job": start_job("longform", lambda log, prog: longform.run(folder, d, cfg, log, prog))})
+
+
+def _template_run(path, d, log, prog):
+    from .. import capcut_template
+    files = [path] if path.is_file() else longform.list_raws(path)
+    if not files:
+        raise RuntimeError("No .mp4/.mkv files there")
+    out = []
+    for i, f in enumerate(files):
+        log("━ {}/{} · {}".format(i + 1, len(files), f.name))
+        out.append(capcut_template.build(d["template"], f, log, target_min=float(d.get("target_min") or 0),
+                                         gap=float(d.get("gap") or 1.5), mic_db=float(d.get("mic_db", 9))))
+        prog((i + 1) / len(files))
+    return out
+
+
+@bp.get("/aio")
+def aio_get():
+    from .. import aio_inbox
+    from ..capcut_template import templates
+    s = aio_inbox.state()
+    items = sorted(({"path": k, **v} for k, v in s["items"].items()), key=lambda x: -x.get("at", 0))
+    return jsonify(dict(s, items=items, templates=templates(), active=aio_inbox._template(s)))
+
+
+@bp.post("/aio")
+def aio_set():
+    from .. import aio_inbox
+    d = request.get_json(force=True) or {}
+    if d.get("folder") and not Path(d["folder"]).expanduser().is_dir():
+        return err("Folder not found (external drive plugged in?)")
+    aio_inbox.configure(**{k: d.get(k) for k in ("folder", "enabled", "template", "target_min", "gap", "mic_db") if k in d})
+    return aio_get()
+
+
+@bp.post("/aio/build")
+def aio_build():
+    from .. import aio_inbox
+    return jsonify({"ok": aio_inbox.build_now((request.get_json(force=True) or {}).get("path", ""))})
+
+
+@bp.get("/templates")
+def capcut_templates():
+    from .. import capcut_template
+    return jsonify({"templates": capcut_template.templates()})
 
 
 @bp.get("/archive")

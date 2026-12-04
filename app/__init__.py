@@ -12,6 +12,9 @@ def create_app():
     for mod in (projects, scripts, notebook, capcut, lab, search, system, brain, arsenal, gallery, toolbox, recall, vocab):
         app.register_blueprint(mod.bp)
 
+    from . import aio_inbox
+    aio_inbox.start()  # 📥 watches the AIO inbox folder while the Hub runs
+
     @app.get("/")
     def index():
         return render_template("index.html")

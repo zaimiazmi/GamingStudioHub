@@ -1,5 +1,43 @@
 [
   {
+    "id": "s1796399939",
+    "title": "v4.12 AIO Inbox auto drafts",
+    "tag": "Claude Code",
+    "date": "2026-12-04",
+    "summary": "aio_inbox.py watcher thread (started in create_app, 30s poll): folder → existing files marked 'existing', new files copying→queued (stable 60s)→working (lab.start_job 'aio' → capcut_template.build with AIO Draft)→done/error. API /api/lab/aio GET/POST, /aio/build. UI aio.js panel in Long-Form card. Zaimi renamed his template draft to 'AIO Draft'. Also v4.11: WAVs live in <draft>/Resources/hub_audio (CapCut sandbox), Voice boost default +9 dB.",
+    "decisions": [
+      "Only new arrivals auto-build; existing files need 🔨",
+      "One build at a time, waits for idle Lab",
+      "Template = 'AIO Draft' (fallback: any draft with AIO in its name)"
+    ],
+    "next_steps": [
+      "Zaimi sets the inbox folder and tests with a new recording",
+      "Commit v4.11 + v4.12"
+    ],
+    "prompt": "Continue from v4.12: check AIO Inbox results and tune.",
+    "created": "2026-12-04T23:58:59",
+    "updated": "2026-12-04T23:58:59"
+  },
+  {
+    "id": "s1796398064",
+    "title": "v4.11 Template Draft Builder for Long videos",
+    "tag": "Claude Code",
+    "date": "2026-12-04",
+    "summary": "capcut_template.build(): copies Zaimi's CapCut draft (e.g. 'Escape Lasers For Brainrots 2-copy': Main_Comp.mov intro, Girasol BGM 6%, Subscribe stickers) to a new draft, replaces the main video with the raw cut by dialogue (tracks.py auto-identifies Mic/Mix/Game/Discord/dup/empty; Silero VAD cut), tighten() keeps best blocks to target minutes, loops BGM, repeats stickers, registers in root_meta_info (backed up). Long-Form card: Template / Target (min) / Cut pauses.",
+    "decisions": [
+      "Template is read-only: copy folder, edit copy only",
+      "Cut by VAD on the identified voice track, not silence on track 0",
+      "One draft per video in template mode; folder box may be a single file"
+    ],
+    "next_steps": [
+      "Zaimi to review the KPOP drafts in CapCut",
+      "Maybe: jump-cut zoom, BGM ducking, separate Mic/Game tracks, highlight markers, chapters"
+    ],
+    "prompt": "Continue from v4.11: check the template drafts Zaimi reviewed in CapCut and tune cut/target.",
+    "created": "2026-12-04T23:27:44",
+    "updated": "2026-12-04T23:27:44"
+  },
+  {
     "id": "s1796396476",
     "title": "v4.9 Game name in every Shorts title",
     "tag": "Claude Code",

@@ -38,5 +38,6 @@ async function runJob(url, body, box, btn) {
 $("#shRun").onclick = e => runJob("/api/lab/shorts", { source: $("#shSource").value, game: $("#shGame").value, count: +$("#shCount").value, sfx: $("#shAudio").value === "orig" ? "none" : $("#shSfx").value, smart: $("#shSmart").checked, vibe: $("#shVibe").value, subtitles: $("#shSubs").value === "on", loudnorm: $("#shLufs").checked, context: $("#shContext").value, language: $("#shLang").value, whisper_model: $("#shModel").value, titler_model: $("#shTitler").value, framing: $("#shFraming").value, camera: $("#shCamera").value, zoom: +$("#shZoom").value }, $("#shJob"), e.target);
 
 // Long-Form Raw-to-CapCut Draft Builder
-$("#lfBrowse").onclick = () => api("/api/pick-file", "POST", { kind: "video" }).then(r => r.path && ($("#lfFolder").value = r.path.replace(/\/[^/]*$/, "")));
-$("#lfRun").onclick = e => runJob("/api/lab/longform", { folder: $("#lfFolder").value, mode: $("#lfMode").value, trim_intro: $("#lfTrim").checked, intro_seconds: +$("#lfIntro").value }, $("#lfJob"), e.target);
+$("#lfBrowse").onclick = () => api("/api/pick-file", "POST", { kind: "video" }).then(r => r.path && ($("#lfFolder").value = $("#lfTemplate").value ? r.path : r.path.replace(/\/[^/]*$/, "")));  // template mode: one video
+$("#lfRun").onclick = e => runJob("/api/lab/longform", { folder: $("#lfFolder").value, mode: $("#lfMode").value, trim_intro: $("#lfTrim").checked, intro_seconds: +$("#lfIntro").value, template: $("#lfTemplate").value, target_min: +$("#lfTarget").value, gap: +$("#lfGap").value, mic_db: +$("#lfMicDb").value }, $("#lfJob"), e.target);
+fetch("/api/lab/templates").then(r => r.json()).then(j => (j.templates || []).forEach(n => $("#lfTemplate").add(new Option(n, n)))).catch(() => {});

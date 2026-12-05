@@ -26,25 +26,28 @@ ZOOM = 1.25  # punch-in scale on loud voice moments (Performative)
 # Edit modes: Basic = only cut where the mic waveform is flat (Zaimi's own "cut here" marks), keep every sound he makes.
 # Performative = tighter pauses, best moments to Target, punch-in zooms on his loudest reactions. Both cut on HIS VOICE only.
 MODES = {
-    "basic": dict(target_min=0, gap=1.5, pad=0.5, zoom=False),
-    "performative": dict(target_min=12, gap=0.7, pad=0.2, zoom=True),
+    "basic": dict(target_min=0, gap=1.5, pad=0.5, zoom=False, sfx="off"),
+    "performative": dict(target_min=12, gap=0.7, pad=0.2, zoom=True, sfx="sedang"),
 }
-OPTS = ("mode", "target_min", "gap", "pad", "mic_db", "zoom", "bgm", "stickers", "kasar")
+OPTS = ("mode", "target_min", "gap", "pad", "mic_db", "zoom", "bgm", "stickers", "kasar", "sfx", "fill")
+SFX_VOL = 0.5  # SFX under the boosted voice; adjust per clip in CapCut
 KASAR = ("off", "list", "bleep", "mute", "cut")  # 🤬 what to do with bahasa kasar
 
 
 def opts(d):
     """Request/settings dict → build() keyword options (mode preset first, then whatever the user set)."""
     mode = d.get("mode") if d.get("mode") in MODES else "basic"
-    o = dict(MODES[mode], mode=mode, mic_db=9.0, bgm=True, stickers=True)
+    o = dict(MODES[mode], mode=mode, mic_db=9.0, bgm=True, stickers=True, fill=True)
     for k in ("target_min", "gap", "pad", "mic_db"):
         if d.get(k) not in (None, ""):
             o[k] = float(d[k])
-    for k in ("zoom", "bgm", "stickers"):
+    for k in ("zoom", "bgm", "stickers", "fill"):
         if d.get(k) is not None:
             o[k] = d[k] in (True, 1, "1", "true", "on")
     o["gap"] = o["gap"] or 1.5
     o["kasar"] = d.get("kasar") if d.get("kasar") in KASAR else "off"
+    if d.get("sfx") in ("off", "sikit", "sedang", "banyak"):
+        o["sfx"] = d["sfx"]
     return o
 
 
@@ -253,7 +256,7 @@ def combine(parts, out, log=lambda *a, **k: None):
 
 
 def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.0, target_min=0, gap=1.5, pad=0.5, mic_db=9.0,
-          mode="basic", zoom=False, bgm=True, stickers=True, kasar="off"):
+          mode="basic", zoom=False, bgm=True, stickers=True, kasar="off", sfx="off", fill=True):
     """New CapCut draft from `template` (draft folder name) with `src` cut to its dialogue, then to ~target_min minutes
     of best moments (0 = keep all dialogue). Returns the new draft name."""
     root = capcut_path()
@@ -305,13 +308,23 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
               width=info.get("width") or vm.get("width"), height=info.get("height") or vm.get("height"))
     at = seg0["target_timerange"]["start"] / US  # keep the template's intro gap
     zooms = tracks.voice_peaks(env, segs) if zoom else []
+    fr = None
+    if fill:  # 🖼 no black bars / window title bar: zoom + shift so the game fills the 16:9 canvas
+        from . import framing
+        cv = d.get("canvas_config") or {}
+        box = framing.content_box(src, info["duration"])
+        fr = framing.fill(box, cv.get("width") or 1920, cv.get("height") or 1080)
+        log("🖼 Fill frame: game area {}x{} of {}x{} → {}".format(box[2], box[3], box[4], box[5],
+            "zoom {:.0%}".format(fr["scale"]) if fr else "already full"))
+    base = fr or {"scale": 1.0, "x": 0.0, "y": 0.0}
     new = []
     for s, e, z in _zoom_pieces(segs, zooms):
         c = _clone(seg0, mats, idx)
         c["source_timerange"], c["target_timerange"] = _tr(s, e - s), _tr(at, e - s)
-        if z:
-            sc = (c.get("clip") or {}).get("scale") or {}
-            c.setdefault("clip", {})["scale"] = {"x": sc.get("x", 1.0) * ZOOM, "y": sc.get("y", 1.0) * ZOOM}
+        k = base["scale"] * (ZOOM if z else 1.0)  # punch-in zooms on top of the fill (toward the centre)
+        clip = c.setdefault("clip", {})
+        clip["scale"] = {"x": k, "y": k}
+        clip["transform"] = {"x": base["x"] * (ZOOM if z else 1.0), "y": base["y"] * (ZOOM if z else 1.0)}
         new.append(c)
         at += e - s
     if zooms:
@@ -380,6 +393,36 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
         if kasar != "cut":
             _remarks(d, mats, [(max(0.0, x - 0.3), "KASAR: {} ({})".format(w.strip(" .,!?").lower(), {"list": "semak", "bleep": "dah bleep",
                      "mute": "dah mute"}[kasar])) for x, _, w in shown], log)
+    if sfx != "off" and auds0:  # 🔊 Auto SFX on his big reactions, linked from his own SFX folder (read-only)
+        from . import sfx as sfxlib
+        picks = sfxlib.pick(src, env, segs, sfx, log)
+        tl = _timeline(segs, seg0["target_timerange"]["start"] / US)
+        tr = copy.deepcopy(proto_track)
+        tr.update(id=_uid(), name="SFX", is_default_name=False, segments=[])
+        mats_by_path, placed, last = {}, [], -9.0
+        for x, mood, f in picks:
+            at_ = tl(x)
+            if at_ is None or at_ < last + 0.5:
+                continue
+            dur = min(sfxlib.length(f), sfxlib.MAX_LEN, end - at_)
+            if dur < 0.2:
+                continue
+            if f not in mats_by_path:
+                m = copy.deepcopy(proto_mat)
+                m.update(id=_uid(), local_material_id=str(uuid.uuid4()), unique_id="", music_id=str(uuid.uuid4()), path=str(f),
+                         name=f.name, duration=int(sfxlib.length(f) * US), type="extract_music", category_name="local")
+                mats["audios"].append(m)
+                mats_by_path[f] = m
+            c = _clone(proto_seg, mats, idx)
+            c.update(material_id=mats_by_path[f]["id"], volume=SFX_VOL)
+            c["source_timerange"], c["target_timerange"] = _tr(0, dur), _tr(at_, dur)
+            tr["segments"].append(c)
+            placed.append("{}:{:02d} {} ({})".format(int(at_) // 60, int(at_) % 60, f.stem[:24], mood))
+            last = at_ + dur
+        if tr["segments"]:
+            d["tracks"].append(tr)
+            stream_tracks.add(tr["id"])
+        log("🔊 Auto SFX ({}): {} — {}".format(sfx, len(placed), ", ".join(placed) or "no big reactions found"))
     log("Main video: {} clips, {:.0f}s ({}m{:02d}s)".format(len(new), end, int(end) // 60, int(end) % 60))
 
     # BGM: the audio track with the most segments (template's looped song) → loop over the new length

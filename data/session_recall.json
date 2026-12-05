@@ -1,5 +1,25 @@
 [
   {
+    "id": "s1796450534",
+    "title": "v4.17 Auto SFX + Fill frame (no black bars)",
+    "tag": "Claude Code",
+    "date": "2026-12-05",
+    "summary": "app/sfx.py: Zaimi's SFX folder (~/Content Stuff/bahan edit/SFX, /data/sfx_library.json) sorted into kejut/lawak/gagal/menang by filename, blocklist, ≤5s; picks at tracks.voice_peaks with mood from Whisper words ±2.5s; SFX track volume 0.5, linked in place (CapCut can read that folder, as the template BGM does). app/framing.py: temporal-variance content box → CapCut clip scale+transform to cover 16:9; zoom pieces multiply it.",
+    "decisions": [
+      "BGM left to Zaimi (template BGM untouched)",
+      "SFX linked, not copied",
+      "Fill frame default on; max zoom 160%",
+      "Offensive SFX names blocked: nigg|retard|gay|horny|fag"
+    ],
+    "next_steps": [
+      "Zaimi checks 'TEST Sneak Out - sfx fill' in CapCut; tune SFX volume/moods",
+      "Maybe cold open teaser next"
+    ],
+    "prompt": "Continue v4.17 (app/sfx.py, app/framing.py, capcut_template opts sfx/fill).",
+    "created": "2026-12-05T14:02:14",
+    "updated": "2026-12-05T14:02:14"
+  },
+  {
     "id": "s1796449448",
     "title": "v4.16 Bahasa Kasar finder + Remarks text track",
     "tag": "Claude Code",

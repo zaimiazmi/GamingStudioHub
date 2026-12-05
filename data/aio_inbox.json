@@ -11,6 +11,8 @@
   "bgm": true,
   "stickers": true,
   "kasar": "off",
+  "sfx": "off",
+  "fill": true,
   "items": {
     "/Users/zai/Desktop/Record (Video panjang)/Break and Steal an Egg 1.mp4": {
       "name": "Break and Steal an Egg 1.mp4",

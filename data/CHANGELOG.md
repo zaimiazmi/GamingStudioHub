@@ -1,5 +1,9 @@
 # Changelog
 
+## v4.17 — 2026-12-05 · 🔊 Auto SFX + 🖼 Fill frame
+- **🔊 Auto SFX** (Edit Options: Off / Sikit / Sedang / Banyak): a sound effect on your biggest reactions, picked from your own `bahan edit/SFX` folder (linked, never copied or edited) on a new **SFX** track (volume 50%). The mood follows what you say around it: *alamak / lari / weh* → kejut, *haha* → lawak, *mati / kalah* → gagal, *dapat / menang* → menang. Only short SFX (≤ 5s); offensive file names are never picked. Performative = Sedang by default.
+- **🖼 Fill frame** (on by default): finds the moving game area (skips black bars and the Roblox window title bar) and zooms/shifts the video so the game fills 16:9 (Mac recordings ~116%, 1080p ~108%). Punch-in zooms stack on top.
+
 ## v4.16 — 2026-12-05 · 🤬 Bahasa Kasar finder + 📝 Remarks
 - New **🤬 Bahasa kasar** option in Edit Options (Template + AIO): Whisper (offline, large-v3-turbo) listens to your dialogue for words on your list → **📋 List times only**, **📢 Bleep** (mic muted + beep track), **🔇 Mute**, or **✂️ Cut out**. Adds ~2-4 min per video the first time (transcript cached after).
 - **📝 Remarks track** in the draft: a red note on top of the video at each word (e.g. `KASAR: bodoh (semak)`), so you can check it in CapCut and delete the note when done.

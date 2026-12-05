@@ -1,11 +1,11 @@
 // ✂️ Edit Options (Template builder + AIO Inbox): Basic = cut only where your mic wave is flat; Performative = tighter + zooms
 const EDIT_MODES = {
-  basic: { target_min: 0, gap: 1.5, pad: 0.5, zoom: false },
-  performative: { target_min: 12, gap: 0.7, pad: 0.2, zoom: true },
+  basic: { target_min: 0, gap: 1.5, pad: 0.5, zoom: false, sfx: "off" },
+  performative: { target_min: 12, gap: 0.7, pad: 0.2, zoom: true, sfx: "sedang" },
 };
 
 function editOptsHTML(p, s = {}) {
-  s = Object.assign({ mode: "basic", mic_db: 9, bgm: true, stickers: true }, EDIT_MODES[s.mode || "basic"], s);
+  s = Object.assign({ mode: "basic", mic_db: 9, bgm: true, stickers: true, fill: true }, EDIT_MODES[s.mode || "basic"], s);
   const ck = k => s[k] ? "checked" : "";
   return `
     <div class="row">
@@ -18,7 +18,11 @@ function editOptsHTML(p, s = {}) {
       <label>Voice boost (dB)<input id="${p}EdMic" type="number" min="0" max="20" value="${s.mic_db}"></label>
     </div>
     <div class="row">
+      <label class="check"><input id="${p}EdFill" type="checkbox" ${ck("fill")}> 🖼 Fill frame (no black bars)</label>
       <label class="check"><input id="${p}EdZoom" type="checkbox" ${ck("zoom")}> 🔍 Punch-in zoom on loud reactions</label>
+      <label>🔊 Auto SFX<select id="${p}EdSfx" title="Sound effect on your big reactions, from your bahan edit/SFX folder; mood from what you say (needs Whisper)">
+        <option value="off">Off</option><option value="sikit">Sikit (1 / 90s)</option><option value="sedang">Sedang (1 / 45s)</option>
+        <option value="banyak">Banyak (1 / 25s)</option></select></label>
       <label class="check"><input id="${p}EdBgm" type="checkbox" ${ck("bgm")}> 🎵 Loop template BGM</label>
       <label class="check"><input id="${p}EdStk" type="checkbox" ${ck("stickers")}> 🔔 Subscribe stickers</label>
       <label>🤬 Bahasa kasar<select id="${p}EdKasar" title="Whisper listens to your dialogue for words on your list (adds ~2-4 min)">
@@ -36,19 +40,20 @@ async function editWords() {
   toast(`🤬 ${r.words.length} words saved`);
 }
 
-function editOptsBind(p, mode = "basic", kasar = "off") {
+function editOptsBind(p, mode = "basic", kasar = "off", sfx) {
   const sel = $(`#${p}EdMode`);
   sel.value = mode;
   $(`#${p}EdKasar`).value = kasar;
+  $(`#${p}EdSfx`).value = sfx || EDIT_MODES[mode].sfx;
   $(`#${p}EdWords`).onclick = () => editWords().catch(e => toast(e.message, "error"));
   sel.onchange = () => {  // a mode is a preset: fill its values, you can still change each one
     const m = EDIT_MODES[sel.value];
-    $(`#${p}EdTarget`).value = m.target_min; $(`#${p}EdGap`).value = m.gap; $(`#${p}EdPad`).value = m.pad; $(`#${p}EdZoom`).checked = m.zoom;
+    $(`#${p}EdTarget`).value = m.target_min; $(`#${p}EdGap`).value = m.gap; $(`#${p}EdPad`).value = m.pad; $(`#${p}EdZoom`).checked = m.zoom; $(`#${p}EdSfx`).value = m.sfx;
   };
 }
 
 function editOptsRead(p) {
   return { mode: $(`#${p}EdMode`).value, target_min: +$(`#${p}EdTarget`).value, gap: +$(`#${p}EdGap`).value, pad: +$(`#${p}EdPad`).value,
     mic_db: +$(`#${p}EdMic`).value, zoom: $(`#${p}EdZoom`).checked, bgm: $(`#${p}EdBgm`).checked, stickers: $(`#${p}EdStk`).checked,
-    kasar: $(`#${p}EdKasar`).value };
+    kasar: $(`#${p}EdKasar`).value, sfx: $(`#${p}EdSfx`).value, fill: $(`#${p}EdFill`).checked };
 }

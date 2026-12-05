@@ -2,31 +2,31 @@
   "pinned": [],
   "recent": [
     "studio:archive",
-    "studio:gallery",
     "tab:lab",
-    "studio:slice",
-    "studio:longform",
-    "studio:recall",
     "tab:studio",
     "tab:notebook",
     "tab:vault",
     "tab:prompts",
     "tab:brain",
-    "studio:new"
+    "tab:pipeline",
+    "studio:gallery",
+    "studio:slice",
+    "studio:longform",
+    "studio:recall"
   ],
   "counts": {
     "studio:longform": 5,
     "studio:slice": 22,
-    "tab:brain": 7,
-    "tab:prompts": 6,
-    "studio:archive": 40,
+    "tab:brain": 8,
+    "tab:prompts": 7,
+    "studio:archive": 41,
     "studio:gallery": 22,
-    "tab:vault": 5,
-    "tab:pipeline": 6,
-    "tab:lab": 15,
+    "tab:vault": 6,
+    "tab:pipeline": 7,
+    "tab:lab": 16,
     "studio:new": 2,
-    "tab:studio": 7,
-    "tab:notebook": 6,
+    "tab:studio": 8,
+    "tab:notebook": 7,
     "studio:recall": 5,
     "img-exif": 2
   },
@@ -41,16 +41,16 @@
   "last_used": {
     "studio:longform": "2026-12-05T13:06:59",
     "studio:slice": "2026-12-05T14:38:11",
-    "tab:brain": "2026-12-05T00:26:26",
-    "tab:prompts": "2026-12-05T00:26:31",
-    "studio:archive": "2026-12-05T14:38:14",
+    "tab:brain": "2026-12-05T15:05:42",
+    "tab:prompts": "2026-12-05T15:05:42",
+    "studio:archive": "2026-12-05T15:54:46",
     "studio:gallery": "2026-12-05T14:38:12",
-    "tab:vault": "2026-12-05T00:26:35",
-    "tab:pipeline": "2026-12-05T00:26:06",
-    "tab:lab": "2026-12-05T14:38:12",
+    "tab:vault": "2026-12-05T15:05:43",
+    "tab:pipeline": "2026-12-05T15:05:33",
+    "tab:lab": "2026-12-05T15:05:45",
     "studio:new": "2026-12-05T00:26:21",
-    "tab:studio": "2026-12-05T00:26:44",
-    "tab:notebook": "2026-12-05T00:26:44",
+    "tab:studio": "2026-12-05T15:05:44",
+    "tab:notebook": "2026-12-05T15:05:44",
     "studio:recall": "2026-12-05T00:27:35",
     "img-exif": "2026-12-04T23:14:42"
   },
@@ -80,20 +80,22 @@
       "20": 1,
       "22": 1,
       "23": 1,
-      "0": 1
+      "0": 1,
+      "15": 1
     },
     "tab:prompts": {
       "11": 2,
       "14": 1,
       "22": 1,
       "23": 1,
-      "0": 1
+      "0": 1,
+      "15": 1
     },
     "studio:archive": {
       "11": 6,
       "12": 6,
       "13": 1,
-      "15": 8,
+      "15": 9,
       "17": 2,
       "18": 5,
       "21": 5,
@@ -116,7 +118,8 @@
       "14": 1,
       "22": 1,
       "23": 1,
-      "0": 1
+      "0": 1,
+      "15": 1
     },
     "tab:pipeline": {
       "11": 1,
@@ -124,7 +127,8 @@
       "20": 1,
       "22": 1,
       "23": 1,
-      "0": 1
+      "0": 1,
+      "15": 1
     },
     "tab:lab": {
       "11": 2,
@@ -136,7 +140,8 @@
       "23": 2,
       "0": 1,
       "8": 1,
-      "13": 1
+      "13": 1,
+      "15": 1
     },
     "studio:new": {
       "11": 1,
@@ -148,7 +153,8 @@
       "14": 1,
       "22": 1,
       "23": 1,
-      "0": 1
+      "0": 1,
+      "15": 1
     },
     "tab:notebook": {
       "11": 1,
@@ -156,7 +162,8 @@
       "17": 1,
       "22": 1,
       "23": 1,
-      "0": 1
+      "0": 1,
+      "15": 1
     },
     "studio:recall": {
       "12": 2,
@@ -168,7 +175,7 @@
     }
   },
   "modes": {
-    "studio": 147,
+    "studio": 155,
     "toolbox": 3
   }
 }

@@ -172,8 +172,7 @@ def _template_run(path, d, log, prog):
     out = []
     for i, f in enumerate(files):
         log("━ {}/{} · {}".format(i + 1, len(files), f.name))
-        out.append(capcut_template.build(d["template"], f, log, target_min=float(d.get("target_min") or 0),
-                                         gap=float(d.get("gap") or 1.5), mic_db=float(d.get("mic_db", 9))))
+        out.append(capcut_template.build(d["template"], f, log, **capcut_template.opts(d)))
         prog((i + 1) / len(files))
     return out
 
@@ -189,11 +188,11 @@ def aio_get():
 
 @bp.post("/aio")
 def aio_set():
-    from .. import aio_inbox
+    from .. import aio_inbox, capcut_template
     d = request.get_json(force=True) or {}
     if d.get("folder") and not Path(d["folder"]).expanduser().is_dir():
         return err("Folder not found (external drive plugged in?)")
-    aio_inbox.configure(**{k: d.get(k) for k in ("folder", "enabled", "template", "target_min", "gap", "mic_db") if k in d})
+    aio_inbox.configure(**{k: d.get(k) for k in ("folder", "enabled", "template") + capcut_template.OPTS if k in d})
     return aio_get()
 
 

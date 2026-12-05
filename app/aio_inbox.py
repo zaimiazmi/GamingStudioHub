@@ -15,7 +15,9 @@ from .store import load, save
 FILE = "aio_inbox.json"
 POLL = 30          # seconds between folder checks
 SETTLE = 60        # a file must be unchanged this long before it is built
-DEFAULTS = {"folder": "", "enabled": False, "template": "AIO Draft", "target_min": 12, "gap": 1.5, "mic_db": 9, "items": {}}
+DEFAULTS = {"folder": "", "enabled": False, "template": "AIO Draft", "mode": "basic", "target_min": 0, "gap": 1.5, "pad": 0.5,
+            "mic_db": 9, "zoom": False, "bgm": True, "stickers": True, "items": {}}
+KEYS = ("folder", "enabled", "template", "mode", "target_min", "gap", "pad", "mic_db", "zoom", "bgm", "stickers")
 _lock = threading.Lock()
 _started = False
 
@@ -35,7 +37,7 @@ def configure(**kw):
     with _lock:
         s = state()
         new_folder = "folder" in kw and str(Path(kw["folder"]).expanduser()) != s["folder"]
-        for k in ("folder", "enabled", "template", "target_min", "gap", "mic_db"):
+        for k in KEYS:
             if k in kw and kw[k] is not None:
                 s[k] = str(Path(kw[k]).expanduser()) if k == "folder" and kw[k] else kw[k]
         if new_folder:
@@ -104,7 +106,7 @@ def tick():
                 items[nxt].update(status="error", error="No 'AIO Draft' in CapCut — duplicate your template and name it AIO Draft")
             else:
                 from . import capcut_template
-                o = dict(target_min=float(s["target_min"] or 0), gap=float(s["gap"] or 1.5), mic_db=float(s["mic_db"] or 0))
+                o = capcut_template.opts(s)
                 jid = lab.start_job("aio", lambda log, prog, p=Path(nxt), t=tpl: [capcut_template.build(t, p, log, **o)])
                 items[nxt].update(status="working", template=tpl, error=None, at=time.time())
                 s["job"] = {"id": jid, "path": nxt}

@@ -39,5 +39,7 @@ $("#shRun").onclick = e => runJob("/api/lab/shorts", { source: $("#shSource").va
 
 // Long-Form Raw-to-CapCut Draft Builder
 $("#lfBrowse").onclick = () => api("/api/pick-file", "POST", { kind: "video" }).then(r => r.path && ($("#lfFolder").value = $("#lfTemplate").value ? r.path : r.path.replace(/\/[^/]*$/, "")));  // template mode: one video
-$("#lfRun").onclick = e => runJob("/api/lab/longform", { folder: $("#lfFolder").value, mode: $("#lfMode").value, trim_intro: $("#lfTrim").checked, intro_seconds: +$("#lfIntro").value, template: $("#lfTemplate").value, target_min: +$("#lfTarget").value, gap: +$("#lfGap").value, mic_db: +$("#lfMicDb").value }, $("#lfJob"), e.target);
+$("#lfRun").onclick = e => runJob("/api/lab/longform", { folder: $("#lfFolder").value, mode: $("#lfMode").value, trim_intro: $("#lfTrim").checked, intro_seconds: +$("#lfIntro").value, template: $("#lfTemplate").value, ...editOptsRead("lf") }, $("#lfJob"), e.target);
+$("#lfEdit").innerHTML = editOptsHTML("lf");
+editOptsBind("lf");
 fetch("/api/lab/templates").then(r => r.json()).then(j => (j.templates || []).forEach(n => $("#lfTemplate").add(new Option(n, n)))).catch(() => {});

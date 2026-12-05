@@ -1,0 +1,39 @@
+// ✂️ Edit Options (Template builder + AIO Inbox): Basic = cut only where your mic wave is flat; Performative = tighter + zooms
+const EDIT_MODES = {
+  basic: { target_min: 0, gap: 1.5, pad: 0.5, zoom: false },
+  performative: { target_min: 12, gap: 0.7, pad: 0.2, zoom: true },
+};
+
+function editOptsHTML(p, s = {}) {
+  s = Object.assign({ mode: "basic", mic_db: 9, bgm: true, stickers: true }, EDIT_MODES[s.mode || "basic"], s);
+  const ck = k => s[k] ? "checked" : "";
+  return `
+    <div class="row">
+      <label>✂️ Edit<select id="${p}EdMode" title="Both cut on YOUR VOICE (mic wave), never the game/BGM">
+        <option value="basic">🟢 Basic: cut flat (silent) mic only</option>
+        <option value="performative">🔥 Performative: tight + best moments + zoom</option></select></label>
+      <label>Target (min)<input id="${p}EdTarget" type="number" min="0" max="60" value="${s.target_min}" title="0 = keep everything you say"></label>
+      <label>Flat &gt; (s)<input id="${p}EdGap" type="number" min="0.3" max="10" step="0.1" value="${s.gap}" title="Mic flat longer than this = cut"></label>
+      <label>Padding (s)<input id="${p}EdPad" type="number" min="0" max="2" step="0.05" value="${s.pad}" title="Kept before/after your voice"></label>
+      <label>Voice boost (dB)<input id="${p}EdMic" type="number" min="0" max="20" value="${s.mic_db}"></label>
+    </div>
+    <div class="row">
+      <label class="check"><input id="${p}EdZoom" type="checkbox" ${ck("zoom")}> 🔍 Punch-in zoom on loud reactions</label>
+      <label class="check"><input id="${p}EdBgm" type="checkbox" ${ck("bgm")}> 🎵 Loop template BGM</label>
+      <label class="check"><input id="${p}EdStk" type="checkbox" ${ck("stickers")}> 🔔 Subscribe stickers</label>
+    </div>`;
+}
+
+function editOptsBind(p, mode = "basic") {
+  const sel = $(`#${p}EdMode`);
+  sel.value = mode;
+  sel.onchange = () => {  // a mode is a preset: fill its values, you can still change each one
+    const m = EDIT_MODES[sel.value];
+    $(`#${p}EdTarget`).value = m.target_min; $(`#${p}EdGap`).value = m.gap; $(`#${p}EdPad`).value = m.pad; $(`#${p}EdZoom`).checked = m.zoom;
+  };
+}
+
+function editOptsRead(p) {
+  return { mode: $(`#${p}EdMode`).value, target_min: +$(`#${p}EdTarget`).value, gap: +$(`#${p}EdGap`).value, pad: +$(`#${p}EdPad`).value,
+    mic_db: +$(`#${p}EdMic`).value, zoom: $(`#${p}EdZoom`).checked, bgm: $(`#${p}EdBgm`).checked, stickers: $(`#${p}EdStk`).checked };
+}

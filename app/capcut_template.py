@@ -1,7 +1,7 @@
 """📐 Template Draft Builder: Zaimi's own CapCut draft (intro, BGM, Subscribe stickers…) as a template for a new raw video.
 
 The template draft is READ-ONLY: its folder is copied to a NEW draft, then the copy's timeline is rewritten:
-- main video track → the raw video cut to its dialogue (tracks.speech_segments on the auto-identified Mic/Mix stream),
+- main video track → the raw video cut where the Mic/Mix WAVEFORM is flat (tracks.voice_segments), Basic or Performative,
 - BGM track → the template's song looped to the new length (same volume),
 - sticker tracks → the template's stickers repeated at the template's rhythm (every ~3.5 min),
 - intro tracks (logo, intro sound) → untouched.
@@ -21,6 +21,29 @@ from .config import EXPORTS_LONG, capcut_path
 from .store import stamp
 
 US = 1_000_000
+ZOOM = 1.25  # punch-in scale on loud voice moments (Performative)
+
+# Edit modes: Basic = only cut where the mic waveform is flat (Zaimi's own "cut here" marks), keep every sound he makes.
+# Performative = tighter pauses, best moments to Target, punch-in zooms on his loudest reactions. Both cut on HIS VOICE only.
+MODES = {
+    "basic": dict(target_min=0, gap=1.5, pad=0.5, zoom=False),
+    "performative": dict(target_min=12, gap=0.7, pad=0.2, zoom=True),
+}
+OPTS = ("mode", "target_min", "gap", "pad", "mic_db", "zoom", "bgm", "stickers")
+
+
+def opts(d):
+    """Request/settings dict → build() keyword options (mode preset first, then whatever the user set)."""
+    mode = d.get("mode") if d.get("mode") in MODES else "basic"
+    o = dict(MODES[mode], mode=mode, mic_db=9.0, bgm=True, stickers=True)
+    for k in ("target_min", "gap", "pad", "mic_db"):
+        if d.get(k) not in (None, ""):
+            o[k] = float(d[k])
+    for k in ("zoom", "bgm", "stickers"):
+        if d.get(k) is not None:
+            o[k] = d[k] in (True, 1, "1", "true", "on")
+    o["gap"] = o["gap"] or 1.5
+    return o
 
 
 def _uid():
@@ -71,6 +94,28 @@ def _clone(seg, mats, idx, own_material=False):
     return s
 
 
+def _zoom_pieces(segs, zooms, before=0.2, hold=2.2):
+    """Split kept segments at the zoom windows → [(start, end, zoomed)]; tiny slivers (< 0.4 s) are not split off."""
+    out = []
+    for s, e in segs:
+        cuts = [(max(s, p - before), min(e, p + hold)) for p in zooms if s < p < e]
+        t = s
+        for a, b in cuts:
+            if b - a < 0.8:
+                continue
+            if a - t < 0.4:
+                a = t
+            if e - b < 0.4:
+                b = e
+            if a > t:
+                out.append((t, a, False))
+            out.append((a, b, True))
+            t = b
+        if e > t:
+            out.append((t, e, False))
+    return out
+
+
 def _tr(start, dur):
     return {"start": int(round(start * US)), "duration": int(round(dur * US))}
 
@@ -118,7 +163,8 @@ def tighten(src, segs, target, log=lambda *a, **k: None):
     return out
 
 
-def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.0, target_min=12, gap=1.5, pad=0.25, mic_db=9.0):
+def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.0, target_min=0, gap=1.5, pad=0.5, mic_db=9.0,
+          mode="basic", zoom=False, bgm=True, stickers=True):
     """New CapCut draft from `template` (draft folder name) with `src` cut to its dialogue, then to ~target_min minutes
     of best moments (0 = keep all dialogue). Returns the new draft name."""
     root = capcut_path()
@@ -132,8 +178,11 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
     rows, cut = tracks.analyze(src, info["duration"], log, outdir=adir)
     if not cut:
         raise RuntimeError("No dialogue track found (no Mic or Mix stream) — can't cut this video by speech.")
-    log("Cutting on Track {} ({}): pauses > {}s removed…".format(cut["index"] + 1, cut["label"], gap))
-    segs = tracks.speech_segments(src, cut["index"], info["duration"], gap=gap, pad=pad)
+    log("✂️ {} edit · cutting on YOUR VOICE: Track {} ({}) · flat > {}s removed · {}s padding".format(
+        mode.capitalize(), cut["index"] + 1, cut["label"], gap, pad))
+    env = tracks.voice_wave(src, cut["index"])  # the waveform itself says where Zaimi is silent (flat)
+    segs, thr = tracks.voice_segments(env, info["duration"], gap=gap, pad=pad)
+    log("  wave is 'flat' below {:.0f} dB{}".format(thr, "" if cut["role"] == "mic" else " (voice+game mix: quiet game counts as flat)"))
     kept = sum(e - s for s, e in segs)
     log("  keeping {:.0f}s of {:.0f}s ({:.0%}) in {} clips".format(kept, info["duration"], kept / max(info["duration"], 1), len(segs)))
     if not segs:
@@ -150,12 +199,18 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
     vm.update(path=str(src), material_name=src.name, duration=int(info["duration"] * US),
               width=info.get("width") or vm.get("width"), height=info.get("height") or vm.get("height"))
     at = seg0["target_timerange"]["start"] / US  # keep the template's intro gap
+    zooms = tracks.voice_peaks(env, segs) if zoom else []
     new = []
-    for s, e in segs:
+    for s, e, z in _zoom_pieces(segs, zooms):
         c = _clone(seg0, mats, idx)
         c["source_timerange"], c["target_timerange"] = _tr(s, e - s), _tr(at, e - s)
+        if z:
+            sc = (c.get("clip") or {}).get("scale") or {}
+            c.setdefault("clip", {})["scale"] = {"x": sc.get("x", 1.0) * ZOOM, "y": sc.get("y", 1.0) * ZOOM}
         new.append(c)
         at += e - s
+    if zooms:
+        log("🔍 Punch-in zoom ({:.0%}) on {} loud reactions".format(ZOOM, len(zooms)))
     main["segments"] = new
     for c in new:
         c["volume"] = 0.0  # the video's built-in audio is muted: every track has its own audio track below
@@ -197,8 +252,11 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
 
     # BGM: the audio track with the most segments (template's looped song) → loop over the new length
     auds = [t for t in d["tracks"] if t["type"] == "audio" and t["segments"] and t["id"] not in stream_tracks]
-    bgm = max(auds, key=lambda t: (len(t["segments"]), sum(s["target_timerange"]["duration"] for s in t["segments"])), default=None)
-    if bgm and len(bgm["segments"]) > 1:
+    bgm_on, bgm = bgm, max(auds, key=lambda t: (len(t["segments"]), sum(s["target_timerange"]["duration"] for s in t["segments"])), default=None)
+    if bgm and not bgm_on:
+        d["tracks"].remove(bgm)
+        log("BGM: off (removed)")
+    elif bgm and len(bgm["segments"]) > 1:
         b0 = bgm["segments"][0]
         song = idx[b0["material_id"]][1]
         length = song.get("duration", 0) / US or b0["source_timerange"]["duration"] / US
@@ -214,7 +272,11 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
 
     # stickers: the busiest sticker track repeats every ~3.5 min; other sticker tracks keep what still fits
     stk = [t for t in d["tracks"] if t["type"] == "sticker" and t["segments"]]
-    if stk:
+    if stk and not stickers:
+        for tr in stk:
+            tr["segments"] = []
+        log("Subscribe stickers: off")
+    elif stk:
         rep = max(stk, key=lambda t: len(t["segments"]))
         s0 = rep["segments"][0]
         starts = sorted(s["target_timerange"]["start"] / US for s in rep["segments"])

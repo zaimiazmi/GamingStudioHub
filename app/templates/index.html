@@ -61,11 +61,9 @@
         </div>
         <div class="row">
           <label>📐 Template<select id="lfTemplate" title="Your own CapCut draft: intro, BGM, Subscribe stickers are copied into a NEW draft (template never edited)"><option value="">— none (classic builder) —</option></select></label>
-          <label>Target (min)<input id="lfTarget" type="number" min="0" max="60" value="12" title="Keep only the best moments until ~this long. 0 = keep all dialogue"></label>
-          <label>Cut pauses &gt; (s)<input id="lfGap" type="number" min="0.5" max="4" step="0.1" value="1.5"></label>
-          <label>Voice boost (dB)<input id="lfMicDb" type="number" min="0" max="20" step="1" value="9" title="Mic (or Mix) track volume in the draft"></label>
         </div>
-        <p class="muted small">With a template: audio tracks are identified automatically (Mic / Mix / Game / Discord), the cut follows your dialogue, and the folder box may be a single video file. 1 draft per video.</p>
+        <div id="lfEdit"></div>
+        <p class="muted small">With a template: audio tracks are identified automatically (Mic / Mix / Game / Discord), the cut follows YOUR mic wave (flat = silent = cut), and the folder box may be a single video file. 1 draft per video.</p>
         <p class="muted small">Audio split into <b>Mic · Game · Discord</b> tracks. Track 0 (mic) drives the voice cut: silences &gt;1.5s removed, 0.25s padding. Nothing is exported.</p>
         <button class="btn primary" id="lfRun">Leave as CapCut Draft</button>
         <div class="job" id="lfJob"></div>
@@ -263,7 +261,7 @@
 <dialog id="cleanupModal"><div id="cleanupBody"></div></dialog>
 <div id="toast"></div>
 
-{% for f in ['core','toast','header','health','kanban','drawer','lab','aio','archive','markdown','studio','notebook','vault','prompts','search','changelog','brain','arsenal','gallery','qr','toolbox-tools','toolbox','recall','cleanup','vocab','manual','jobs','main'] %}
+{% for f in ['core','toast','header','health','kanban','drawer','editopts','lab','aio','archive','markdown','studio','notebook','vault','prompts','search','changelog','brain','arsenal','gallery','qr','toolbox-tools','toolbox','recall','cleanup','vocab','manual','jobs','main'] %}
 <script src="{{ url_for('static', filename='js/' + f + '.js') }}"></script>
 {% endfor %}
 </body>

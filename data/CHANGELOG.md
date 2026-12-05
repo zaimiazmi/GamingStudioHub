@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.14 — 2026-12-05 · ✂️ Edit Options: Basic / Performative
+- **Cut follows YOUR VOICE waveform**, not speech detection: where your mic wave is flat (28 dB under your talking level, clicks ignored) for longer than *Flat > (s)*, it's cut. Laughs, screams, reactions stay. Game/BGM never decides the cut.
+- **🟢 Basic** (default): flat > 1.5s cut, 0.5s padding, Target 0 = keep everything you say. **🔥 Performative**: flat > 0.7s, 0.2s padding, best moments to Target 12 min, **🔍 punch-in zoom (125%)** on your loudest reactions.
+- New **Edit Options** in the Template builder and AIO Inbox: mode, Target, Flat > (s), Padding, Voice boost, ☑ Zoom, ☑ Loop BGM, ☑ Subscribe stickers.
+- Test (Sneak Out!, 11.5 min): Performative → 9m39s, 118 clips, 14 zooms, all tracks in sync.
+
 ## v4.13 — 2026-12-05 · 🧹 Storage & Cache
 - **Click the disk badge** (top bar, "X free of Y") → 🧹 Storage & Cache: CapCut draft backups, script backups, Whisper transcript cache, thumbnail frames and Toolbox temp files, each with its size.
 - Tick items → **🗑 Move selected to Trash**, or **🧹 Clear all**. Everything goes to the macOS Trash in one `Removed by Claude - <time>` folder (restore from there; empty the Trash to free the space). Videos, exports, CapCut drafts and `/data` are never touched. Logged in `/data/trash_log.json`.

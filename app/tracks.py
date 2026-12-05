@@ -128,3 +128,74 @@ def speech_segments(src, i, duration, gap=1.5, pad=0.25, log=lambda *a, **k: Non
         else:
             segs.append((s, e))
     return [(s, e) for s, e in segs if e - s >= 0.3]
+
+
+HOP = 0.05  # 50 ms frames for the voice waveform
+
+
+def voice_wave(src, i):
+    """Stream i's full waveform as a 50 ms loudness envelope (dB) — the 'audio wave' Zaimi looks at."""
+    return _db(_full(src, i), int(SR * HOP))
+
+
+def flat_threshold(env, below=28.0):
+    """Level under which the mic looks FLAT on the waveform: `below` dB under Zaimi's normal talking level (95th percentile),
+    never lower than his noise floor + 6 dB. Small clicks / faint game bleed sit under it → flat."""
+    live = env[env > -110]
+    if not live.size:
+        return -60.0
+    floor, top = np.percentile(env, 10), np.percentile(live, 95)
+    return float(max(floor + 6.0, top - below))
+
+
+def voice_segments(env, duration, gap=1.5, pad=0.5):
+    """Cut on the mic WAVEFORM (not the game, not speech detection): every flat stretch longer than `gap` seconds goes,
+    anything that isn't flat (talk, laugh, scream, breath) stays, `pad` seconds kept around it. → ([(start, end)], thr)"""
+    thr = flat_threshold(env)
+    on = np.concatenate([[False], env > thr, [False]])
+    edges = np.flatnonzero(on[1:] != on[:-1])
+    runs = [(a * HOP, b * HOP) for a, b in zip(edges[::2], edges[1::2]) if (b - a) * HOP >= 0.15]  # < 0.15 s = a click
+    segs = []
+    for s, e in runs:
+        if segs and s - segs[-1][1] <= gap:
+            segs[-1][1], segs[-1][2] = e, segs[-1][2] + (e - s)
+        else:
+            segs.append([s, e, e - s])
+    out = []
+    for s, e, active in segs:
+        if active < 0.4:  # a lone bump on the mic
+            continue
+        s, e = max(0.0, s - pad), min(duration, e + pad)
+        if out and s <= out[-1][1]:
+            out[-1] = (out[-1][0], e)
+        else:
+            out.append((s, e))
+    return out, thr
+
+
+def voice_peaks(env, segs, every=40.0, spacing=25.0, rise=8.0):
+    """Loudest voice moments (screams, big laughs) inside the kept segments, for punch-in zooms: 0.5 s bins that beat the
+    mic's 97th percentile AND its own last 10 s by `rise` dB; at most one per `every` s of video, `spacing` s apart."""
+    k = int(0.5 / HOP)
+    n = len(env) // k
+    if not n or not segs:
+        return []
+    b = env[:n * k].reshape(n, k).mean(1)
+    base = np.convolve(b, np.ones(20) / 20, mode="same")
+    live = b[b > -110]
+    if not live.size:
+        return []
+    hot = (b > np.percentile(live, 97)) & (b - base >= rise)
+    inside = np.zeros(n, bool)
+    for s, e in segs:
+        inside[int(s / 0.5):int(e / 0.5) + 1] = True
+    cand = sorted(np.flatnonzero(hot & inside[:n]), key=lambda j: -b[j])
+    limit = max(1, int(sum(e - s for s, e in segs) / every))
+    out = []
+    for j in cand:
+        t = j * 0.5
+        if all(abs(t - x) >= spacing for x in out):
+            out.append(t)
+            if len(out) >= limit:
+                break
+    return sorted(out)

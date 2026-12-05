@@ -16,8 +16,8 @@ FILE = "aio_inbox.json"
 POLL = 30          # seconds between folder checks
 SETTLE = 60        # a file must be unchanged this long before it is built
 DEFAULTS = {"folder": "", "enabled": False, "template": "AIO Draft", "mode": "basic", "target_min": 0, "gap": 1.5, "pad": 0.5,
-            "mic_db": 9, "zoom": False, "bgm": True, "stickers": True, "kasar": "off", "sfx": "off", "fill": True, "coldopen": False, "popups": False, "retake": "off", "items": {}}
-KEYS = ("folder", "enabled", "template", "mode", "target_min", "gap", "pad", "mic_db", "zoom", "bgm", "stickers", "kasar", "sfx", "fill", "coldopen", "popups", "retake")
+            "mic_db": 9, "zoom": False, "bgm": True, "stickers": True, "kasar": "off", "sfx": "off", "fill": True, "coldopen": False, "popups": False, "retake": "off", "introoutro": True, "items": {}}
+KEYS = ("folder", "enabled", "template", "mode", "target_min", "gap", "pad", "mic_db", "zoom", "bgm", "stickers", "kasar", "sfx", "fill", "coldopen", "popups", "retake", "introoutro")
 _lock = threading.Lock()
 _started = False
 

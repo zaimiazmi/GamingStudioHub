@@ -1,29 +1,29 @@
 {
   "pinned": [],
   "recent": [
-    "tab:lab",
-    "studio:longform",
     "studio:archive",
+    "studio:gallery",
+    "tab:lab",
     "studio:slice",
+    "studio:longform",
     "studio:recall",
     "tab:studio",
     "tab:notebook",
     "tab:vault",
     "tab:prompts",
     "tab:brain",
-    "studio:new",
-    "tab:pipeline"
+    "studio:new"
   ],
   "counts": {
     "studio:longform": 5,
-    "studio:slice": 21,
+    "studio:slice": 22,
     "tab:brain": 7,
     "tab:prompts": 6,
-    "studio:archive": 39,
-    "studio:gallery": 20,
+    "studio:archive": 40,
+    "studio:gallery": 22,
     "tab:vault": 5,
     "tab:pipeline": 6,
-    "tab:lab": 14,
+    "tab:lab": 15,
     "studio:new": 2,
     "tab:studio": 7,
     "tab:notebook": 6,
@@ -40,14 +40,14 @@
   },
   "last_used": {
     "studio:longform": "2026-12-05T13:06:59",
-    "studio:slice": "2026-12-05T08:32:08",
+    "studio:slice": "2026-12-05T14:38:11",
     "tab:brain": "2026-12-05T00:26:26",
     "tab:prompts": "2026-12-05T00:26:31",
-    "studio:archive": "2026-12-05T12:47:00",
-    "studio:gallery": "2026-12-04T22:32:29",
+    "studio:archive": "2026-12-05T14:38:14",
+    "studio:gallery": "2026-12-05T14:38:12",
     "tab:vault": "2026-12-05T00:26:35",
     "tab:pipeline": "2026-12-05T00:26:06",
-    "tab:lab": "2026-12-05T13:07:51",
+    "tab:lab": "2026-12-05T14:38:12",
     "studio:new": "2026-12-05T00:26:21",
     "tab:studio": "2026-12-05T00:26:44",
     "tab:notebook": "2026-12-05T00:26:44",
@@ -65,7 +65,7 @@
       "11": 6,
       "12": 3,
       "13": 3,
-      "14": 1,
+      "14": 2,
       "15": 1,
       "17": 1,
       "18": 2,
@@ -99,12 +99,13 @@
       "21": 5,
       "22": 2,
       "23": 2,
-      "0": 2
+      "0": 2,
+      "14": 1
     },
     "studio:gallery": {
       "11": 5,
       "13": 1,
-      "14": 7,
+      "14": 9,
       "15": 1,
       "20": 1,
       "21": 3,
@@ -128,7 +129,7 @@
     "tab:lab": {
       "11": 2,
       "12": 1,
-      "14": 1,
+      "14": 2,
       "17": 1,
       "21": 1,
       "22": 3,
@@ -167,7 +168,7 @@
     }
   },
   "modes": {
-    "studio": 142,
+    "studio": 147,
     "toolbox": 3
   }
 }

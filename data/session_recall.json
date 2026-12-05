@@ -1,5 +1,23 @@
 [
   {
+    "id": "s1796454201",
+    "title": "v4.22 Intro countdown + outro clean",
+    "tag": "Claude Code",
+    "date": "2026-12-05",
+    "summary": "app/retakes.py: countdown_end() cuts the opening 3,2,1,START (first words within 60s, skips ≤2 short stray bursts before a ≥2.5s pause); outro_stumbles() starts at the first SIGNOFF phrase in the last 90s and cuts the first try of lines repeated within 15s (2-word repeats only for goodbye words). Builder option introoutro (default on) runs before tighten; outro cuts get Remarks.",
+    "decisions": [
+      "Countdown must be the very first words",
+      "Outro zone starts at a sign-off phrase, not a fixed time ('macam tu je' no longer matches)",
+      "Keep the LAST try of an outro line"
+    ],
+    "next_steps": [
+      "Zaimi checks a real AIO draft's intro/outro; add more SIGNOFF phrases if his outros differ"
+    ],
+    "prompt": "Continue v4.22 intro/outro clean (app/retakes.py countdown_end/outro_stumbles, capcut_template introoutro option).",
+    "created": "2026-12-05T15:03:21",
+    "updated": "2026-12-05T15:03:21"
+  },
+  {
     "id": "s1796451946",
     "title": "v4.21 Retake finder (ulang cakap)",
     "tag": "Claude Code",

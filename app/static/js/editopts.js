@@ -5,7 +5,7 @@ const EDIT_MODES = {
 };
 
 function editOptsHTML(p, s = {}) {
-  s = Object.assign({ mode: "basic", mic_db: 9, bgm: true, stickers: true, fill: true }, EDIT_MODES[s.mode || "basic"], s);
+  s = Object.assign({ mode: "basic", mic_db: 9, bgm: true, stickers: true, fill: true, introoutro: true }, EDIT_MODES[s.mode || "basic"], s);
   const ck = k => s[k] ? "checked" : "";
   return `
     <div class="row">
@@ -18,6 +18,7 @@ function editOptsHTML(p, s = {}) {
       <label>Voice boost (dB)<input id="${p}EdMic" type="number" min="0" max="20" value="${s.mic_db}"></label>
     </div>
     <div class="row">
+      <label class="check" title="Cuts your 3, 2, 1, START sync countdown and repeated outro lines (keeps the last try)"><input id="${p}EdIO" type="checkbox" ${ck("introoutro")}> ✂️ Intro countdown + outro clean</label>
       <label class="check"><input id="${p}EdFill" type="checkbox" ${ck("fill")}> 🖼 Fill frame (no black bars)</label>
       <label class="check"><input id="${p}EdZoom" type="checkbox" ${ck("zoom")}> 🔍 Punch-in zoom on loud reactions</label>
       <label>🔊 Auto SFX<select id="${p}EdSfx" title="Sound effect on your big reactions, from your bahan edit/SFX folder; mood from what you say (needs Whisper)">
@@ -63,5 +64,5 @@ function editOptsRead(p) {
     mic_db: +$(`#${p}EdMic`).value, zoom: $(`#${p}EdZoom`).checked, bgm: $(`#${p}EdBgm`).checked, stickers: $(`#${p}EdStk`).checked,
     kasar: $(`#${p}EdKasar`).value, sfx: $(`#${p}EdSfx`).value, fill: $(`#${p}EdFill`).checked,
     coldopen: $(`#${p}EdCold`).checked, popups: $(`#${p}EdPop`).checked,
-    retake: $(`#${p}EdRetake`).value };
+    retake: $(`#${p}EdRetake`).value, introoutro: $(`#${p}EdIO`).checked };
 }

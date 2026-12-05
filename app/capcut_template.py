@@ -29,7 +29,7 @@ MODES = {
     "basic": dict(target_min=0, gap=1.5, pad=0.5, zoom=False, sfx="off", coldopen=False, popups=False),
     "performative": dict(target_min=12, gap=0.7, pad=0.2, zoom=True, sfx="sedang", coldopen=True, popups=True),
 }
-OPTS = ("mode", "target_min", "gap", "pad", "mic_db", "zoom", "bgm", "stickers", "kasar", "sfx", "fill", "coldopen", "popups", "retake")
+OPTS = ("mode", "target_min", "gap", "pad", "mic_db", "zoom", "bgm", "stickers", "kasar", "sfx", "fill", "coldopen", "popups", "retake", "introoutro")
 SFX_VOL = 0.5  # SFX under the boosted voice; adjust per clip in CapCut
 KASAR = ("off", "list", "bleep", "mute", "cut")  # 🤬 what to do with bahasa kasar
 
@@ -37,11 +37,11 @@ KASAR = ("off", "list", "bleep", "mute", "cut")  # 🤬 what to do with bahasa k
 def opts(d):
     """Request/settings dict → build() keyword options (mode preset first, then whatever the user set)."""
     mode = d.get("mode") if d.get("mode") in MODES else "basic"
-    o = dict(MODES[mode], mode=mode, mic_db=9.0, bgm=True, stickers=True, fill=True)
+    o = dict(MODES[mode], mode=mode, mic_db=9.0, bgm=True, stickers=True, fill=True, introoutro=True)
     for k in ("target_min", "gap", "pad", "mic_db"):
         if d.get(k) not in (None, ""):
             o[k] = float(d[k])
-    for k in ("zoom", "bgm", "stickers", "fill", "coldopen", "popups"):
+    for k in ("zoom", "bgm", "stickers", "fill", "coldopen", "popups", "introoutro"):
         if d.get(k) is not None:
             o[k] = d[k] in (True, 1, "1", "true", "on")
     o["gap"] = o["gap"] or 1.5
@@ -319,7 +319,7 @@ def combine(parts, out, log=lambda *a, **k: None):
 
 
 def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.0, target_min=0, gap=1.5, pad=0.5, mic_db=9.0,
-          mode="basic", zoom=False, bgm=True, stickers=True, kasar="off", sfx="off", fill=True, coldopen=False, popups=False, retake="off"):
+          mode="basic", zoom=False, bgm=True, stickers=True, kasar="off", sfx="off", fill=True, coldopen=False, popups=False, retake="off", introoutro=True):
     """New CapCut draft from `template` (draft folder name) with `src` cut to its dialogue, then to ~target_min minutes
     of best moments (0 = keep all dialogue). Returns the new draft name."""
     root = capcut_path()
@@ -368,6 +368,16 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
         if retake == "cut":
             bad = [(r["start"] - 0.05, r["again"] - 0.05) for r in rts if r["retake"]]
             segs = [(s, e) for s, e, b in _split(segs, bad) if not b and e - s >= 0.1]
+    outs = []
+    if introoutro:  # ✂️ "3, 2, 1, start" sync countdown + outro stumbles ("selamat menikmati, selamat menikmati")
+        from . import retakes as rtk
+        cd, outs = rtk.intro_outro(src, log)
+        if cd:
+            segs = [(max(s, cd), e) for s, e in segs if e > cd + 0.1]
+            log("  ✂️ Intro countdown cut: video starts at {}:{:02d}".format(int(cd) // 60, int(cd) % 60))
+        if outs:
+            segs = [(s, e) for s, e, b in _split(segs, [(r["start"] - 0.05, r["again"] - 0.05) for r in outs]) if not b and e - s >= 0.1]
+            log("  ✂️ Outro: {} stumble(s) cut, last try kept — {}".format(len(outs), ", ".join("“{}”".format(r["text"]) for r in outs)))
     segs = tighten(src, segs, (target_min or 0) * 60, log)
 
     d = copy.deepcopy(tj)
@@ -441,6 +451,10 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
             log("Audio track '{}': Track {} ({}){}".format(tr["name"], r["index"] + 1, r["label"], " · muted (inside the mix)" if vol == 0 else " · {:+.0f} dB".format(mic_db) if r["role"] in ("mic", "mix") and mic_db else ""))
     end = at
     notes = []  # 📝 Remarks for Zaimi to check + delete
+    if outs:
+        tl = _timeline(segs, seg0["target_timerange"]["start"] / US)
+        notes += [(max(0.0, tl(r["again"]) - 0.3), "OUTRO: ulang dah potong ({})".format(r["text"].strip(" .,!?").lower()[:40]))
+                  for r in outs if tl(r["again"]) is not None]
     if rts:
         tl = _timeline(segs, seg0["target_timerange"]["start"] / US)
         for r in rts:

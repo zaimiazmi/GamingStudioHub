@@ -57,3 +57,84 @@ def find(src, env, log=lambda *a, **k: None):
         i = j  # the second attempt may itself be repeated again
     media.free_ram()
     return out
+
+
+# ── Intro countdown + outro stumbles ───────────────────────────────────────────────────────────────────────────────
+COUNT = {"start", "3", "2", "1", "tiga", "dua", "satu", "three", "two", "one"}
+OUTRO_ZONE = 90.0   # the sign-off is looked for in the last seconds of talk
+OUTRO_SPAN = 15.0   # an outro line said again within this many seconds = a stumble
+SIGNOFF = [("so", "macam"), ("jadi", "macam"), ("macam", "tu", "lah", "guys"), ("macam", "itulah"), ("macam", "tulah"),
+           ("itu", "sahaja"), ("sampai", "jumpa"), ("jumpa", "lagi"), ("terima", "kasih"), ("jangan", "lupa"),
+           ("selamat",), ("bye",)]
+BYE = {"selamat", "terima", "jumpa", "bye", "jangan", "sampai"}  # a 2-word repeat only counts if it's a goodbye line
+
+
+def _words(src, log):
+    audio = highlights.load_audio(src, media.which("ffmpeg"))
+    ws, _, _ = media.transcribe_cached(src, audio, "large-v3-turbo", media.ZAIMI_PROMPT, None, log)
+    del audio
+    return [(media._norm(w.word), w.start, w.end, w.word.strip()) for w in media.fix_slang(ws) if media._norm(w.word)]
+
+
+def countdown_end(W, head=60.0):
+    """Zaimi opens with "3, 2, 1, start" (audio/video sync) — the video really starts after it. → source second to cut up
+    to, or None. The countdown must be the very FIRST words (within `head` s), so a later "kita start dengan tutorial"
+    is safe. A short stray line right after it ("guys, jom") followed by a ≥ 3 s pause goes too."""
+    k = -1
+    while k + 1 < len(W) and W[k + 1][1] < head and (W[k + 1][0] in COUNT or (k >= 0 and W[k + 1][0] in FILLER)):
+        k += 1
+    while k >= 0 and W[k][0] not in COUNT:  # don't end on a filler
+        k -= 1
+    if k < 0:
+        return None
+    t = W[k][2] + 0.15
+    i = k + 1
+    for _ in range(2):  # skip short stray lines ("guys, jom") that sit alone between pauses before the real intro
+        if i >= len(W) or W[i][1] - t > 25:
+            break
+        j = i
+        while j + 1 < len(W) and W[j + 1][1] - W[j][2] < 2.5:
+            j += 1
+        if W[j][2] - W[i][1] < 2.5 and j + 1 < len(W) and W[j + 1][1] - W[j][2] >= 2.5:
+            t, i = W[j + 1][1] - 0.2, j + 1
+        else:
+            break
+    return t
+
+
+def outro_stumbles(W):
+    """Outro lines said again within OUTRO_SPAN s after his sign-off begins ("selamat menikmati, selamat
+    menikmati") → [{start, again, text}]: the first try is cut, the last one kept."""
+    if not W:
+        return []
+    z = W[-1][2] - OUTRO_ZONE
+    toks = [w[0] for w in W]
+    # the outro starts at his first sign-off line ("so macam tu lah guys", "sampai jumpa"…), not at a fixed time
+    first = next((k for k in range(len(W)) if W[k][1] >= z and any(tuple(toks[k:k + len(p)]) == p for p in SIGNOFF)), None)
+    if first is None:
+        return []
+    out, i = [], max(0, first - 2)
+    while i < len(W):
+        hit = None
+        for n in (5, 4, 3, 2):
+            a = tuple(toks[i:i + n])
+            if len(a) < n or len(set(a) - FILLER) < 1 or (n == 2 and a[0] not in BYE):
+                continue
+            j = next((j for j in range(i + n, len(W) - n + 1) if tuple(toks[j:j + n]) == a), None)
+            if j is not None and W[j][1] - W[i][1] <= OUTRO_SPAN:
+                hit = (n, j)
+                break
+        if hit:
+            n, j = hit
+            out.append({"start": W[i][1], "again": W[j][1], "text": " ".join(w[3] for w in W[i:i + n])})
+            i = j
+        else:
+            i += 1
+    return out
+
+
+def intro_outro(src, log=lambda *a, **k: None):
+    """→ (countdown cut-to second or None, [outro stumbles])"""
+    W = _words(src, log)
+    media.free_ram()
+    return countdown_end(W), outro_stumbles(W)

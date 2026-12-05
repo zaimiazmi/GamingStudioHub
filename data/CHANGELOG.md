@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.22 — 2026-12-05 · ✂️ Intro countdown + outro clean
+- New **✂️ Intro countdown + outro clean** in Edit Options (on by default, Template + AIO): your opening **3, 2, 1, START** sync countdown is cut, so the video starts right after it (a short stray line like "guys, jom" before a pause goes too). Only when it's the very first words, so a later "kita start…" is safe.
+- **Outro**: from your sign-off ("so macam tu lah guys", "selamat menikmati", "jumpa lagi"…) a line said again within 15 s loses its first try (last one kept) and gets a Remark `OUTRO: ulang dah potong`. Gameplay repeats before the sign-off are never touched.
+- Test (Don't Wake Grandma!): video now starts at 0:18; outro had no stumbles, nothing cut.
+
 ## v4.21 — 2026-12-05 · 🔁 Ulang cakap (retake finder)
 - New **🔁 Ulang cakap** in Edit Options: finds phrases you say twice within 12 s (Whisper transcript). A real pause in your mic wave before the 2nd time (≥ 0.4 s, within 6 s) = **retake** (stumble); said straight through = **emphasis** ("Nenek masih kejar, nenek masih kejar!").
 - **📝 Mark**: every repeat gets a Remark (`ULANG: … (retake? semak / sengaja? semak)`). **✂️ Cut**: retakes lose their first attempt (`dah potong`), the rest are marked.

@@ -102,26 +102,21 @@ def countdown_end(W, head=60.0):
     return t
 
 
-def outro_stumbles(W):
-    """Outro lines said again within OUTRO_SPAN s after his sign-off begins ("selamat menikmati, selamat
-    menikmati") → [{start, again, text}]: the first try is cut, the last one kept."""
-    if not W:
-        return []
-    z = W[-1][2] - OUTRO_ZONE
+SMALL = FILLER | {"guys", "lah", "ni", "tu", "je", "so", "kita", "aku", "nak", "dah", "pun", "kan", "eh"}
+
+
+def _repeats(W, i, stop, sizes, span, content=1):
+    """Phrases (n words, longest first) said again within `span` s, from word i up to word `stop` → first tries."""
     toks = [w[0] for w in W]
-    # the outro starts at his first sign-off line ("so macam tu lah guys", "sampai jumpa"…), not at a fixed time
-    first = next((k for k in range(len(W)) if W[k][1] >= z and any(tuple(toks[k:k + len(p)]) == p for p in SIGNOFF)), None)
-    if first is None:
-        return []
-    out, i = [], max(0, first - 2)
-    while i < len(W):
+    out = []
+    while i < stop:
         hit = None
-        for n in (5, 4, 3, 2):
+        for n in sizes:
             a = tuple(toks[i:i + n])
-            if len(a) < n or len(set(a) - FILLER) < 1 or (n == 2 and a[0] not in BYE):
+            if len(a) < n or len(set(a) - SMALL) < content or (n == 2 and a[0] not in BYE):
                 continue
             j = next((j for j in range(i + n, len(W) - n + 1) if tuple(toks[j:j + n]) == a), None)
-            if j is not None and W[j][1] - W[i][1] <= OUTRO_SPAN:
+            if j is not None and W[j][1] - W[i][1] <= span:
                 hit = (n, j)
                 break
         if hit:
@@ -133,8 +128,33 @@ def outro_stumbles(W):
     return out
 
 
+INTRO_ZONE = 30.0   # intro lines said again in the first seconds after the countdown = restarts
+
+
+def intro_stumbles(W, start):
+    """"Jom teman aku berenang… (restart) Jom teman aku berenang…" in the first INTRO_ZONE s → first tries (≥ 3 words)."""
+    i = next((k for k in range(len(W)) if W[k][1] >= (start or 0)), len(W))
+    stop = next((k for k in range(i, len(W)) if W[k][1] > (start or 0) + INTRO_ZONE), len(W))
+    return _repeats(W, i, stop, (6, 5, 4, 3), WINDOW, content=2)
+
+
+def outro_stumbles(W):
+    """Outro lines said again within OUTRO_SPAN s after his sign-off begins ("selamat menikmati, selamat
+    menikmati") → [{start, again, text}]: the first try is cut, the last one kept."""
+    if not W:
+        return []
+    z = W[-1][2] - OUTRO_ZONE
+    toks = [w[0] for w in W]
+    # the outro starts at his first sign-off line ("so macam tu lah guys", "sampai jumpa"…), not at a fixed time
+    first = next((k for k in range(len(W)) if W[k][1] >= z and any(tuple(toks[k:k + len(p)]) == p for p in SIGNOFF)), None)
+    if first is None:
+        return []
+    return _repeats(W, max(0, first - 2), len(W), (5, 4, 3, 2), OUTRO_SPAN)
+
+
 def intro_outro(src, log=lambda *a, **k: None):
-    """→ (countdown cut-to second or None, [outro stumbles])"""
+    """→ (countdown cut-to second or None, [intro + outro stumbles])"""
     W = _words(src, log)
     media.free_ram()
-    return countdown_end(W), outro_stumbles(W)
+    cd = countdown_end(W)
+    return cd, intro_stumbles(W, cd) + outro_stumbles(W)

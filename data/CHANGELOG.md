@@ -1,5 +1,11 @@
 # Changelog
 
+## v4.23 — 2026-12-05 · Intro repeats, black-bar fix, tidy Edit options
+- **✂️ Intro clean** now also cuts an intro line you restart in the first 30 s after START ("Jom teman aku berenang… / Jom teman aku berenang…"): first try out, last try kept, Remark `ULANG INTRO/OUTRO`. Needs ≥ 2 real words, so "ni guys lah" is never cut.
+- **🖼 Fill frame**: black bars are now found by brightness too (not just motion), so a menu/loading frame can't hide them. Swim For Eggs: zoom 103% → 109%, bars gone.
+- **🎬 Cold open** never picks from the last 90 s (your goodbye): Steal KPOP Eggs went from "bye-bye" at 37:06 to the "Jangan kejar saya!" chase at 27:58.
+- **⚙️ Edit options dropdown** (AIO + Template): all ticks/selects folded into one dropdown, grouped ✂️ Cut / 🎬 Look / 🔊 Sound, with a one-line summary of what's on.
+
 ## v4.22 — 2026-12-05 · ✂️ Intro countdown + outro clean
 - New **✂️ Intro countdown + outro clean** in Edit Options (on by default, Template + AIO): your opening **3, 2, 1, START** sync countdown is cut, so the video starts right after it (a short stray line like "guys, jom" before a pause goes too). Only when it's the very first words, so a later "kita start…" is safe.
 - **Outro**: from your sign-off ("so macam tu lah guys", "selamat menikmati", "jumpa lagi"…) a line said again within 15 s loses its first try (last one kept) and gets a Remark `OUTRO: ulang dah potong`. Gameplay repeats before the sign-off are never touched.

@@ -22,15 +22,21 @@ POP = {  # transcript word (start) → on-screen text
 }
 
 
-def teaser(env, segs, length=6.0, skip=20.0):
-    """→ (start, end) source seconds of the loudest `length` s of voice inside one kept segment (not the first `skip` s)."""
+OUTRO_SKIP = 90.0  # the last 90 s of talk = his outro/goodbye, never a teaser
+
+
+def teaser(env, segs, length=6.0, skip=20.0, tail=OUTRO_SKIP):
+    """→ (start, end) source seconds of the loudest `length` s of voice inside one kept segment (not the first `skip` s,
+    not the last `tail` s — "bye-bye" is loud but it's no hook)."""
     hop = tracks.HOP
     lin = 10 ** (env / 20)
     n = int(length / hop)
     best, at = -1.0, None
+    until = segs[-1][1] - tail if segs and segs[-1][1] - tail > skip + length else float("inf")
     for s, e in segs:
         if e - s < length or e < skip:
             continue
+        e = min(e, until)
         a, b = int(max(s, skip) / hop), int(e / hop) - n
         if b <= a:
             continue

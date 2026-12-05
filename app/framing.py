@@ -47,9 +47,15 @@ def content_box(src, duration, n=16):
     fr = [f for f in (_frame(src, duration * (i + 0.5) / n, W, h) for i in range(n)) if f is not None]
     if len(fr) < 4:
         return 0, 0, vw, vh, vw, vh
-    active = np.stack(fr).std(0) > 8
+    st = np.stack(fr)
+    active = st.std(0) > 8
     r0, r1 = _run(active.mean(1) > 0.03)
     c0, c1 = _run(active.mean(0) > 0.03)
+    # black bars: rows/cols that are dark in most frames (median → a stray menu or loading frame can't hide them)
+    med = np.median(st, 0)
+    lit_r, lit_c = _run(med.max(1) > 28), _run(med.max(0) > 28)
+    r0, r1 = max(r0, lit_r[0] + 1), min(r1, lit_r[1] - 1)  # +1 px margin past the blurred bar edge
+    c0, c1 = max(c0, lit_c[0] + 1), min(c1, lit_c[1] - 1)
     if r1 - r0 < h * 0.5 or c1 - c0 < W * 0.5:  # too little motion to trust → leave as is
         return 0, 0, vw, vh, vw, vh
     sx = vw / W

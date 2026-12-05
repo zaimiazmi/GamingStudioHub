@@ -17,24 +17,33 @@ function editOptsHTML(p, s = {}) {
       <label>Padding (s)<input id="${p}EdPad" type="number" min="0" max="2" step="0.05" value="${s.pad}" title="Kept before/after your voice"></label>
       <label>Voice boost (dB)<input id="${p}EdMic" type="number" min="0" max="20" value="${s.mic_db}"></label>
     </div>
-    <div class="row">
-      <label class="check" title="Cuts your 3, 2, 1, START sync countdown and repeated outro lines (keeps the last try)"><input id="${p}EdIO" type="checkbox" ${ck("introoutro")}> ✂️ Intro countdown + outro clean</label>
-      <label class="check"><input id="${p}EdFill" type="checkbox" ${ck("fill")}> 🖼 Fill frame (no black bars)</label>
-      <label class="check"><input id="${p}EdZoom" type="checkbox" ${ck("zoom")}> 🔍 Punch-in zoom on loud reactions</label>
-      <label>🔊 Auto SFX<select id="${p}EdSfx" title="Sound effect on your big reactions, from your bahan edit/SFX folder; mood from what you say (needs Whisper)">
-        <option value="off">Off</option><option value="sikit">Sikit (1 / 90s)</option><option value="sedang">Sedang (1 / 45s)</option>
-        <option value="banyak">Banyak (1 / 25s)</option></select></label>
-      <label class="check" title="Your loudest ~6s first, a TV-static glitch, then the intro"><input id="${p}EdCold" type="checkbox" ${ck("coldopen")}> 🎬 Cold open teaser</label>
-      <label class="check" title="Big yellow word when you shout alamak / lari / weh…"><input id="${p}EdPop" type="checkbox" ${ck("popups")}> 💬 Pop-up text</label>
-      <label class="check"><input id="${p}EdBgm" type="checkbox" ${ck("bgm")}> 🎵 Loop template BGM</label>
-      <label class="check"><input id="${p}EdStk" type="checkbox" ${ck("stickers")}> 🔔 Subscribe stickers</label>
-      <label>🤬 Bahasa kasar<select id="${p}EdKasar" title="Whisper listens to your dialogue for words on your list (adds ~2-4 min)">
-        <option value="off">Off</option><option value="list">📋 List times only</option><option value="bleep">📢 Bleep</option>
-        <option value="mute">🔇 Mute</option><option value="cut">✂️ Cut out</option></select></label>
-      <label>🔁 Ulang cakap<select id="${p}EdRetake" title="Phrases you say twice. A pause before the 2nd time = retake (stumble); none = emphasis (kept)">
-        <option value="off">Off</option><option value="mark">📝 Mark (Remarks)</option><option value="cut">✂️ Cut retakes + mark rest</option></select></label>
-      <button class="btn" type="button" id="${p}EdWords" title="Edit the bahasa kasar word list">✏️ Words</button>
-    </div>`;
+    <details class="ed-more" id="${p}EdMore">
+      <summary>⚙️ Edit options <span class="muted" id="${p}EdSum"></span></summary>
+      <div class="ed-grid">
+        <div class="ed-col"><b>✂️ Cut</b>
+          <label class="check" title="Cuts your 3, 2, 1, START sync countdown and lines you restart in the intro / outro (keeps the last try)"><input id="${p}EdIO" type="checkbox" ${ck("introoutro")}> Intro countdown + intro/outro repeats</label>
+          <label>🔁 Ulang cakap<select id="${p}EdRetake" title="Phrases you say twice. A pause before the 2nd time = retake (stumble); none = emphasis (kept)">
+            <option value="off">Off</option><option value="mark">📝 Mark (Remarks)</option><option value="cut">✂️ Cut retakes + mark rest</option></select></label>
+          <label>🤬 Bahasa kasar<select id="${p}EdKasar" title="Whisper listens to your dialogue for words on your list (adds ~2-4 min)">
+            <option value="off">Off</option><option value="list">📋 List times only</option><option value="bleep">📢 Bleep</option>
+            <option value="mute">🔇 Mute</option><option value="cut">✂️ Cut out</option></select></label>
+          <button class="btn" type="button" id="${p}EdWords" title="Edit the bahasa kasar word list">✏️ Words</button>
+        </div>
+        <div class="ed-col"><b>🎬 Look</b>
+          <label class="check"><input id="${p}EdFill" type="checkbox" ${ck("fill")}> 🖼 Fill frame (no black bars)</label>
+          <label class="check"><input id="${p}EdZoom" type="checkbox" ${ck("zoom")}> 🔍 Punch-in zoom</label>
+          <label class="check" title="Your loudest ~6s first, a TV-static glitch, then the intro"><input id="${p}EdCold" type="checkbox" ${ck("coldopen")}> 🎬 Cold open teaser</label>
+          <label class="check" title="Big yellow word when you shout alamak / lari / weh…"><input id="${p}EdPop" type="checkbox" ${ck("popups")}> 💬 Pop-up text</label>
+          <label class="check"><input id="${p}EdStk" type="checkbox" ${ck("stickers")}> 🔔 Subscribe stickers</label>
+        </div>
+        <div class="ed-col"><b>🔊 Sound</b>
+          <label>Auto SFX<select id="${p}EdSfx" title="Sound effect on your big reactions, from your bahan edit/SFX folder; mood from what you say (needs Whisper)">
+            <option value="off">Off</option><option value="sikit">Sikit (1 / 90s)</option><option value="sedang">Sedang (1 / 45s)</option>
+            <option value="banyak">Banyak (1 / 25s)</option></select></label>
+          <label class="check"><input id="${p}EdBgm" type="checkbox" ${ck("bgm")}> 🎵 Loop template BGM</label>
+        </div>
+      </div>
+    </details>`;
 }
 
 async function editWords() {
@@ -52,11 +61,20 @@ function editOptsBind(p, mode = "basic", kasar = "off", sfx, retake = "off") {
   $(`#${p}EdRetake`).value = retake;
   $(`#${p}EdSfx`).value = sfx || EDIT_MODES[mode].sfx;
   $(`#${p}EdWords`).onclick = () => editWords().catch(e => toast(e.message, "error"));
+  const sum = () => {
+    const on = [["EdIO", "intro"], ["EdFill", "fill"], ["EdZoom", "zoom"], ["EdCold", "cold open"], ["EdPop", "pop-up"], ["EdStk", "stickers"], ["EdBgm", "BGM"]]
+      .filter(([k]) => $(`#${p}${k}`).checked).map(([, n]) => n);
+    for (const [k, n] of [["EdSfx", "SFX"], ["EdRetake", "ulang"], ["EdKasar", "kasar"]]) { const v = $(`#${p}${k}`).value; if (v !== "off") on.push(`${n} ${v}`); }
+    $(`#${p}EdSum`).textContent = "· " + (on.join(" · ") || "all off");
+  };
+  $(`#${p}EdMore`).onchange = sum;
   sel.onchange = () => {  // a mode is a preset: fill its values, you can still change each one
     const m = EDIT_MODES[sel.value];
     $(`#${p}EdTarget`).value = m.target_min; $(`#${p}EdGap`).value = m.gap; $(`#${p}EdPad`).value = m.pad; $(`#${p}EdZoom`).checked = m.zoom; $(`#${p}EdSfx`).value = m.sfx;
     $(`#${p}EdCold`).checked = m.coldopen; $(`#${p}EdPop`).checked = m.popups;
+    sum();
   };
+  sum();
 }
 
 function editOptsRead(p) {

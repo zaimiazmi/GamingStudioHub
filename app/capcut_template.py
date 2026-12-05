@@ -377,7 +377,7 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
             log("  ✂️ Intro countdown cut: video starts at {}:{:02d}".format(int(cd) // 60, int(cd) % 60))
         if outs:
             segs = [(s, e) for s, e, b in _split(segs, [(r["start"] - 0.05, r["again"] - 0.05) for r in outs]) if not b and e - s >= 0.1]
-            log("  ✂️ Outro: {} stumble(s) cut, last try kept — {}".format(len(outs), ", ".join("“{}”".format(r["text"]) for r in outs)))
+            log("  ✂️ Intro/outro: {} repeat(s) cut, last try kept — {}".format(len(outs), ", ".join("“{}”".format(r["text"]) for r in outs)))
     segs = tighten(src, segs, (target_min or 0) * 60, log)
 
     d = copy.deepcopy(tj)
@@ -453,7 +453,7 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
     notes = []  # 📝 Remarks for Zaimi to check + delete
     if outs:
         tl = _timeline(segs, seg0["target_timerange"]["start"] / US)
-        notes += [(max(0.0, tl(r["again"]) - 0.3), "OUTRO: ulang dah potong ({})".format(r["text"].strip(" .,!?").lower()[:40]))
+        notes += [(max(0.0, tl(r["again"]) - 0.3), "ULANG INTRO/OUTRO: dah potong ({})".format(r["text"].strip(" .,!?").lower()[:40]))
                   for r in outs if tl(r["again"]) is not None]
     if rts:
         tl = _timeline(segs, seg0["target_timerange"]["start"] / US)

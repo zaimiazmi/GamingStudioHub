@@ -1,5 +1,23 @@
 [
   {
+    "id": "s1796461528",
+    "title": "v4.23 Intro repeats, black-bar fix, Edit options dropdown",
+    "tag": "Claude Code",
+    "date": "2026-12-05",
+    "summary": "retakes.intro_stumbles(): repeats (3-6 words, ≥2 non-SMALL words) within 12s in the first 30s after the countdown → first try cut; shared _repeats() with outro. framing.content_box(): also trims rows/cols whose median brightness ≤28 (black bars). editopts.js: options in <details> #<p>EdMore grouped Cut/Look/Sound + #<p>EdSum summary; CSS in lab.css.",
+    "decisions": [
+      "Intro repeats need ≥2 real words (SMALL stop-list)",
+      "Bars = median-dark rows, intersected with the motion box"
+    ],
+    "next_steps": [
+      "Rerun 'Steal KPOP Eggs! 1' (its build was stopped by a Hub restart)",
+      "Zaimi checks intro of a fresh AIO draft"
+    ],
+    "prompt": "Continue v4.23 (retakes.intro_stumbles, framing black-bar trim, editopts dropdown).",
+    "created": "2026-12-05T17:05:28",
+    "updated": "2026-12-05T17:05:28"
+  },
+  {
     "id": "s1796454201",
     "title": "v4.22 Intro countdown + outro clean",
     "tag": "Claude Code",

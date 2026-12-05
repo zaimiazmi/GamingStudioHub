@@ -30,6 +30,8 @@ function editOptsHTML(p, s = {}) {
       <label>🤬 Bahasa kasar<select id="${p}EdKasar" title="Whisper listens to your dialogue for words on your list (adds ~2-4 min)">
         <option value="off">Off</option><option value="list">📋 List times only</option><option value="bleep">📢 Bleep</option>
         <option value="mute">🔇 Mute</option><option value="cut">✂️ Cut out</option></select></label>
+      <label>🔁 Ulang cakap<select id="${p}EdRetake" title="Phrases you say twice. A pause before the 2nd time = retake (stumble); none = emphasis (kept)">
+        <option value="off">Off</option><option value="mark">📝 Mark (Remarks)</option><option value="cut">✂️ Cut retakes + mark rest</option></select></label>
       <button class="btn" type="button" id="${p}EdWords" title="Edit the bahasa kasar word list">✏️ Words</button>
     </div>`;
 }
@@ -42,10 +44,11 @@ async function editWords() {
   toast(`🤬 ${r.words.length} words saved`);
 }
 
-function editOptsBind(p, mode = "basic", kasar = "off", sfx) {
+function editOptsBind(p, mode = "basic", kasar = "off", sfx, retake = "off") {
   const sel = $(`#${p}EdMode`);
   sel.value = mode;
   $(`#${p}EdKasar`).value = kasar;
+  $(`#${p}EdRetake`).value = retake;
   $(`#${p}EdSfx`).value = sfx || EDIT_MODES[mode].sfx;
   $(`#${p}EdWords`).onclick = () => editWords().catch(e => toast(e.message, "error"));
   sel.onchange = () => {  // a mode is a preset: fill its values, you can still change each one
@@ -59,5 +62,6 @@ function editOptsRead(p) {
   return { mode: $(`#${p}EdMode`).value, target_min: +$(`#${p}EdTarget`).value, gap: +$(`#${p}EdGap`).value, pad: +$(`#${p}EdPad`).value,
     mic_db: +$(`#${p}EdMic`).value, zoom: $(`#${p}EdZoom`).checked, bgm: $(`#${p}EdBgm`).checked, stickers: $(`#${p}EdStk`).checked,
     kasar: $(`#${p}EdKasar`).value, sfx: $(`#${p}EdSfx`).value, fill: $(`#${p}EdFill`).checked,
-    coldopen: $(`#${p}EdCold`).checked, popups: $(`#${p}EdPop`).checked };
+    coldopen: $(`#${p}EdCold`).checked, popups: $(`#${p}EdPop`).checked,
+    retake: $(`#${p}EdRetake`).value };
 }

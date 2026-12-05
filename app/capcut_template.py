@@ -29,7 +29,7 @@ MODES = {
     "basic": dict(target_min=0, gap=1.5, pad=0.5, zoom=False, sfx="off", coldopen=False, popups=False),
     "performative": dict(target_min=12, gap=0.7, pad=0.2, zoom=True, sfx="sedang", coldopen=True, popups=True),
 }
-OPTS = ("mode", "target_min", "gap", "pad", "mic_db", "zoom", "bgm", "stickers", "kasar", "sfx", "fill", "coldopen", "popups")
+OPTS = ("mode", "target_min", "gap", "pad", "mic_db", "zoom", "bgm", "stickers", "kasar", "sfx", "fill", "coldopen", "popups", "retake")
 SFX_VOL = 0.5  # SFX under the boosted voice; adjust per clip in CapCut
 KASAR = ("off", "list", "bleep", "mute", "cut")  # 🤬 what to do with bahasa kasar
 
@@ -46,6 +46,7 @@ def opts(d):
             o[k] = d[k] in (True, 1, "1", "true", "on")
     o["gap"] = o["gap"] or 1.5
     o["kasar"] = d.get("kasar") if d.get("kasar") in KASAR else "off"
+    o["retake"] = d.get("retake") if d.get("retake") in ("off", "mark", "cut") else "off"
     if d.get("sfx") in ("off", "sikit", "sedang", "banyak"):
         o["sfx"] = d["sfx"]
     return o
@@ -189,6 +190,38 @@ def _texts(d, mats, notes, name, color, y, size=None, dur=3.0, stroke=False, fon
     return len(tr["segments"])
 
 
+def _hub_sfx(d, mats, idx, proto, adir, items):
+    """Add Hub synth SFX [(sound name, draft second, volume)] to the 'Hub SFX' audio track (made if missing). The WAVs are
+    copied next to the extracted tracks so localize_audio() moves them into the draft (CapCut is sandboxed)."""
+    from . import synth
+    ptrack, pseg, pmat = proto
+    tr = next((x for x in d["tracks"] if x.get("name") == "Hub SFX"), None)
+    if tr is None:
+        tr = copy.deepcopy(ptrack)
+        tr.update(id=_uid(), name="Hub SFX", is_default_name=False, segments=[])
+        d["tracks"].append(tr)
+    made = {}
+    for name, at_, vol in items:
+        if name not in made:
+            src = synth.path(name)
+            dst = Path(adir) / src.name
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy2(src, dst)
+            dur = media.probe(dst)["duration"]
+            m = copy.deepcopy(pmat)
+            m.update(id=_uid(), local_material_id=str(uuid.uuid4()), unique_id="", music_id=str(uuid.uuid4()), path=str(dst),
+                     name=dst.name, duration=int(dur * US), type="extract_music", category_name="local")
+            mats["audios"].append(m)
+            made[name] = (m, dur)
+        m, dur = made[name]
+        c = _clone(pseg, mats, idx)
+        c.update(material_id=m["id"], volume=vol)
+        c["source_timerange"], c["target_timerange"] = _tr(0, dur), _tr(max(0.0, at_), dur)
+        tr["segments"].append(c)
+    tr["segments"].sort(key=lambda s: s["target_timerange"]["start"])
+    return tr
+
+
 def _remarks(d, mats, notes, log=lambda *a, **k: None, font=None):
     """Red notes at the top of the frame for Zaimi to check, then delete in CapCut."""
     n = _texts(d, mats, notes, "Remarks", [1.0, 0.25, 0.25], 0.78, font=font)
@@ -286,7 +319,7 @@ def combine(parts, out, log=lambda *a, **k: None):
 
 
 def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.0, target_min=0, gap=1.5, pad=0.5, mic_db=9.0,
-          mode="basic", zoom=False, bgm=True, stickers=True, kasar="off", sfx="off", fill=True, coldopen=False, popups=False):
+          mode="basic", zoom=False, bgm=True, stickers=True, kasar="off", sfx="off", fill=True, coldopen=False, popups=False, retake="off"):
     """New CapCut draft from `template` (draft folder name) with `src` cut to its dialogue, then to ~target_min minutes
     of best moments (0 = keep all dialogue). Returns the new draft name."""
     root = capcut_path()
@@ -327,6 +360,14 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
         log("  🤬 {} bahasa kasar found{}".format(len(hits), "" if hits else " — clean 👍"))
         if kasar == "cut" and hits:
             segs = [(s, e) for s, e, bad in _split(segs, [(a - 0.15, b + 0.15) for a, b, _ in hits]) if not bad and e - s >= 0.1]
+    rts = []
+    if retake != "off":  # 🔁 phrases said twice: a pause before the 2nd time = a stumble (cut), none = emphasis (keep)
+        from . import retakes
+        rts = retakes.find(src, env, log)
+        log("  🔁 {} repeated phrases · {} look like retakes".format(len(rts), sum(r["retake"] for r in rts)))
+        if retake == "cut":
+            bad = [(r["start"] - 0.05, r["again"] - 0.05) for r in rts if r["retake"]]
+            segs = [(s, e) for s, e, b in _split(segs, bad) if not b and e - s >= 0.1]
     segs = tighten(src, segs, (target_min or 0) * 60, log)
 
     d = copy.deepcopy(tj)
@@ -399,6 +440,15 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
             stream_tracks.add(tr["id"])
             log("Audio track '{}': Track {} ({}){}".format(tr["name"], r["index"] + 1, r["label"], " · muted (inside the mix)" if vol == 0 else " · {:+.0f} dB".format(mic_db) if r["role"] in ("mic", "mix") and mic_db else ""))
     end = at
+    notes = []  # 📝 Remarks for Zaimi to check + delete
+    if rts:
+        tl = _timeline(segs, seg0["target_timerange"]["start"] / US)
+        for r in rts:
+            cut_ = retake == "cut" and r["retake"]
+            x = tl(r["again"] if cut_ else r["start"])
+            if x is not None:
+                notes.append((max(0.0, x - 0.3), "ULANG: {} ({})".format(r["text"].strip(" .,!?").lower()[:40],
+                              "dah potong" if cut_ else "retake? semak" if r["retake"] else "sengaja? semak")))
     if hits:
         tl = _timeline(segs, seg0["target_timerange"]["start"] / US)
         shown = [(tl(a), b - a, w) for a, b, w in hits if tl(a) is not None]
@@ -423,8 +473,10 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
             d["tracks"].append(tr)
             stream_tracks.add(tr["id"])
         if kasar != "cut":
-            _remarks(d, mats, [(max(0.0, x - 0.3), "KASAR: {} ({})".format(w.strip(" .,!?").lower(), {"list": "semak", "bleep": "dah bleep",
-                     "mute": "dah mute"}[kasar])) for x, _, w in shown], log, font=_font("bold", fdir))
+            notes += [(max(0.0, x - 0.3), "KASAR: {} ({})".format(w.strip(" .,!?").lower(), {"list": "semak", "bleep": "dah bleep",
+                       "mute": "dah mute"}[kasar])) for x, _, w in shown]
+    if notes:
+        _remarks(d, mats, notes, log, font=_font("bold", fdir))
     if sfx != "off" and auds0:  # 🔊 Auto SFX on his big reactions, linked from his own SFX folder (read-only)
         from . import sfx as sfxlib
         picks = sfxlib.pick(src, env, segs, sfx, log)
@@ -460,6 +512,8 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
         tl = _timeline(segs, seg0["target_timerange"]["start"] / US)
         pops = [(tl(x), w) for x, w in hype.popups(src, env, segs, log=log) if tl(x) is not None]
         n = _texts(d, mats, pops, "Pop-up", [1.0, 0.85, 0.1], 0.35, size=16, dur=1.2, stroke=True, font=_font("extrabold", fdir))
+        if pops and auds0:
+            stream_tracks.add(_hub_sfx(d, mats, idx, (proto_track, proto_seg, proto_mat), adir, [("pop", x, 0.6) for x, _ in pops])["id"])
         log("💬 Pop-up text: {} — {}".format(n, ", ".join("{}:{:02d} {}".format(int(x) // 60, int(x) % 60, w) for x, w in pops[:12]) or "no shouted keywords"))
     log("Main video: {} clips, {:.0f}s ({}m{:02d}s)".format(len(new), end, int(end) // 60, int(end) % 60))
 
@@ -544,6 +598,8 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
                 c["source_timerange"], c["target_timerange"] = _tr(0, gl), _tr(te - ts, gl)
                 c["clip"]["scale"], c["clip"]["transform"] = {"x": 1.0, "y": 1.0}, {"x": 0.0, "y": 0.0}
                 main["segments"].insert(1, c)
+                if auds0:  # whoosh across the cut into the glitch
+                    _hub_sfx(d, mats, idx, (proto_track, proto_seg, proto_mat), adir, [("whoosh", te - ts - 0.35, 0.8)])
             end += shift
             log("🎬 Cold open: {}:{:02d}–{}:{:02d} of the raw ({:.0f}s){} before the intro".format(
                 int(ts) // 60, int(ts) % 60, int(te) // 60, int(te) % 60, te - ts, " + glitch" if g else ""))

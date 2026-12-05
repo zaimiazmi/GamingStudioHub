@@ -24,7 +24,7 @@ async function aioLoad() {
         ${["existing", "error", "done"].includes(it.status) ? `<button class="btn" data-aio="${esc(it.path)}">🔨 ${it.status === "existing" ? "Build now" : "Rebuild"}</button>` : ""}
       </div>`).join("") || `<p class="muted small">No videos yet.</p>`}</div>`;
   $("#aioTpl").value = s.template;
-  editOptsBind("aio", s.mode, s.kasar, s.sfx);
+  editOptsBind("aio", s.mode, s.kasar, s.sfx, s.retake);
   $("#aioBrowse").onclick = () => api("/api/pick-file", "POST", { kind: "video" }).then(r => r.path && ($("#aioFolder").value = r.path.replace(/\/[^/]*$/, "")));
   $("#aioSave").onclick = () => api("/api/lab/aio", "POST", { folder: $("#aioFolder").value, enabled: $("#aioOn").checked, template: $("#aioTpl").value,
     ...editOptsRead("aio") })

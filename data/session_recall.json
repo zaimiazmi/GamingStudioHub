@@ -1,5 +1,41 @@
 [
   {
+    "id": "s1796451946",
+    "title": "v4.21 Retake finder (ulang cakap)",
+    "tag": "Claude Code",
+    "date": "2026-12-05",
+    "summary": "app/retakes.py: repeated 3-6 word phrases within 12s from cached Whisper words; pause measured from the mic WAVEFORM (Whisper word times stretch over pauses): flat ≥0.4s and span ≤6s → retake. Builder option retake off/mark/cut: cut removes [first start, second start) before tighten; Remarks for all (single shared Remarks track with kasar notes).",
+    "decisions": [
+      "Whisper gaps can't detect pauses → use mic waveform flat runs",
+      "Never cut >6s for one retake",
+      "Emphasis repeats are kept and only marked"
+    ],
+    "next_steps": [
+      "Zaimi reviews 'TEST Sneak Out - retakes' remarks; tune PAUSE/MAX_CUT"
+    ],
+    "prompt": "Continue v4.21 retakes (app/retakes.py, capcut_template retake option).",
+    "created": "2026-12-05T14:25:46",
+    "updated": "2026-12-05T14:25:46"
+  },
+  {
+    "id": "s1796451816",
+    "title": "v4.20 Hub Synth SFX (pop on pop-ups, whoosh on cold open)",
+    "tag": "Claude Code",
+    "date": "2026-12-05",
+    "summary": "app/synth.py generates 12 copyright-free SFX (numpy/scipy, 48k stereo WAV, -1 dBFS) into assets/sfx/hub_synth on first use. capcut_template._hub_sfx() adds them to a 'Hub SFX' audio track (copied via adir → localize_audio). Pop at each pop-up (vol 0.6), whoosh 0.35s before the cold-open glitch (vol 0.8).",
+    "decisions": [
+      "Synth sounds live in a subfolder so Shorts' SFX picker ignores them",
+      "Meme SFX still come from Zaimi's own folder"
+    ],
+    "next_steps": [
+      "Retake detector: repeated phrases → Remarks / cut first attempt (asked by Zaimi)",
+      "Maybe add synth sounds to Auto SFX moods"
+    ],
+    "prompt": "Continue v4.20 synth SFX (app/synth.py, capcut_template._hub_sfx).",
+    "created": "2026-12-05T14:23:36",
+    "updated": "2026-12-05T14:23:36"
+  },
+  {
     "id": "s1796450889",
     "title": "v4.18 Cold open teaser + Pop-up text",
     "tag": "Claude Code",

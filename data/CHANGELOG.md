@@ -1,5 +1,15 @@
 # Changelog
 
+## v4.21 — 2026-12-05 · 🔁 Ulang cakap (retake finder)
+- New **🔁 Ulang cakap** in Edit Options: finds phrases you say twice within 12 s (Whisper transcript). A real pause in your mic wave before the 2nd time (≥ 0.4 s, within 6 s) = **retake** (stumble); said straight through = **emphasis** ("Nenek masih kejar, nenek masih kejar!").
+- **📝 Mark**: every repeat gets a Remark (`ULANG: … (retake? semak / sengaja? semak)`). **✂️ Cut**: retakes lose their first attempt (`dah potong`), the rest are marked.
+- All Remarks (bahasa kasar + ulang cakap) now share one **Remarks** track. Test (Sneak Out!): 12 repeats → 2 retakes cut, 10 kept and marked.
+
+## v4.20 — 2026-12-05 · 🎛 Hub Synth SFX (copyright-free)
+- 12 sound effects generated from scratch by the Hub (no samples, 100% copyright-free) in `assets/sfx/hub_synth/`: boom, impact, whoosh, swoosh, riser, ding, pop, blip, glitch, heartbeat, ticktock, fail.
+- Wired in: a **pop** under every 💬 pop-up text, and a **whoosh** into the 🎬 cold-open glitch (new *Hub SFX* audio track; files copied into the draft).
+- Kept in a subfolder so the Shorts SFX picker is unchanged.
+
 ## v4.19 — 2026-12-05 · 🔤 Poppins everywhere
 - Every text the Hub adds to a CapCut draft now uses **Poppins** (your house font): pop-ups = Poppins ExtraBold, remarks = Poppins Bold. The font files are copied into the draft (`Resources/hub_fonts`) so CapCut always finds them.
 - Removed the old brand-font link that the text template carried.

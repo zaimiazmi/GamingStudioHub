@@ -26,10 +26,10 @@ ZOOM = 1.25  # punch-in scale on loud voice moments (Performative)
 # Edit modes: Basic = only cut where the mic waveform is flat (Zaimi's own "cut here" marks), keep every sound he makes.
 # Performative = tighter pauses, best moments to Target, punch-in zooms on his loudest reactions. Both cut on HIS VOICE only.
 MODES = {
-    "basic": dict(target_min=0, gap=1.5, pad=0.5, zoom=False, sfx="off"),
-    "performative": dict(target_min=12, gap=0.7, pad=0.2, zoom=True, sfx="sedang"),
+    "basic": dict(target_min=0, gap=1.5, pad=0.5, zoom=False, sfx="off", coldopen=False, popups=False),
+    "performative": dict(target_min=12, gap=0.7, pad=0.2, zoom=True, sfx="sedang", coldopen=True, popups=True),
 }
-OPTS = ("mode", "target_min", "gap", "pad", "mic_db", "zoom", "bgm", "stickers", "kasar", "sfx", "fill")
+OPTS = ("mode", "target_min", "gap", "pad", "mic_db", "zoom", "bgm", "stickers", "kasar", "sfx", "fill", "coldopen", "popups")
 SFX_VOL = 0.5  # SFX under the boosted voice; adjust per clip in CapCut
 KASAR = ("off", "list", "bleep", "mute", "cut")  # 🤬 what to do with bahasa kasar
 
@@ -41,7 +41,7 @@ def opts(d):
     for k in ("target_min", "gap", "pad", "mic_db"):
         if d.get(k) not in (None, ""):
             o[k] = float(d[k])
-    for k in ("zoom", "bgm", "stickers", "fill"):
+    for k in ("zoom", "bgm", "stickers", "fill", "coldopen", "popups"):
         if d.get(k) is not None:
             o[k] = d[k] in (True, 1, "1", "true", "on")
     o["gap"] = o["gap"] or 1.5
@@ -129,26 +129,49 @@ def _timeline(segs, start):
     return f
 
 
-def _remarks(d, mats, notes, log=lambda *a, **k: None):
-    """Add a 'Remarks' text track: red notes on top of the video at each (draft second, text) — for Zaimi to check, then
-    delete in CapCut. Built from /data/capcut_text_proto.json (a text clip copied read-only from one of his drafts)."""
+FONT_DIR = Path.home() / "Poppins"  # Zaimi's house font: every text the Hub adds is Poppins
+FONTS = {"bold": "Poppins-Bold.ttf", "extrabold": "Poppins-ExtraBold.ttf"}
+_fonts_used = set()
+
+
+def _font(weight, fdir):
+    """Poppins file (copied into the draft at the end of build) → its path inside the draft, or None if not on this Mac."""
+    f = FONT_DIR / FONTS[weight]
+    if not f.is_file():
+        return None
+    _fonts_used.add(f)
+    return str(Path(fdir) / f.name)
+
+
+def _texts(d, mats, notes, name, color, y, size=None, dur=3.0, stroke=False, font=None):
+    """Add a text track: (draft second, text) notes on the video, built from /data/capcut_text_proto.json (a text clip
+    copied read-only from one of Zaimi's drafts). Returns how many were placed."""
     from .config import ROOT
     f = ROOT / "data" / "capcut_text_proto.json"
     if not notes or not f.is_file():
-        return
+        return 0
     proto = json.loads(f.read_text("utf-8"))
     tr = copy.deepcopy(proto["track"])
-    tr.update(id=_uid(), name="Remarks", is_default_name=False, segments=[])
+    tr.update(id=_uid(), name=name, is_default_name=False, segments=[])
     notes = sorted(notes)
     for i, (x, text) in enumerate(notes):
-        dur = min(3.0, (notes[i + 1][0] - x) if i + 1 < len(notes) else 3.0)
-        if dur < 0.3:
+        dt = min(dur, (notes[i + 1][0] - x) if i + 1 < len(notes) else dur)
+        if dt < 0.3:
             continue
         m = copy.deepcopy(proto["material"])
         c = json.loads(m["content"])
         st = c["styles"][0]
         st["range"] = [0, len(text)]
-        st["fill"]["content"]["solid"]["color"] = [1.0, 0.25, 0.25]
+        st["fill"]["content"]["solid"]["color"] = color
+        if size:
+            st["size"] = size
+        if stroke:
+            st["strokes"] = [{"content": {"render_type": "solid", "solid": {"color": [0, 0, 0]}}, "width": 0.12}]
+            m.update(border_color="#000000", border_width=0.12, border_alpha=1.0)
+        if font:
+            st["font"] = {"path": font, "id": ""}
+            m.update(font_path=font, font_title="Poppins", font_name="Poppins", font_id="", font_resource_id="")
+        m["fonts"] = []  # no brand-font link (the proto's came from a retired workspace)
         c.update(text=text, styles=[st])
         m.update(id=_uid(), content=json.dumps(c, ensure_ascii=False), base_content="", recognize_text="")
         mats.setdefault("texts", []).append(m)
@@ -159,11 +182,18 @@ def _remarks(d, mats, notes, log=lambda *a, **k: None):
             mats.setdefault(e["kind"], []).append(em)
             refs.append(em["id"])
         s = copy.deepcopy(proto["segment"])
-        s.update(id=_uid(), material_id=m["id"], extra_material_refs=refs, target_timerange=_tr(x, dur))
-        s["clip"]["transform"] = {"x": 0.0, "y": 0.78}  # top of the frame, away from the gameplay HUD
+        s.update(id=_uid(), material_id=m["id"], extra_material_refs=refs, target_timerange=_tr(x, dt))
+        s["clip"]["transform"] = {"x": 0.0, "y": y}
         tr["segments"].append(s)
     d["tracks"].append(tr)
-    log("📝 Remarks track: {} notes (delete each once checked)".format(len(tr["segments"])))
+    return len(tr["segments"])
+
+
+def _remarks(d, mats, notes, log=lambda *a, **k: None, font=None):
+    """Red notes at the top of the frame for Zaimi to check, then delete in CapCut."""
+    n = _texts(d, mats, notes, "Remarks", [1.0, 0.25, 0.25], 0.78, font=font)
+    if n:
+        log("📝 Remarks track: {} notes (delete each once checked)".format(n))
 
 
 def _zoom_pieces(segs, zooms, before=0.2, hold=2.2):
@@ -256,7 +286,7 @@ def combine(parts, out, log=lambda *a, **k: None):
 
 
 def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.0, target_min=0, gap=1.5, pad=0.5, mic_db=9.0,
-          mode="basic", zoom=False, bgm=True, stickers=True, kasar="off", sfx="off", fill=True):
+          mode="basic", zoom=False, bgm=True, stickers=True, kasar="off", sfx="off", fill=True, coldopen=False, popups=False):
     """New CapCut draft from `template` (draft folder name) with `src` cut to its dialogue, then to ~target_min minutes
     of best moments (0 = keep all dialogue). Returns the new draft name."""
     root = capcut_path()
@@ -275,6 +305,8 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
     info = media.probe(src)
     name = name or "{} - edit {}".format(re.sub(r"[^\w\- !()]", "", src.stem)[:50].strip(), stamp())
     adir = EXPORTS_LONG / re.sub(r"[^\w\-]", "_", name) / "audio"  # extracted tracks live here (CapCut links to them)
+    fdir = root / name / "Resources" / "hub_fonts"  # Poppins is copied here (CapCut is sandboxed)
+    _fonts_used.clear()
     log("Analysing every audio track of {} (full waveform)…".format(src.name))
     rows, cut = tracks.analyze(src, info["duration"], log, outdir=adir)
     if not cut:
@@ -392,7 +424,7 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
             stream_tracks.add(tr["id"])
         if kasar != "cut":
             _remarks(d, mats, [(max(0.0, x - 0.3), "KASAR: {} ({})".format(w.strip(" .,!?").lower(), {"list": "semak", "bleep": "dah bleep",
-                     "mute": "dah mute"}[kasar])) for x, _, w in shown], log)
+                     "mute": "dah mute"}[kasar])) for x, _, w in shown], log, font=_font("bold", fdir))
     if sfx != "off" and auds0:  # 🔊 Auto SFX on his big reactions, linked from his own SFX folder (read-only)
         from . import sfx as sfxlib
         picks = sfxlib.pick(src, env, segs, sfx, log)
@@ -423,6 +455,12 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
             d["tracks"].append(tr)
             stream_tracks.add(tr["id"])
         log("🔊 Auto SFX ({}): {} — {}".format(sfx, len(placed), ", ".join(placed) or "no big reactions found"))
+    if popups:  # 💬 big yellow words when he shouts "alamak", "lari", "weh"…
+        from . import hype
+        tl = _timeline(segs, seg0["target_timerange"]["start"] / US)
+        pops = [(tl(x), w) for x, w in hype.popups(src, env, segs, log=log) if tl(x) is not None]
+        n = _texts(d, mats, pops, "Pop-up", [1.0, 0.85, 0.1], 0.35, size=16, dur=1.2, stroke=True, font=_font("extrabold", fdir))
+        log("💬 Pop-up text: {} — {}".format(n, ", ".join("{}:{:02d} {}".format(int(x) // 60, int(x) % 60, w) for x, w in pops[:12]) or "no shouted keywords"))
     log("Main video: {} clips, {:.0f}s ({}m{:02d}s)".format(len(new), end, int(end) // 60, int(end) % 60))
 
     # BGM: the audio track with the most segments (template's looped song) → loop over the new length
@@ -471,6 +509,44 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
                                   and all(abs(s["target_timerange"]["start"] / US - x) > 60 for x in taken)]
         log("Subscribe stickers: {} (every {:.0f}s)".format(len(out), every))
 
+    if coldopen:  # 🎬 his loudest ~6 s first, a TV-static glitch, then the template intro as usual
+        from . import hype
+        tz = hype.teaser(env, segs)
+        g = hype.glitch()
+        if tz:
+            ts, te = tz
+            gl = min(hype.GLITCH_LEN, media.probe(g)["duration"]) if g else 0.0
+            shift = (te - ts) + gl
+            for tr_ in d["tracks"]:
+                for s_ in tr_["segments"]:
+                    s_["target_timerange"]["start"] += int(round(shift * US))
+            c = _clone(seg0, mats, idx)
+            c["source_timerange"], c["target_timerange"] = _tr(ts, te - ts), _tr(0, te - ts)
+            clip = c.setdefault("clip", {})  # fill-frame look, no punch-in
+            clip["scale"], clip["transform"] = {"x": base["scale"], "y": base["scale"]}, {"x": base["x"], "y": base["y"]}
+            c["volume"] = 0.0
+            main["segments"].insert(0, c)
+            for tr_ in d["tracks"]:  # same moment on every voice/game audio track
+                if tr_["type"] == "audio" and tr_.get("name") in ("Mic", "Mix", "Game", "Discord") and tr_["segments"]:
+                    a = _clone(tr_["segments"][0], mats, idx)
+                    a["volume"] = max(s_.get("volume", 1.0) for s_ in tr_["segments"])
+                    a["source_timerange"], a["target_timerange"] = _tr(ts, te - ts), _tr(0, te - ts)
+                    tr_["segments"].insert(0, a)
+            if g:
+                gm = copy.deepcopy(vm)
+                from . import framing
+                gi = framing.size(g)
+                gm.update(id=_uid(), path=str(g), material_name=g.name, duration=int(media.probe(g)["duration"] * US),
+                          width=gi[0], height=gi[1])
+                mats["videos"].append(gm)
+                c = _clone(seg0, mats, idx)
+                c.update(material_id=gm["id"], volume=1.0)
+                c["source_timerange"], c["target_timerange"] = _tr(0, gl), _tr(te - ts, gl)
+                c["clip"]["scale"], c["clip"]["transform"] = {"x": 1.0, "y": 1.0}, {"x": 0.0, "y": 0.0}
+                main["segments"].insert(1, c)
+            end += shift
+            log("🎬 Cold open: {}:{:02d}–{}:{:02d} of the raw ({:.0f}s){} before the intro".format(
+                int(ts) // 60, int(ts) % 60, int(te) // 60, int(te) % 60, te - ts, " + glitch" if g else ""))
     d["duration"] = int(end * US)
     d["tracks"] = [t for t in d["tracks"] if t["segments"] or t is main]
 
@@ -480,6 +556,9 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
         shutil.rmtree(ndir)
     shutil.copytree(tdir, ndir, ignore=shutil.ignore_patterns("*.bak", "*.tmp", "patch", "template*.tmp", "audioAlg", "videoAlg"))
     localize_audio(d, ndir, adir)
+    for f in _fonts_used:
+        fdir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(f, fdir / f.name)
     if joined:  # CapCut is sandboxed: the joined video lives inside the draft folder (deleted with the draft)
         vdst = ndir / "Resources" / "hub_video" / joined.name
         vdst.parent.mkdir(parents=True, exist_ok=True)

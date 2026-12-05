@@ -13,6 +13,8 @@
   "kasar": "off",
   "sfx": "off",
   "fill": true,
+  "coldopen": false,
+  "popups": false,
   "items": {
     "/Users/zai/Desktop/Record (Video panjang)/Break and Steal an Egg 1.mp4": {
       "name": "Break and Steal an Egg 1.mp4",

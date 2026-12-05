@@ -1,5 +1,25 @@
 [
   {
+    "id": "s1796450889",
+    "title": "v4.18 Cold open teaser + Pop-up text",
+    "tag": "Claude Code",
+    "date": "2026-12-05",
+    "summary": "app/hype.py: teaser() = loudest 6s voice window in one kept segment (skip first 20s); glitch() = TV-static clip in ~/Content Stuff/bahan edit/Video; popups() = shouted keywords from cached Whisper words (≥ p75 loudness, 8s spacing). capcut_template: _texts() generic styled text track (Remarks + Pop-up: yellow, black stroke, size 16, y 0.35, 1.2s); cold open shifts every track by teaser+0.8s and inserts teaser (fill-frame clip, all voice/game audio tracks) + glitch video segment.",
+    "decisions": [
+      "No emoji in pop-up texts (CapCut text range safety)",
+      "Cold open/pop-ups on in Performative, off in Basic",
+      "Glitch = first 0.8s of his clip with its own sound",
+      "v4.19: all Hub-added text uses Poppins (Bold remarks, ExtraBold pop-ups), fonts copied into the draft"
+    ],
+    "next_steps": [
+      "Zaimi checks 'TEST Sneak Out - coldopen popups' in CapCut: pop-up size/outline, teaser choice",
+      "Tune POP word list"
+    ],
+    "prompt": "Continue v4.18 (app/hype.py, capcut_template._texts + cold open block).",
+    "created": "2026-12-05T14:08:09",
+    "updated": "2026-12-05T14:18:31"
+  },
+  {
     "id": "s1796450534",
     "title": "v4.17 Auto SFX + Fill frame (no black bars)",
     "tag": "Claude Code",

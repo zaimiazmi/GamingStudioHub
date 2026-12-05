@@ -1,7 +1,7 @@
 // ✂️ Edit Options (Template builder + AIO Inbox): Basic = cut only where your mic wave is flat; Performative = tighter + zooms
 const EDIT_MODES = {
-  basic: { target_min: 0, gap: 1.5, pad: 0.5, zoom: false, sfx: "off" },
-  performative: { target_min: 12, gap: 0.7, pad: 0.2, zoom: true, sfx: "sedang" },
+  basic: { target_min: 0, gap: 1.5, pad: 0.5, zoom: false, sfx: "off", coldopen: false, popups: false },
+  performative: { target_min: 12, gap: 0.7, pad: 0.2, zoom: true, sfx: "sedang", coldopen: true, popups: true },
 };
 
 function editOptsHTML(p, s = {}) {
@@ -23,6 +23,8 @@ function editOptsHTML(p, s = {}) {
       <label>🔊 Auto SFX<select id="${p}EdSfx" title="Sound effect on your big reactions, from your bahan edit/SFX folder; mood from what you say (needs Whisper)">
         <option value="off">Off</option><option value="sikit">Sikit (1 / 90s)</option><option value="sedang">Sedang (1 / 45s)</option>
         <option value="banyak">Banyak (1 / 25s)</option></select></label>
+      <label class="check" title="Your loudest ~6s first, a TV-static glitch, then the intro"><input id="${p}EdCold" type="checkbox" ${ck("coldopen")}> 🎬 Cold open teaser</label>
+      <label class="check" title="Big yellow word when you shout alamak / lari / weh…"><input id="${p}EdPop" type="checkbox" ${ck("popups")}> 💬 Pop-up text</label>
       <label class="check"><input id="${p}EdBgm" type="checkbox" ${ck("bgm")}> 🎵 Loop template BGM</label>
       <label class="check"><input id="${p}EdStk" type="checkbox" ${ck("stickers")}> 🔔 Subscribe stickers</label>
       <label>🤬 Bahasa kasar<select id="${p}EdKasar" title="Whisper listens to your dialogue for words on your list (adds ~2-4 min)">
@@ -49,11 +51,13 @@ function editOptsBind(p, mode = "basic", kasar = "off", sfx) {
   sel.onchange = () => {  // a mode is a preset: fill its values, you can still change each one
     const m = EDIT_MODES[sel.value];
     $(`#${p}EdTarget`).value = m.target_min; $(`#${p}EdGap`).value = m.gap; $(`#${p}EdPad`).value = m.pad; $(`#${p}EdZoom`).checked = m.zoom; $(`#${p}EdSfx`).value = m.sfx;
+    $(`#${p}EdCold`).checked = m.coldopen; $(`#${p}EdPop`).checked = m.popups;
   };
 }
 
 function editOptsRead(p) {
   return { mode: $(`#${p}EdMode`).value, target_min: +$(`#${p}EdTarget`).value, gap: +$(`#${p}EdGap`).value, pad: +$(`#${p}EdPad`).value,
     mic_db: +$(`#${p}EdMic`).value, zoom: $(`#${p}EdZoom`).checked, bgm: $(`#${p}EdBgm`).checked, stickers: $(`#${p}EdStk`).checked,
-    kasar: $(`#${p}EdKasar`).value, sfx: $(`#${p}EdSfx`).value, fill: $(`#${p}EdFill`).checked };
+    kasar: $(`#${p}EdKasar`).value, sfx: $(`#${p}EdSfx`).value, fill: $(`#${p}EdFill`).checked,
+    coldopen: $(`#${p}EdCold`).checked, popups: $(`#${p}EdPop`).checked };
 }

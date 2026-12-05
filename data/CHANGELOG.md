@@ -1,5 +1,14 @@
 # Changelog
 
+## v4.19 — 2026-12-05 · 🔤 Poppins everywhere
+- Every text the Hub adds to a CapCut draft now uses **Poppins** (your house font): pop-ups = Poppins ExtraBold, remarks = Poppins Bold. The font files are copied into the draft (`Resources/hub_fonts`) so CapCut always finds them.
+- Removed the old brand-font link that the text template carried.
+
+## v4.18 — 2026-12-05 · 🎬 Cold open + 💬 Pop-up text
+- **🎬 Cold open teaser**: your loudest ~6 s (biggest reaction, after the first 20 s) plays first, then a 0.8 s TV-static glitch from `bahan edit/Video`, then the template intro as usual. Everything else shifts back to make room.
+- **💬 Pop-up text**: when you *shout* "alamak", "lari", "weh", "tolong", "jangan", "gila"… a big yellow word with a black outline pops up for 1.2 s (Pop-up track; at most one every 8 s). Uses the cached Whisper transcript.
+- Both are on in 🔥 Performative and off in 🟢 Basic; tick them in Edit Options for any build.
+
 ## v4.17 — 2026-12-05 · 🔊 Auto SFX + 🖼 Fill frame
 - **🔊 Auto SFX** (Edit Options: Off / Sikit / Sedang / Banyak): a sound effect on your biggest reactions, picked from your own `bahan edit/SFX` folder (linked, never copied or edited) on a new **SFX** track (volume 50%). The mood follows what you say around it: *alamak / lari / weh* → kejut, *haha* → lawak, *mati / kalah* → gagal, *dapat / menang* → menang. Only short SFX (≤ 5s); offensive file names are never picked. Performative = Sedang by default.
 - **🖼 Fill frame** (on by default): finds the moving game area (skips black bars and the Roblox window title bar) and zooms/shifts the video so the game fills 16:9 (Mac recordings ~116%, 1080p ~108%). Punch-in zooms stack on top.

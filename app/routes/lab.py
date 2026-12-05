@@ -166,15 +166,25 @@ def longform_draft():
 
 def _template_run(path, d, log, prog):
     from .. import capcut_template
-    files = [path] if path.is_file() else longform.list_raws(path)
-    if not files:
+    groups = longform.group_parts(longform.list_raws(path.parent if path.is_file() else path))
+    if path.is_file():  # one video picked: it and its other parts (p1 + p2…), if any
+        groups = [g for g in groups if path in g] or [[path]]
+    if not groups:
         raise RuntimeError("No .mp4/.mkv files there")
     out = []
-    for i, f in enumerate(files):
-        log("━ {}/{} · {}".format(i + 1, len(files), f.name))
-        out.append(capcut_template.build(d["template"], f, log, **capcut_template.opts(d)))
-        prog((i + 1) / len(files))
+    for i, g in enumerate(groups):
+        log("━ {}/{} · {}".format(i + 1, len(groups), " + ".join(f.name for f in g)))
+        out.append(capcut_template.build(d["template"], g if len(g) > 1 else g[0], log, **capcut_template.opts(d)))
+        prog((i + 1) / len(groups))
     return out
+
+
+@bp.route("/profanity", methods=["GET", "POST"])
+def profanity_words():
+    from .. import profanity
+    if request.method == "POST":
+        return jsonify({"words": profanity.set_words((request.get_json(force=True) or {}).get("words") or [])})
+    return jsonify({"words": profanity.words()})
 
 
 @bp.get("/aio")

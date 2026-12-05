@@ -16,8 +16,8 @@ FILE = "aio_inbox.json"
 POLL = 30          # seconds between folder checks
 SETTLE = 60        # a file must be unchanged this long before it is built
 DEFAULTS = {"folder": "", "enabled": False, "template": "AIO Draft", "mode": "basic", "target_min": 0, "gap": 1.5, "pad": 0.5,
-            "mic_db": 9, "zoom": False, "bgm": True, "stickers": True, "items": {}}
-KEYS = ("folder", "enabled", "template", "mode", "target_min", "gap", "pad", "mic_db", "zoom", "bgm", "stickers")
+            "mic_db": 9, "zoom": False, "bgm": True, "stickers": True, "kasar": "off", "items": {}}
+KEYS = ("folder", "enabled", "template", "mode", "target_min", "gap", "pad", "mic_db", "zoom", "bgm", "stickers", "kasar")
 _lock = threading.Lock()
 _started = False
 
@@ -50,6 +50,16 @@ def configure(**kw):
         return s
 
 
+PART_WAIT = 600    # a lone "p1" waits 10 min for its "p2" before it is built on its own
+
+
+def _group(items, path):
+    """Paths of every part of the same video ("X p1" + "X p2"…), in part order; a normal video → [path]."""
+    folder = str(Path(path).parent)
+    return next((list(map(str, g)) for g in longform.group_parts([Path(k) for k in items if str(Path(k).parent) == folder])
+                 if path in map(str, g)), [path])
+
+
 def build_now(path):
     """🔨 Queue one video (an 'existing' one, or retry after an error)."""
     with _lock:
@@ -57,7 +67,8 @@ def build_now(path):
         it = s["items"].get(path)
         if not it:
             return False
-        it.update(status="queued", error=None)
+        for k in _group(s["items"], path):  # 🔨 on p2 builds p1 + p2 together
+            s["items"][k].update(status="queued", error=None)
         _save(s)
         return True
 
@@ -79,11 +90,12 @@ def tick():
         if job:  # running build finished?
             j = lab.JOBS.get(job["id"])
             if not j or j["status"] != "running":
-                it = items.get(job["path"])
-                if it:
-                    ok = bool(j and j["status"] == "done")
-                    it.update(status="done" if ok else "error", draft=(j or {}).get("outputs") if ok else None,
-                              error=None if ok else ((j or {}).get("error") or "Hub restarted during the build"), at=time.time())
+                ok = bool(j and j["status"] == "done")
+                for k in job.get("group") or [job["path"]]:
+                    it = items.get(k)
+                    if it:
+                        it.update(status="done" if ok else "error", draft=(j or {}).get("outputs") if ok else None,
+                                  error=None if ok else ((j or {}).get("error") or "Hub restarted during the build"), at=time.time())
                 s["job"] = None
         folder = Path(s["folder"]) if s["folder"] else None
         if s["enabled"] and folder and folder.is_dir():  # external drive unplugged → just wait
@@ -98,18 +110,28 @@ def tick():
                     elif time.time() - it["at"] >= SETTLE and time.time() - p.stat().st_mtime >= SETTLE:
                         it["status"] = "queued"
         busy = s.get("job") or any(j["status"] == "running" for j in lab.JOBS.values())
-        nxt = None if busy else min((k for k, v in items.items() if v["status"] == "queued" and Path(k).is_file()),
-                                    key=lambda k: items[k]["at"], default=None)
+        nxt, grp = None, []
+        for k in ([] if busy else sorted((k for k, v in items.items() if v["status"] == "queued" and Path(k).is_file()), key=lambda k: items[k]["at"])):
+            g = [x for x in _group(items, k) if Path(x).is_file()]
+            if any(items[x]["status"] == "copying" for x in g):
+                continue  # another part is still copying → wait for it
+            if len(g) == 1 and longform.part_of(k)[1] and time.time() - items[k]["at"] < PART_WAIT:
+                continue  # lone "p1": give "p2" time to arrive
+            nxt, grp = k, g
+            break
         if nxt:
             tpl = _template(s)
             if not tpl:
-                items[nxt].update(status="error", error="No 'AIO Draft' in CapCut — duplicate your template and name it AIO Draft")
+                for k in grp:
+                    items[k].update(status="error", error="No 'AIO Draft' in CapCut — duplicate your template and name it AIO Draft")
             else:
                 from . import capcut_template
                 o = capcut_template.opts(s)
-                jid = lab.start_job("aio", lambda log, prog, p=Path(nxt), t=tpl: [capcut_template.build(t, p, log, **o)])
-                items[nxt].update(status="working", template=tpl, error=None, at=time.time())
-                s["job"] = {"id": jid, "path": nxt}
+                src = [Path(k) for k in grp] if len(grp) > 1 else Path(nxt)
+                jid = lab.start_job("aio", lambda log, prog, p=src, t=tpl: [capcut_template.build(t, p, log, **o)])
+                for k in grp:
+                    items[k].update(status="working", template=tpl, error=None, at=time.time())
+                s["job"] = {"id": jid, "path": nxt, "group": grp}
         _save(s)
 
 
@@ -128,9 +150,9 @@ def start():
         _started = True
         s = state()
         if s.get("job"):  # Hub restarted mid-build: that build is gone → retry it
-            it = s["items"].get(s["job"]["path"])
-            if it:
-                it["status"] = "queued"
+            for k in s["job"].get("group") or [s["job"]["path"]]:
+                if k in s["items"]:
+                    s["items"][k]["status"] = "queued"
             s["job"] = None
             _save(s)
         threading.Thread(target=_loop, daemon=True, name="aio-inbox").start()

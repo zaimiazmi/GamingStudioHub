@@ -1,5 +1,42 @@
 [
   {
+    "id": "s1796449448",
+    "title": "v4.16 Bahasa Kasar finder + Remarks text track",
+    "tag": "Claude Code",
+    "date": "2026-12-05",
+    "summary": "app/profanity.py: Whisper transcript (cached) + fix_slang → hits from /data/profanity.json. capcut_template build(kasar=off|list|bleep|mute|cut): cut removes words from segs, mute/bleep split mic/mix audio pieces with volume 0 (+ Bleep track, 1 kHz sine), _remarks() adds red 'Remarks' text track from /data/capcut_text_proto.json. UI: Edit Options select + ✏️ Words (GET/POST /api/lab/profanity).",
+    "decisions": [
+      "Whisper, not Gemma, does the listening",
+      "Remarks are CapCut text clips Zaimi deletes after checking",
+      "Text prototype copied read-only from 'Luna Classic Aircond' draft"
+    ],
+    "next_steps": [
+      "Zaimi checks 'TEST Sneak Out - kasar bleep' draft",
+      "Grow the word list via ✏️ Words"
+    ],
+    "prompt": "Continue v4.16 bahasa kasar (app/profanity.py, capcut_template._remarks, editopts.js).",
+    "created": "2026-12-05T13:44:08",
+    "updated": "2026-12-05T13:44:08"
+  },
+  {
+    "id": "s1796447507",
+    "title": "v4.15 Auto-join p1 + p2 recordings",
+    "tag": "Claude Code",
+    "date": "2026-12-05",
+    "summary": "longform.group_parts() groups 'X p1/p2/part2/(p3)' files; capcut_template.build() accepts a list → combine() ffmpeg concat stream copy → one draft; joined mp4 moved into draft Resources/hub_video. AIO Inbox builds groups (waits for copying parts, lone p1 waits 10 min, 🔨 queues all parts); Template run groups too.",
+    "decisions": [
+      "Lossless concat (-c copy, -map 0); refuse parts with different stream layouts",
+      "Joined video stored inside the CapCut draft folder (sandbox + cleaned with draft)",
+      "Lone p1 waits PART_WAIT=600s for p2"
+    ],
+    "next_steps": [
+      "Zaimi checks 'Dont Get Spiked For Brainrots 3 (p1+p2)' draft in CapCut"
+    ],
+    "prompt": "Continue v4.15 p1+p2 join (longform.group_parts, capcut_template.combine, aio_inbox._group).",
+    "created": "2026-12-05T13:11:47",
+    "updated": "2026-12-05T13:11:47"
+  },
+  {
     "id": "s1796447015",
     "title": "v4.14 Edit Options: Basic / Performative cut on voice waveform",
     "tag": "Claude Code",

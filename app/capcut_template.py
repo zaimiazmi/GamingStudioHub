@@ -29,7 +29,8 @@ MODES = {
     "basic": dict(target_min=0, gap=1.5, pad=0.5, zoom=False),
     "performative": dict(target_min=12, gap=0.7, pad=0.2, zoom=True),
 }
-OPTS = ("mode", "target_min", "gap", "pad", "mic_db", "zoom", "bgm", "stickers")
+OPTS = ("mode", "target_min", "gap", "pad", "mic_db", "zoom", "bgm", "stickers", "kasar")
+KASAR = ("off", "list", "bleep", "mute", "cut")  # 🤬 what to do with bahasa kasar
 
 
 def opts(d):
@@ -43,6 +44,7 @@ def opts(d):
         if d.get(k) is not None:
             o[k] = d[k] in (True, 1, "1", "true", "on")
     o["gap"] = o["gap"] or 1.5
+    o["kasar"] = d.get("kasar") if d.get("kasar") in KASAR else "off"
     return o
 
 
@@ -92,6 +94,73 @@ def _clone(seg, mats, idx, own_material=False):
         mats[kind].append(m2)
         s["material_id"] = m2["id"]
     return s
+
+
+def _split(segs, wins):
+    """Split kept segments at time windows → [(start, end, inside_a_window)], timing unchanged."""
+    out = []
+    for s, e in segs:
+        t = s
+        for a, b in sorted(wins):
+            a, b = max(a, t), min(b, e)
+            if b - a < 0.05:
+                continue
+            if a > t:
+                out.append((t, a, False))
+            out.append((a, b, True))
+            t = b
+        if e > t:
+            out.append((t, e, False))
+    return out
+
+
+def _timeline(segs, start):
+    """Source second → draft second, for the kept segments (None if that moment was cut)."""
+    def f(x):
+        pos = start
+        for s, e in segs:
+            if s <= x < e:
+                return pos + x - s
+            pos += e - s
+        return None
+    return f
+
+
+def _remarks(d, mats, notes, log=lambda *a, **k: None):
+    """Add a 'Remarks' text track: red notes on top of the video at each (draft second, text) — for Zaimi to check, then
+    delete in CapCut. Built from /data/capcut_text_proto.json (a text clip copied read-only from one of his drafts)."""
+    from .config import ROOT
+    f = ROOT / "data" / "capcut_text_proto.json"
+    if not notes or not f.is_file():
+        return
+    proto = json.loads(f.read_text("utf-8"))
+    tr = copy.deepcopy(proto["track"])
+    tr.update(id=_uid(), name="Remarks", is_default_name=False, segments=[])
+    notes = sorted(notes)
+    for i, (x, text) in enumerate(notes):
+        dur = min(3.0, (notes[i + 1][0] - x) if i + 1 < len(notes) else 3.0)
+        if dur < 0.3:
+            continue
+        m = copy.deepcopy(proto["material"])
+        c = json.loads(m["content"])
+        st = c["styles"][0]
+        st["range"] = [0, len(text)]
+        st["fill"]["content"]["solid"]["color"] = [1.0, 0.25, 0.25]
+        c.update(text=text, styles=[st])
+        m.update(id=_uid(), content=json.dumps(c, ensure_ascii=False), base_content="", recognize_text="")
+        mats.setdefault("texts", []).append(m)
+        refs = []
+        for e in proto["extras"]:
+            em = copy.deepcopy(e["material"])
+            em["id"] = _uid()
+            mats.setdefault(e["kind"], []).append(em)
+            refs.append(em["id"])
+        s = copy.deepcopy(proto["segment"])
+        s.update(id=_uid(), material_id=m["id"], extra_material_refs=refs, target_timerange=_tr(x, dur))
+        s["clip"]["transform"] = {"x": 0.0, "y": 0.78}  # top of the frame, away from the gameplay HUD
+        tr["segments"].append(s)
+    d["tracks"].append(tr)
+    log("📝 Remarks track: {} notes (delete each once checked)".format(len(tr["segments"])))
 
 
 def _zoom_pieces(segs, zooms, before=0.2, hold=2.2):
@@ -163,14 +232,43 @@ def tighten(src, segs, target, log=lambda *a, **k: None):
     return out
 
 
+def combine(parts, out, log=lambda *a, **k: None):
+    """p1 + p2 + … → one video (stream copy, no re-encode: every track and the quality stay as recorded)."""
+    out = Path(out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    def layout(f):
+        r = media.run([media.which("ffprobe"), "-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height,sample_rate,channels",
+                       "-of", "json", str(f)])
+        return [tuple(sorted(s.items())) for s in json.loads(r.stdout).get("streams", [])]
+    lay = [layout(p) for p in parts]
+    if any(x != lay[0] for x in lay[1:]):
+        raise RuntimeError("Parts were recorded with different settings (tracks/codecs differ) — can't join them losslessly.")
+    lst = out.with_suffix(".txt")
+    lst.write_text("".join("file '{}'\n".format(str(p).replace("'", "'\\''")) for p in parts), "utf-8")
+    log("🔗 Joining {} parts → one video: {}".format(len(parts), " + ".join(Path(p).name for p in parts)))
+    media.run([media.which("ffmpeg"), "-y", "-v", "error", "-f", "concat", "-safe", "0", "-i", str(lst), "-map", "0",
+               "-c", "copy", "-movflags", "+faststart", str(out)])
+    lst.unlink()
+    return out
+
+
 def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.0, target_min=0, gap=1.5, pad=0.5, mic_db=9.0,
-          mode="basic", zoom=False, bgm=True, stickers=True):
+          mode="basic", zoom=False, bgm=True, stickers=True, kasar="off"):
     """New CapCut draft from `template` (draft folder name) with `src` cut to its dialogue, then to ~target_min minutes
     of best moments (0 = keep all dialogue). Returns the new draft name."""
     root = capcut_path()
     tdir = root / template
     tj = json.loads((tdir / "draft_info.json").read_text("utf-8"))
-    src = Path(src)
+    parts = [Path(x) for x in src] if isinstance(src, (list, tuple)) else [Path(src)]
+    joined = None
+    if len(parts) > 1:  # "Video p1" + "Video p2" → one episode
+        from .longform import part_of
+        base = part_of(parts[0])[0] or parts[0].stem
+        label = "{} (p{})".format(base, "+p".join(str(part_of(p)[1]) for p in parts))
+        name = name or "{} - edit {}".format(re.sub(r"[^\w\- !()+]", "", label)[:60].strip(), stamp())
+        joined = combine(parts, EXPORTS_LONG / re.sub(r"[^\w\-]", "_", name) / (re.sub(r"[^\w\- ()+]", "", label) + parts[0].suffix), log)
+        src = joined
+    src = Path(src) if joined else parts[0]
     info = media.probe(src)
     name = name or "{} - edit {}".format(re.sub(r"[^\w\- !()]", "", src.stem)[:50].strip(), stamp())
     adir = EXPORTS_LONG / re.sub(r"[^\w\-]", "_", name) / "audio"  # extracted tracks live here (CapCut links to them)
@@ -187,6 +285,13 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
     log("  keeping {:.0f}s of {:.0f}s ({:.0%}) in {} clips".format(kept, info["duration"], kept / max(info["duration"], 1), len(segs)))
     if not segs:
         raise RuntimeError("Nothing left after the dialogue cut.")
+    hits = []
+    if kasar != "off":
+        from . import profanity
+        hits = profanity.find(src, log)
+        log("  🤬 {} bahasa kasar found{}".format(len(hits), "" if hits else " — clean 👍"))
+        if kasar == "cut" and hits:
+            segs = [(s, e) for s, e, bad in _split(segs, [(a - 0.15, b + 0.15) for a, b, _ in hits]) if not bad and e - s >= 0.1]
     segs = tighten(src, segs, (target_min or 0) * 60, log)
 
     d = copy.deepcopy(tj)
@@ -238,9 +343,10 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
             tr = copy.deepcopy(proto_track)
             tr.update(id=_uid(), name=r["role"].capitalize(), is_default_name=False, segments=[])
             pos = seg0["target_timerange"]["start"] / US
-            for s_, e_ in segs:
+            hush = r["role"] in ("mic", "mix") and kasar in ("bleep", "mute")
+            for s_, e_, bad in _split(segs, [(a - 0.05, b + 0.05) for a, b, _ in hits] if hush else []):
                 c = _clone(proto_seg, mats, idx)
-                c.update(material_id=m["id"], volume=vol)
+                c.update(material_id=m["id"], volume=0.0 if bad else vol)
                 c["source_timerange"], c["target_timerange"] = _tr(s_, e_ - s_), _tr(pos, e_ - s_)
                 tr["segments"].append(c)
                 pos += e_ - s_
@@ -248,6 +354,32 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
             stream_tracks.add(tr["id"])
             log("Audio track '{}': Track {} ({}){}".format(tr["name"], r["index"] + 1, r["label"], " · muted (inside the mix)" if vol == 0 else " · {:+.0f} dB".format(mic_db) if r["role"] in ("mic", "mix") and mic_db else ""))
     end = at
+    if hits:
+        tl = _timeline(segs, seg0["target_timerange"]["start"] / US)
+        shown = [(tl(a), b - a, w) for a, b, w in hits if tl(a) is not None]
+        log("🤬 Bahasa kasar ({}): {}".format({"list": "check these in CapCut", "bleep": "bleeped", "mute": "muted", "cut": "cut out"}[kasar],
+            ", ".join("{}:{:02d} “{}”".format(int(x) // 60, int(x) % 60, w) for x, _, w in shown) if kasar != "cut" else len(hits)))
+        if kasar == "bleep" and shown and auds0:
+            beep = Path(adir) / "bleep.wav"
+            media.run([media.which("ffmpeg"), "-y", "-v", "error", "-f", "lavfi", "-i", "sine=frequency=1000:duration=3",
+                       "-af", "volume=0.25", "-ar", "48000", "-ac", "2", str(beep)])
+            m = copy.deepcopy(proto_mat)
+            m.update(id=_uid(), local_material_id=str(uuid.uuid4()), unique_id="", music_id=str(uuid.uuid4()), path=str(beep),
+                     name="bleep.wav", duration=3 * US, type="extract_music", category_name="local")
+            mats["audios"].append(m)
+            tr = copy.deepcopy(proto_track)
+            tr.update(id=_uid(), name="Bleep", is_default_name=False, segments=[])
+            for x, dur, _ in shown:
+                c = _clone(proto_seg, mats, idx)
+                c.update(material_id=m["id"], volume=1.0)
+                dur = min(max(dur + 0.1, 0.3), 3.0)
+                c["source_timerange"], c["target_timerange"] = _tr(0, dur), _tr(max(0.0, x - 0.05), dur)
+                tr["segments"].append(c)
+            d["tracks"].append(tr)
+            stream_tracks.add(tr["id"])
+        if kasar != "cut":
+            _remarks(d, mats, [(max(0.0, x - 0.3), "KASAR: {} ({})".format(w.strip(" .,!?").lower(), {"list": "semak", "bleep": "dah bleep",
+                     "mute": "dah mute"}[kasar])) for x, _, w in shown], log)
     log("Main video: {} clips, {:.0f}s ({}m{:02d}s)".format(len(new), end, int(end) // 60, int(end) % 60))
 
     # BGM: the audio track with the most segments (template's looped song) → loop over the new length
@@ -305,6 +437,15 @@ def build(template, src, log=lambda *a, **k: None, name=None, sticker_every=210.
         shutil.rmtree(ndir)
     shutil.copytree(tdir, ndir, ignore=shutil.ignore_patterns("*.bak", "*.tmp", "patch", "template*.tmp", "audioAlg", "videoAlg"))
     localize_audio(d, ndir, adir)
+    if joined:  # CapCut is sandboxed: the joined video lives inside the draft folder (deleted with the draft)
+        vdst = ndir / "Resources" / "hub_video" / joined.name
+        vdst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.move(str(joined), vdst)
+        vm["path"] = str(vdst)
+        try:
+            joined.parent.rmdir()
+        except OSError:
+            pass
     text = json.dumps(d, ensure_ascii=False, separators=(",", ":"))
     for f in [ndir / "draft_info.json"] + list((ndir / "Timelines").glob("*/draft_info.json")):
         f.write_text(text, "utf-8")

@@ -1,5 +1,15 @@
 # Changelog
 
+## v4.16 — 2026-12-05 · 🤬 Bahasa Kasar finder + 📝 Remarks
+- New **🤬 Bahasa kasar** option in Edit Options (Template + AIO): Whisper (offline, large-v3-turbo) listens to your dialogue for words on your list → **📋 List times only**, **📢 Bleep** (mic muted + beep track), **🔇 Mute**, or **✂️ Cut out**. Adds ~2-4 min per video the first time (transcript cached after).
+- **📝 Remarks track** in the draft: a red note on top of the video at each word (e.g. `KASAR: bodoh (semak)`), so you can check it in CapCut and delete the note when done.
+- **✏️ Words** button edits the list (`/data/profanity.json`; phrases like "kepala bapak" work; "bodoh" also catches "bodohlah").
+
+## v4.15 — 2026-12-05 · 🔗 Auto-join p1 + p2
+- Videos named **"… p1", "… p2"** (also `part2`, `(p3)`) are ONE episode: the Template builder and AIO Inbox join them in order (lossless, no re-encode, all tracks kept) and build **one** draft, e.g. `Brainrots 3 (p1+p2) - edit …`.
+- AIO: waits until every part has finished copying; a lone p1 waits 10 min for its p2; 🔨 on any part builds all parts together.
+- The joined video lives inside the draft folder (`Resources/hub_video`), so deleting the draft frees the space. Parts with different recording settings are refused.
+
 ## v4.14 — 2026-12-05 · ✂️ Edit Options: Basic / Performative
 - **Cut follows YOUR VOICE waveform**, not speech detection: where your mic wave is flat (28 dB under your talking level, clicks ignored) for longer than *Flat > (s)*, it's cut. Laughs, screams, reactions stay. Game/BGM never decides the cut.
 - **🟢 Basic** (default): flat > 1.5s cut, 0.5s padding, Target 0 = keep everything you say. **🔥 Performative**: flat > 0.7s, 0.2s padding, best moments to Target 12 min, **🔍 punch-in zoom (125%)** on your loudest reactions.

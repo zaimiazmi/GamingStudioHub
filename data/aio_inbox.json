@@ -1,88 +1,258 @@
 {
-  "folder": "/Users/zai/Movies/OBS Recorded",
+  "folder": "/Users/zai/Desktop/Record (Video panjang)",
   "enabled": true,
   "template": "AIO Draft",
+  "mode": "basic",
   "target_min": 0,
   "gap": 1.5,
+  "pad": 0.5,
   "mic_db": 9,
+  "zoom": true,
+  "bgm": true,
+  "stickers": true,
+  "kasar": "off",
   "items": {
-    "/Users/zai/Movies/OBS Recorded/2025-09-23 13-18-50.mp4": {
-      "name": "2025-09-23 13-18-50.mp4",
-      "status": "existing",
-      "size": 223671449,
-      "at": 1796446056.796267
+    "/Users/zai/Desktop/Record (Video panjang)/Break and Steal an Egg 1.mp4": {
+      "name": "Break and Steal an Egg 1.mp4",
+      "status": "done",
+      "size": 6566764167,
+      "at": 1796447657.965067,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "Break and Steal an Egg 1 - edit 20261205-131318"
+      ]
     },
-    "/Users/zai/Movies/OBS Recorded/2025-10-01 19-24-01.mp4": {
-      "name": "2025-10-01 19-24-01.mp4",
-      "status": "existing",
-      "size": 51144468,
-      "at": 1796446056.796281
+    "/Users/zai/Desktop/Record (Video panjang)/Don't Get Spiked For Brainrots 2.mp4": {
+      "name": "Don't Get Spiked For Brainrots 2.mp4",
+      "status": "done",
+      "size": 5456186800,
+      "at": 1796447688.087766,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "Dont Get Spiked For Brainrots 2 - edit 20261205-131418"
+      ]
     },
-    "/Users/zai/Movies/OBS Recorded/2025-10-07 19-35-47.mp4": {
-      "name": "2025-10-07 19-35-47.mp4",
-      "status": "existing",
-      "size": 73438602,
-      "at": 1796446056.7962859
+    "/Users/zai/Desktop/Record (Video panjang)/Don't Get Spiked For Brainrots 3 p1.mp4": {
+      "name": "Don't Get Spiked For Brainrots 3 p1.mp4",
+      "status": "done",
+      "size": 4689713812,
+      "at": 1796447748.207795,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "Dont Get Spiked For Brainrots 3 (p1+p2) - edit 20261205-131448"
+      ]
     },
-    "/Users/zai/Movies/OBS Recorded/2025-10-07 19-39-34.mp4": {
-      "name": "2025-10-07 19-39-34.mp4",
-      "status": "existing",
-      "size": 52378261,
-      "at": 1796446056.796289
+    "/Users/zai/Desktop/Record (Video panjang)/Don't Get Spiked For Brainrots 3 p2.mp4": {
+      "name": "Don't Get Spiked For Brainrots 3 p2.mp4",
+      "status": "done",
+      "size": 193605994,
+      "at": 1796447748.207802,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "Dont Get Spiked For Brainrots 3 (p1+p2) - edit 20261205-131448"
+      ]
     },
-    "/Users/zai/Movies/OBS Recorded/2025-10-09 18-16-59.mp4": {
-      "name": "2025-10-09 18-16-59.mp4",
-      "status": "existing",
-      "size": 63393315,
-      "at": 1796446056.796297
+    "/Users/zai/Desktop/Record (Video panjang)/Don't Get Spiked For Brainrots.mp4": {
+      "name": "Don't Get Spiked For Brainrots.mp4",
+      "status": "done",
+      "size": 6727922655,
+      "at": 1796447778.3289468,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "Dont Get Spiked For Brainrots - edit 20261205-131548"
+      ]
     },
-    "/Users/zai/Movies/OBS Recorded/2025-10-10 20-14-33.mp4": {
-      "name": "2025-10-10 20-14-33.mp4",
-      "status": "existing",
-      "size": 70455586,
-      "at": 1796446056.7963
+    "/Users/zai/Desktop/Record (Video panjang)/Don't Splash The Egg!.mp4": {
+      "name": "Don't Splash The Egg!.mp4",
+      "status": "done",
+      "size": 8103118734,
+      "at": 1796447808.460568,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "Dont Splash The Egg! - edit 20261205-131618"
+      ]
     },
-    "/Users/zai/Movies/OBS Recorded/2025-10-22 17-10-28.mp4": {
-      "name": "2025-10-22 17-10-28.mp4",
-      "status": "existing",
-      "size": 385804,
-      "at": 1796446056.7963068
+    "/Users/zai/Desktop/Record (Video panjang)/DONT SPLASH easy solo 1.mp4": {
+      "name": "DONT SPLASH easy solo 1.mp4",
+      "status": "done",
+      "size": 5347836040,
+      "at": 1796447838.58465,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "DONT SPLASH easy solo 1 - edit 20261205-131648"
+      ]
     },
-    "/Users/zai/Movies/OBS Recorded/2025-11-05 23-35-02.mp4": {
-      "name": "2025-11-05 23-35-02.mp4",
-      "status": "existing",
-      "size": 4041950,
-      "at": 1796446056.7963111
+    "/Users/zai/Desktop/Record (Video panjang)/DONT SWIM.mp4": {
+      "name": "DONT SWIM.mp4",
+      "status": "done",
+      "size": 4474560707,
+      "at": 1796447868.706259,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "DONT SWIM - edit 20261205-131718"
+      ]
     },
-    "/Users/zai/Movies/OBS Recorded/2026-03-03 16-40-00.mp4": {
-      "name": "2026-03-03 16-40-00.mp4",
-      "status": "existing",
-      "size": 178232159,
-      "at": 1796446056.796322
+    "/Users/zai/Desktop/Record (Video panjang)/Dont Wake Grandma!.mp4": {
+      "name": "Dont Wake Grandma!.mp4",
+      "status": "done",
+      "size": 4061404612,
+      "at": 1796447898.813217,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "Dont Wake Grandma! - edit 20261205-131749"
+      ]
     },
-    "/Users/zai/Movies/OBS Recorded/2026-06-09 12-49-37.mp4": {
-      "name": "2026-06-09 12-49-37.mp4",
-      "status": "existing",
-      "size": 53524400,
-      "at": 1796446056.796326
+    "/Users/zai/Desktop/Record (Video panjang)/EVIL VERITY CARNIVAL ESCAPE!.mp4": {
+      "name": "EVIL VERITY CARNIVAL ESCAPE!.mp4",
+      "status": "done",
+      "size": 3883517297,
+      "at": 1796447928.9160519,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "EVIL VERITY CARNIVAL ESCAPE! - edit 20261205-131819"
+      ]
     },
-    "/Users/zai/Movies/OBS Recorded/2026-09-13 21-40-35.mp4": {
-      "name": "2026-09-13 21-40-35.mp4",
-      "status": "existing",
-      "size": 236237576,
-      "at": 1796446056.796339
+    "/Users/zai/Desktop/Record (Video panjang)/It-Hears-The-Water.mp4": {
+      "name": "It-Hears-The-Water.mp4",
+      "status": "done",
+      "size": 3308295806,
+      "at": 1796447959.040961,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "It-Hears-The-Water - edit 20261205-131849"
+      ]
     },
-    "/Users/zai/Movies/OBS Recorded/2026-10-12 18-30-42.mp4": {
-      "name": "2026-10-12 18-30-42.mp4",
-      "status": "existing",
-      "size": 25967568,
-      "at": 1796446056.79635
+    "/Users/zai/Desktop/Record (Video panjang)/Run On Glass For Brainrots 1.mp4": {
+      "name": "Run On Glass For Brainrots 1.mp4",
+      "status": "done",
+      "size": 7011089881,
+      "at": 1796448019.1879208,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "Run On Glass For Brainrots 1 - edit 20261205-131919"
+      ]
     },
-    "/Users/zai/Movies/OBS Recorded/2026-11-20 12-46-51.mp4": {
-      "name": "2026-11-20 12-46-51.mp4",
-      "status": "existing",
-      "size": 34501230,
-      "at": 1796446056.796354
+    "/Users/zai/Desktop/Record (Video panjang)/Run On Glass For Brainrots 2.mp4": {
+      "name": "Run On Glass For Brainrots 2.mp4",
+      "status": "done",
+      "size": 4763165028,
+      "at": 1796448079.323763,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "Run On Glass For Brainrots 2 - edit 20261205-132019"
+      ]
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Sneak Out!  basement.mp4": {
+      "name": "Sneak Out!  basement.mp4",
+      "status": "done",
+      "size": 3619465839,
+      "at": 1796448109.44418,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "Sneak Out!  basement - edit 20261205-132119"
+      ]
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Sneak Out! daycare.mp4": {
+      "name": "Sneak Out! daycare.mp4",
+      "status": "done",
+      "size": 3390750936,
+      "at": 1796448139.570248,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "Sneak Out! daycare - edit 20261205-132149"
+      ]
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Sneak Out!.mp4": {
+      "name": "Sneak Out!.mp4",
+      "status": "done",
+      "size": 3063525228,
+      "at": 1796447597.8435771,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "Sneak Out! - edit 20261205-131248"
+      ]
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Steal ASMR From Kids 1.mp4": {
+      "name": "Steal ASMR From Kids 1.mp4",
+      "status": "done",
+      "size": 6210611400,
+      "at": 1796448199.708085,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "Steal ASMR From Kids 1 - edit 20261205-132219"
+      ]
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Steal ASMR From Kids 2.mp4": {
+      "name": "Steal ASMR From Kids 2.mp4",
+      "status": "done",
+      "size": 2495571624,
+      "at": 1796448229.8457332,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "Steal ASMR From Kids 2 - edit 20261205-132319"
+      ]
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Steal KPOP Eggs! 1.mp4": {
+      "name": "Steal KPOP Eggs! 1.mp4",
+      "status": "done",
+      "size": 9328142821,
+      "at": 1796448319.993354,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "Steal KPOP Eggs! 1 - edit 20261205-132350"
+      ]
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Steal KPOP Eggs! 2.mp4": {
+      "name": "Steal KPOP Eggs! 2.mp4",
+      "status": "done",
+      "size": 4427120812,
+      "at": 1796448380.147512,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "Steal KPOP Eggs! 2 - edit 20261205-132520"
+      ]
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/Swim For Eggs! 1.mp4": {
+      "name": "Swim For Eggs! 1.mp4",
+      "status": "done",
+      "size": 5627489512,
+      "at": 1796448440.295348,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "Swim For Eggs! 1 - edit 20261205-132620"
+      ]
+    },
+    "/Users/zai/Desktop/Record (Video panjang)/VERITY'S PIZZERIA RUN! (Obby).mp4": {
+      "name": "VERITY'S PIZZERIA RUN! (Obby).mp4",
+      "status": "done",
+      "size": 2567638090,
+      "at": 1796448470.429804,
+      "error": null,
+      "template": "AIO Draft",
+      "draft": [
+        "VERITYS PIZZERIA RUN! (Obby) - edit 20261205-132720"
+      ]
     }
   },
   "job": null

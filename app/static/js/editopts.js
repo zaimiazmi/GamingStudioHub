@@ -21,12 +21,26 @@ function editOptsHTML(p, s = {}) {
       <label class="check"><input id="${p}EdZoom" type="checkbox" ${ck("zoom")}> 🔍 Punch-in zoom on loud reactions</label>
       <label class="check"><input id="${p}EdBgm" type="checkbox" ${ck("bgm")}> 🎵 Loop template BGM</label>
       <label class="check"><input id="${p}EdStk" type="checkbox" ${ck("stickers")}> 🔔 Subscribe stickers</label>
+      <label>🤬 Bahasa kasar<select id="${p}EdKasar" title="Whisper listens to your dialogue for words on your list (adds ~2-4 min)">
+        <option value="off">Off</option><option value="list">📋 List times only</option><option value="bleep">📢 Bleep</option>
+        <option value="mute">🔇 Mute</option><option value="cut">✂️ Cut out</option></select></label>
+      <button class="btn" type="button" id="${p}EdWords" title="Edit the bahasa kasar word list">✏️ Words</button>
     </div>`;
 }
 
-function editOptsBind(p, mode = "basic") {
+async function editWords() {
+  const cur = (await api("/api/lab/profanity")).words;
+  const v = prompt("Bahasa kasar list (comma separated; 'kepala bapak' = a phrase):", cur.join(", "));
+  if (v === null) return;
+  const r = await api("/api/lab/profanity", "POST", { words: v.split(",") });
+  toast(`🤬 ${r.words.length} words saved`);
+}
+
+function editOptsBind(p, mode = "basic", kasar = "off") {
   const sel = $(`#${p}EdMode`);
   sel.value = mode;
+  $(`#${p}EdKasar`).value = kasar;
+  $(`#${p}EdWords`).onclick = () => editWords().catch(e => toast(e.message, "error"));
   sel.onchange = () => {  // a mode is a preset: fill its values, you can still change each one
     const m = EDIT_MODES[sel.value];
     $(`#${p}EdTarget`).value = m.target_min; $(`#${p}EdGap`).value = m.gap; $(`#${p}EdPad`).value = m.pad; $(`#${p}EdZoom`).checked = m.zoom;
@@ -35,5 +49,6 @@ function editOptsBind(p, mode = "basic") {
 
 function editOptsRead(p) {
   return { mode: $(`#${p}EdMode`).value, target_min: +$(`#${p}EdTarget`).value, gap: +$(`#${p}EdGap`).value, pad: +$(`#${p}EdPad`).value,
-    mic_db: +$(`#${p}EdMic`).value, zoom: $(`#${p}EdZoom`).checked, bgm: $(`#${p}EdBgm`).checked, stickers: $(`#${p}EdStk`).checked };
+    mic_db: +$(`#${p}EdMic`).value, zoom: $(`#${p}EdZoom`).checked, bgm: $(`#${p}EdBgm`).checked, stickers: $(`#${p}EdStk`).checked,
+    kasar: $(`#${p}EdKasar`).value };
 }

@@ -16,7 +16,7 @@ async function aioLoad() {
       <button class="btn primary" id="aioSave">Save</button>
     </div>
     ${editOptsHTML("aio", s)}
-    <p class="muted small">Videos already in the folder are left alone (🔨 to build one). New videos are built once they finish copying, one at a time, when the Lab is idle. Your videos are never touched.</p>
+    <p class="muted small">Videos already in the folder are left alone (🔨 to build one). New videos are built once they finish copying, one at a time, when the Lab is idle. Files named “… p1”, “… p2” are joined into one draft. Your videos are never touched.</p>
     <div class="aio-list">${s.items.map(it => `
       <div class="row small"><span>${AIO_ICON[it.status] || esc(it.status)}</span><b>${esc(it.name)}</b>
         ${it.draft ? `<span class="muted">→ ${esc([].concat(it.draft).join(", "))}</span>` : ""}
@@ -24,7 +24,7 @@ async function aioLoad() {
         ${["existing", "error", "done"].includes(it.status) ? `<button class="btn" data-aio="${esc(it.path)}">🔨 ${it.status === "existing" ? "Build now" : "Rebuild"}</button>` : ""}
       </div>`).join("") || `<p class="muted small">No videos yet.</p>`}</div>`;
   $("#aioTpl").value = s.template;
-  editOptsBind("aio", s.mode);
+  editOptsBind("aio", s.mode, s.kasar);
   $("#aioBrowse").onclick = () => api("/api/pick-file", "POST", { kind: "video" }).then(r => r.path && ($("#aioFolder").value = r.path.replace(/\/[^/]*$/, "")));
   $("#aioSave").onclick = () => api("/api/lab/aio", "POST", { folder: $("#aioFolder").value, enabled: $("#aioOn").checked, template: $("#aioTpl").value,
     ...editOptsRead("aio") })

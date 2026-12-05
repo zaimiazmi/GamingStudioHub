@@ -15,6 +15,28 @@ def list_raws(folder):
                   key=lambda p: (p.name.lower(), p.stat().st_mtime))
 
 
+PART = re.compile(r"^(.*\S)[\s_\-]+\(?p(?:art)?\s*(\d+)\)?$", re.I)  # "Video p1", "Video_part2", "Video (p3)"
+
+
+def part_of(p):
+    """'Brainrots 3 p2.mp4' → ('Brainrots 3', 2); not a part → (None, None)."""
+    m = PART.match(Path(p).stem)
+    return (m.group(1).strip(), int(m.group(2))) if m else (None, None)
+
+
+def group_parts(files):
+    """Recordings split into p1, p2, … belong to ONE video: [[p1, p2], [other], …] (parts in number order)."""
+    groups, order = {}, []
+    for f in files:
+        base, n = part_of(f)
+        key = (str(Path(f).parent), base.lower()) if base else str(f)
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append((n or 0, Path(f)))
+    return [[f for _, f in sorted(groups[k], key=lambda x: x[0])] for k in order]
+
+
 def track_name(i):
     return TRACK_NAMES[i] if i < len(TRACK_NAMES) else "Audio{}".format(i + 1)
 
